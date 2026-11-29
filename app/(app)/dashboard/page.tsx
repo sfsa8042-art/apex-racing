@@ -178,7 +178,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 sm:grid-cols-4">
             <div className="bg-zinc-950 p-4">
               <p className="font-mono text-xs uppercase tracking-[0.06em] text-zinc-400">{copy("Latest lap")}</p>
-              <p className="mt-2 font-mono text-xl font-semibold tabular text-lime-400">
+              <p className="mt-2 font-mono text-xl font-semibold tabular text-zinc-50">
                 {copy(latestEntry ? fmtMs(latestEntry.lapTimeMs) : "—")}
               </p>
             </div>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
               <p className="font-mono text-xs uppercase tracking-[0.06em] text-zinc-400">{copy("Delta")}</p>
               <p className={cn(
                 "mt-2 font-mono text-xl font-semibold tabular",
-                hasLap && uploadState.analysisResult!.totalTimeDeltaMs > 0 ? "text-red-400" : "text-lime-400",
+                hasLap && uploadState.analysisResult!.totalTimeDeltaMs > 0 ? "text-red-400" : "text-teal-300",
               )}>
                 {copy(
                   hasLap && uploadState.analysisResult!.hasReference
@@ -210,7 +210,7 @@ export default function DashboardPage() {
           {improvement !== null && Math.abs(improvement) > 50 && (
             <div className={cn(
               "mt-3 flex items-center gap-2 text-sm",
-              improvement > 0 ? "text-lime-400" : "text-red-400",
+              improvement > 0 ? "text-teal-300" : "text-red-400",
             )}>
               {improvement > 0
                 ? <TrendingUp size={15} className="shrink-0" />

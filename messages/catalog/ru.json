@@ -2111,5 +2111,6 @@
   "ds.l.footer.source": "Исходный код",
   "ds.l.footer.releases": "Релизы",
   "ds.l.step": "Шаг {0}",
-  "ds.l.lessonsCount": "Уроков: {0}"
+  "ds.l.lessonsCount": "Уроков: {0}",
+  "ds.progress": "Прогресс"
 }

@@ -2111,5 +2111,6 @@
   "ds.l.footer.source": "Source code",
   "ds.l.footer.releases": "Releases",
   "ds.l.step": "Step {0}",
-  "ds.l.lessonsCount": "Lessons: {0}"
+  "ds.l.lessonsCount": "Lessons: {0}",
+  "ds.progress": "Progress"
 }

@@ -23,7 +23,7 @@ function statusConfig(s: SessionStatus) {
   const map = {
     pending:    { label: "В очереди",   icon: Clock,        color: "text-zinc-400",  bg: "bg-zinc-500/10", border: "border-zinc-500/25" },
     processing: { label: "Анализ...",   icon: Loader,       color: "text-blue-400",  bg: "bg-blue-400/10", border: "border-blue-400/25" },
-    ready:      { label: "Готово",      icon: CheckCircle,  color: "text-lime-400",  bg: "bg-lime-400/10", border: "border-lime-400/25" },
+    ready:      { label: "Готово",      icon: CheckCircle,  color: "text-emerald-300",  bg: "bg-emerald-400/10", border: "border-emerald-400/25" },
     error:      { label: "Ошибка",      icon: AlertCircle,  color: "text-red-400",   bg: "bg-red-400/10",  border: "border-red-400/25"  },
   };
   return map[s] ?? map.pending;
@@ -69,8 +69,8 @@ function SessionCard({ session }: { session: TelemetrySession }) {
           session.status === "ready" ? "bg-lime-400/10" : "bg-zinc-800"
         )}>
           {isDesktop
-            ? <Monitor size={16} className={session.status === "ready" ? "text-lime-400" : "text-zinc-400"} />
-            : <Globe   size={16} className={session.status === "ready" ? "text-lime-400" : "text-zinc-400"} />
+            ? <Monitor size={16} className={session.status === "ready" ? "text-emerald-300" : "text-zinc-400"} />
+            : <Globe   size={16} className={session.status === "ready" ? "text-emerald-300" : "text-zinc-400"} />
           }
         </div>
 
@@ -111,13 +111,13 @@ function SessionCard({ session }: { session: TelemetrySession }) {
               {session.lapTimeMs && (
                 <div>
                   <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.121")}</p>
-                  <p className="text-sm font-mono tabular text-lime-400">{copy(formatLapTime(session.lapTimeMs))}</p>
+                  <p className="text-sm font-mono tabular text-zinc-50">{copy(formatLapTime(session.lapTimeMs))}</p>
                 </div>
               )}
               {session.totalDeltaMs !== null && (
                 <div>
                   <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.122")}</p>
-                  <p className={cn("text-sm font-mono tabular", session.totalDeltaMs > 0 ? "text-red-400" : "text-lime-400")}>
+                  <p className={cn("text-sm font-mono tabular", session.totalDeltaMs > 0 ? "text-red-400" : "text-teal-300")}>
                     {copy(session.totalDeltaMs > 0 ? "+" : "")}
                     {copy((session.totalDeltaMs / 1000).toFixed(3))}{copy("ui.106")}</p>
                 </div>
@@ -182,7 +182,7 @@ function StatsBar({ sessions }: { sessions: TelemetrySession[] }) {
     <div className="grid grid-cols-4 gap-3 mb-6">
       {[
         { label: "Всего сессий",    value: sessions.length, icon: Activity,    color: "text-zinc-100" },
-        { label: "Готово к анализу", value: ready,          icon: CheckCircle, color: "text-lime-400" },
+        { label: "Готово к анализу", value: ready,          icon: CheckCircle, color: "text-emerald-300" },
         { label: "С десктопа",      value: desktop,         icon: Monitor,     color: "text-blue-400" },
         { label: "Ср. оценка",      value: avgScore ?? "—", icon: Gauge,       color: "text-yellow-400" },
       ].map(({ label, value, icon: Icon, color }) => (

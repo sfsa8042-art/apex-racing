@@ -37,7 +37,7 @@ export default function DownloadPage() {
     fetch("/api/download?format=info")
       .then(r => {
         // The API redirects to /download?error=… for "no release" / "fetch failed"; surface that code.
-        if (r.redirected) { const code = new URL(r.url).searchParams.get("error"); return { error: code ?? "fetch_failed" }; }
+        if (r.redirected) { r.body?.cancel().catch(() => {}); const code = new URL(r.url).searchParams.get("error"); return { error: code ?? "fetch_failed" }; }
         return r.json();
       })
       .then(d => {
@@ -73,7 +73,7 @@ export default function DownloadPage() {
 
       <main id="main-content" className="apex-container grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
         {/* Product + download */}
-        <section aria-labelledby="dl-title">
+        <section aria-labelledby="dl-title" className="min-w-0">
           <p className="apex-eyebrow">{copy("ds.dl.kicker")}</p>
           <h1 id="dl-title" className="apex-display !text-[clamp(40px,5vw,60px)]">{copy("ui.271")}</h1>
           <p className="apex-intro">{copy("ui.272")}</p>
@@ -160,7 +160,7 @@ export default function DownloadPage() {
         </section>
 
         {/* Setup + compatibility */}
-        <div className="space-y-10 lg:pt-2">
+        <div className="min-w-0 space-y-10 lg:pt-2">
           <section aria-labelledby="dl-steps">
             <h2 id="dl-steps" className="apex-subsection-title">{copy("ui.286")}</h2>
             <ol className="mt-5 border-l border-zinc-800">
