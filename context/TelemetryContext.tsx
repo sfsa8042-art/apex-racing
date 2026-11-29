@@ -119,7 +119,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     setRefLap(ref);
 
     const result   = analyseLapHonest(parsed, ref, refSource);
-    const channels = buildChartChannels(parsed, ref ?? parsed);
+    const channels = buildChartChannels(parsed, ref ?? parsed, 600); // display resolution only
     setChartCh(channels);
 
     const profile = detectDriverProfile(parsed, result.segmentAnalyses);

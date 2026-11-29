@@ -99,13 +99,13 @@ function synthTraj(rows:TelemetryRow[],track:Vec2[],totalDist:number,maxOffset:n
 type VB={x:number;y:number;w:number;h:number};
 
 interface LiveTrackMapProps{
-  trackId:string;trackName?:string;userRows:TelemetryRow[];refRows?:TelemetryRow[];
+  trackId:string;trackName?:string;trackKnown?:boolean;userRows:TelemetryRow[];refRows?:TelemetryRow[];
   cursorProgress?:number|null;segmentAnalyses?:SegmentAnalysis[];delta?:DeltaResult;
   onCornerClick?:(segmentId:string)=>void;selectedSegmentId?:string|null;className?:string;
 }
 
 export function LiveTrackMap({
-  trackId,trackName,userRows,refRows,cursorProgress,segmentAnalyses,delta,
+  trackId,trackName,trackKnown=true,userRows,refRows,cursorProgress,segmentAnalyses,delta,
   onCornerClick,selectedSegmentId,className,
 }:LiveTrackMapProps){
   const copy = useCopy();
@@ -115,7 +115,8 @@ export function LiveTrackMap({
   // Shape priority: official traced silhouette (accurate, known ACC tracks) →
   // this lap's derived path → stored hand-built geometry. Official paths replace
   // the unreliable telemetry derivation for known circuits.
-  const official=useMemo(()=>getOfficialTrack(trackId),[trackId]);
+  // Never draw an official outline for a track that was not recognised (the id is only a geometry fallback).
+  const official=useMemo(()=>trackKnown?getOfficialTrack(trackId):null,[trackId,trackKnown]);
   const officialTrack=useMemo(()=> official ? official.points.map(([x,y])=>({x,y:1-y})) : null,[official]); // flip to y-up
   const useOfficial=!!officialTrack;
 
@@ -266,7 +267,7 @@ export function LiveTrackMap({
         {/* Background */}
         <rect width={W} height={H} fill={`url(#${ID}-bg)`}/>
         {/* Grass */}
-        <path d={mkPath(track,1,true)} fill="none" stroke="#09140a" strokeWidth={tw*3.5} strokeLinejoin="round" strokeLinecap="round"/>
+        <path d={mkPath(track,1,true)} fill="none" stroke="#0e0e12" strokeWidth={tw*3.5} strokeLinejoin="round" strokeLinecap="round"/>
         {/* Shadow */}
         <path d={mkPath(track,1,true)} fill="none" stroke="rgba(0,0,0,0.8)" strokeWidth={tw+18} strokeLinejoin="round" strokeLinecap="round"/>
         {/* Kerbs at brake zones */}
@@ -278,8 +279,8 @@ export function LiveTrackMap({
               const [nx,ny]=trackNormal(track,idx);const [sx,sy]=sxy(pt.x+nx*kw*side,pt.y+ny*kw*side);
               pts.push(`${k===cIdx-span?"M":"L"} ${sx.toFixed(1)} ${sy.toFixed(1)}`);}
             return (<g key={`k${ci}${si}`}>
-              <path d={pts.join(" ")} fill="none" stroke="#dd1111" strokeWidth={6} strokeLinecap="round" strokeDasharray="9,9" opacity="0.6"/>
-              <path d={pts.join(" ")} fill="none" stroke="#ffffff" strokeWidth={3.3} strokeLinecap="round" strokeDasharray="9,9" strokeDashoffset="9" opacity="0.3"/>
+              <path d={pts.join(" ")} fill="none" stroke="#b91c1c" strokeWidth={5} strokeLinecap="round" strokeDasharray="9,9" opacity="0.35"/>
+              <path d={pts.join(" ")} fill="none" stroke="#ffffff" strokeWidth={3.3} strokeLinecap="round" strokeDasharray="9,9" strokeDashoffset="9" opacity="0.15"/>
             </g>);});
         })}
         {/* Edge / asphalt / rubber */}
@@ -292,13 +293,11 @@ export function LiveTrackMap({
 
         {/* Ref line */}
         {refTraj.length>0&&(<>
-          <path d={mkPath(refTraj,1)} fill="none" stroke="#1d4ed8" strokeWidth={8} opacity="0.12" strokeLinejoin="round" strokeLinecap="round" filter={`url(#${ID}-glow)`}/>
-          <path d={mkPath(refTraj,1)} fill="none" stroke="#93c5fd" strokeWidth={2.2} opacity="0.6" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="7,4.5"/>
+          <path d={mkPath(refTraj,1)} fill="none" stroke="#a9a9b2" strokeWidth={2} opacity="0.7" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="7,4.5"/>
         </>)}
 
         {/* User line (glow + main) */}
-        {trajSegs.map((s,i)=>(<line key={`ug${i}`} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.c} strokeWidth={9} strokeLinecap="round" opacity="0.1"/>))}
-        {trajSegs.map((s,i)=>(<line key={`ul${i}`} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.c} strokeWidth={3.4} strokeLinecap="round" opacity="0.95"/>))}
+        {trajSegs.map((s,i)=>(<line key={`ul${i}`} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.c} strokeWidth={3.2} strokeLinecap="round" opacity="0.95"/>))}
 
         {/* Start/finish (skip for official outlines — outline start ≠ real S/F) */}
         {!useOfficial&&track.length>2&&(()=>{
@@ -307,7 +306,7 @@ export function LiveTrackMap({
           const px=-dy/len*ext,py=dx/len*ext;
           return (<g>
             <line x1={x0-px} y1={y0-py} x2={x0+px} y2={y0+py} stroke="#fff" strokeWidth={2.2} opacity="0.45" strokeDasharray="3.5,3"/>
-            <text x={x0-px-9} y={y0-py+4} textAnchor="end" fill="#fff" fontSize={8} fontFamily="monospace" fontWeight="900" opacity="0.4">{copy("ui.507")}</text>
+            <text x={x0-px-9} y={y0-py+4} textAnchor="end" fill="#fff" fontSize={10} fontFamily="var(--font-mono), monospace" fontWeight="700" opacity="0.55">{copy("ui.507")}</text>
           </g>);})()}
 
         {/* Sector markers */}
@@ -318,7 +317,7 @@ export function LiveTrackMap({
           return (<g key={`sm${sm.sectorIdx}`}>
             <line x1={sx+Math.cos(ang)*ext} y1={sy+Math.sin(ang)*ext} x2={sx-Math.cos(ang)*ext} y2={sy-Math.sin(ang)*ext} stroke="#facc15" strokeWidth={2.2} opacity="0.6" strokeDasharray="3,2"/>
             <circle cx={sx+Math.cos(ang)*(ext+14)} cy={sy+Math.sin(ang)*(ext+14)} r={10} fill="rgba(250,204,21,0.12)" stroke="rgba(250,204,21,0.45)" strokeWidth={0.9}/>
-            <text x={sx+Math.cos(ang)*(ext+14)} y={sy+Math.sin(ang)*(ext+14)+3.5} textAnchor="middle" fill="#facc15" fontSize={8} fontFamily="monospace" fontWeight="900">{copy("ui.209")}{copy(sm.sectorIdx+1)}</text>
+            <text x={sx+Math.cos(ang)*(ext+14)} y={sy+Math.sin(ang)*(ext+14)+3.5} textAnchor="middle" fill="#facc15" fontSize={9} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy("ui.209")}{copy(sm.sectorIdx+1)}</text>
           </g>);})}
 
         {/* Corner labels (clickable). Highlight on SELECTION only (cursor highlight
@@ -331,7 +330,7 @@ export function LiveTrackMap({
             : segmentAnalyses?.find(sa=>Math.abs((sa.segment.startDist+sa.segment.endDist)/2/totalDist-cm.lapFrac)<0.08);
           const isSelected=!!seg&&selectedSegmentId===seg.segment.id;
           const col=isSelected?"#a3e635":(CORNER_CLR[cm.type]??"#a3e635");
-          const r=isSelected?15:11,fSize=isSelected?10:8.5;
+          const r=isSelected?15:11,fSize=isSelected?11:10;
           const deltaS=seg&&seg.refSegment?(seg.deltaMs/1000):null;
           const [cx2,cy2]=[vb.x+vb.w/2,vb.y+vb.h/2];
           const ddx=lx-cx2,ddy=ly-cy2,ddl=Math.sqrt(ddx*ddx+ddy*ddy)||1;
@@ -342,10 +341,10 @@ export function LiveTrackMap({
             onClick={()=>{if(onCornerClick&&seg)onCornerClick(seg.segment.id);}}>
             <circle cx={lx} cy={ly} r={22} fill="transparent" pointerEvents="all"/>
             <circle cx={lx} cy={ly} r={r} fill={`${col}${isSelected?"26":"12"}`} stroke={col} strokeWidth={isSelected?1.8:0.9} opacity={isSelected?0.95:0.6}/>
-            <text x={lx+ox} y={ly+oy+fSize*0.4} textAnchor="middle" fill={isSelected?"#fff":col} fontSize={fSize} fontFamily="monospace" fontWeight="800" opacity={isSelected?1:0.7}>{copy(cm.label.split(" ")[0])}{copy(cm.label.match(/\d+/)?" "+cm.label.match(/\d+/)![0]:"")}</text>
+            <text x={lx+ox} y={ly+oy+fSize*0.4} textAnchor="middle" fill={isSelected?"#fff":col} fontSize={fSize} fontFamily="var(--font-mono), monospace" fontWeight="700" opacity={isSelected?1:0.85}>{copy(cm.label.split(" ")[0])}{copy(cm.label.match(/\d+/)?" "+cm.label.match(/\d+/)![0]:"")}</text>
             {deltaS!==null&&isSelected&&(<>
-              <rect x={lx+ox-22} y={ly+oy+fSize*1.1} width={44} height={13} rx={3} fill="rgba(5,5,14,0.9)" stroke={deltaS>0?"rgba(248,113,113,0.5)":"rgba(163,230,53,0.5)"} strokeWidth={0.7}/>
-              <text x={lx+ox} y={ly+oy+fSize*1.1+9.5} textAnchor="middle" fill={deltaS>0?"#f87171":"#a3e635"} fontSize={9} fontFamily="monospace" fontWeight="800">{copy(deltaS>0?"+":"")}{copy(deltaS.toFixed(3))}{copy("ui.048")}</text>
+              <rect x={lx+ox-22} y={ly+oy+fSize*1.1} width={44} height={13} rx={3} fill="rgba(5,5,14,0.9)" stroke={deltaS>0?"rgba(248,113,113,0.5)":"rgba(45,212,191,0.5)"} strokeWidth={0.7}/>
+              <text x={lx+ox} y={ly+oy+fSize*1.1+9.5} textAnchor="middle" fill={deltaS>0?"#f87171":"#2dd4bf"} fontSize={10} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy(deltaS>0?"+":"")}{copy(deltaS.toFixed(3))}{copy("ui.048")}</text>
             </>)}
           </g>);})}
       </g>
@@ -357,7 +356,7 @@ export function LiveTrackMap({
   const miniVbStr=`${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
 
   return (
-    <div className={cn("relative overflow-hidden bg-[#05050d] select-none",className)}>
+    <div className={cn("relative overflow-hidden bg-zinc-950 select-none",className)}>
       <svg viewBox={vbStr} className="w-full h-full" style={{display:"block"}}>
         <defs>
           <filter id={`${ID}-car`} x="-200%" y="-200%" width="500%" height="500%">
@@ -367,7 +366,7 @@ export function LiveTrackMap({
           <filter id={`${ID}-sm`} x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <radialGradient id={`${ID}-bg`} cx="50%" cy="45%" r="75%">
-            <stop offset="0%" stopColor="#0e0e1c"/><stop offset="100%" stopColor="#05050d"/></radialGradient>
+            <stop offset="0%" stopColor="#101013"/><stop offset="100%" stopColor="#09090b"/></radialGradient>
         </defs>
 
         {/* Memoized static content — reused as same element tree on cursor moves */}
@@ -427,32 +426,32 @@ export function LiveTrackMap({
       </div>
 
       {/* Overlays */}
-      <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-        <div className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"/>
-        <span className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">
+      <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span className="text-xs font-medium text-zinc-200">
           {useOfficial
-            ? (official?.name ?? trackName ?? "Трасса")
-            : usingDerived
-            ? (trackName ?? "Трасса")
-            : <>{copy(circuit?.countryEmoji&&`${circuit.countryEmoji} `)}{copy(circuit?.name??trackName??trackId.toUpperCase())}</>}</span>
+            ? (official?.name ?? copy(trackName ?? "Трасса"))
+            : usingDerived || !trackKnown
+            ? copy(trackName ?? "Трасса")
+            : <>{copy(circuit?.name??trackName??trackId.toUpperCase())}</>}</span>
         {useOfficial
-          ? <span className="text-2xs font-mono text-zinc-500">{copy(((official?.lengthM??0)/1000).toFixed(2))} {copy(" km")}</span>
+          ? <span className="font-mono text-2xs text-zinc-500">{((official?.lengthM??0)/1000).toFixed(2)}{copy(" km")}</span>
           : usingDerived
-          ? <span className="text-2xs font-mono text-zinc-500">{copy((totalDist/1000).toFixed(2))} {copy(" km · из телеметрии")}</span>
-          : circuit?.lengthKm&&(<span className="text-2xs font-mono text-zinc-500">{copy(circuit.lengthKm)} {copy(" km")}</span>)}
+          ? <span className="font-mono text-2xs text-zinc-500">{(totalDist/1000).toFixed(2)} {copy("ds.map.fromTelemetry")}</span>
+          : !trackKnown
+          ? <span className="w-full text-2xs text-amber-300/90">{copy("ds.map.schematic")}</span>
+          : circuit?.lengthKm&&(<span className="font-mono text-2xs text-zinc-500">{circuit.lengthKm}{copy(" km")}</span>)}
       </div>
-      <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
+      <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-end gap-1.5 rounded-md bg-zinc-950/70 px-2 py-1.5">
         <div className="flex items-center gap-1.5">
-          <svg width="20" height="3"><line x1="0" y1="1.5" x2="20" y2="1.5" stroke="#a3e635" strokeWidth="2.5"/></svg>
-          <span className="text-2xs font-mono text-zinc-500">{copy("ui.510")}</span></div>
+          <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#e4e4e7" strokeWidth="2.5"/></svg>
+          <span className="text-2xs text-zinc-400">{copy("ui.510")}</span></div>
         {refTraj.length>0&&(<div className="flex items-center gap-1.5">
-          <svg width="20" height="3"><line x1="0" y1="1.5" x2="20" y2="1.5" stroke="#93c5fd" strokeWidth="1.5" strokeDasharray="5,3"/></svg>
-          <span className="text-2xs font-mono text-zinc-500">{copy("ui.511")}</span></div>)}
+          <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#a9a9b2" strokeWidth="1.5" strokeDasharray="5,3"/></svg>
+          <span className="text-2xs text-zinc-400">{copy("ds.chart.reference")}</span></div>)}
       </div>
-      <div className="absolute bottom-3 left-3 flex items-center gap-0.5 pointer-events-none">
-        {["#143cc8","#0a96f0","#28d248","#dcd814","#ff6e00","#ff1616"].map((c,i)=>(
-          <div key={i} style={{background:c,width:13,height:5,borderRadius:2}}/>))}
-        <span className="text-2xs font-mono text-zinc-500 ml-1.5 opacity-60">{copy("ui.512")}</span>
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2">
+        <span aria-hidden="true" className="h-1.5 w-20 rounded-full" style={{background:"linear-gradient(90deg,#143cc8,#0a96f0,#28d248,#dcd814,#ff6e00,#ff1616)"}}/>
+        <span className="text-2xs text-zinc-400">{copy("ds.map.speedScale")}</span>
       </div>
     </div>
   );

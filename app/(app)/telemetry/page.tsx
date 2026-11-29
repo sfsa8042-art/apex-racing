@@ -1,12 +1,16 @@
 "use client";
 import { useCopy } from "../../../shared/i18n/react";
 
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import {
-  Upload, RefreshCw, AlertCircle, Zap, BarChart2,
-  Activity, ChevronRight, TrendingDown, TrendingUp,
-  Target, Cpu, ArrowRight, CheckCircle2, Gauge,
+  Upload, RefreshCw, AlertCircle, Zap,
+  Activity, TrendingDown, TrendingUp,
+  Cpu, ArrowRight, CheckCircle2, Gauge, ChevronDown, Loader2, FlaskConical, GraduationCap,
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { channelColor } from "@/lib/ui/chartTheme";
 import { TelemetryChart }  from "@/components/charts/TelemetryChart";
 import { LiveTrackMap }    from "@/components/charts/LiveTrackMap";
 import { DeltaChart }      from "@/components/charts/DeltaChart";
@@ -21,7 +25,7 @@ import { useTelemetry }    from "@/context/TelemetryContext";
 import { cn }              from "@/lib/utils";
 import { useRafThrottle }  from "@/lib/hooks/useRafThrottle";
 import { detectTrack }     from "@/lib/tracks/detect";
-import type { AnalysisInsight, LapAnalysisResult } from "@/types/telemetry";
+import type { SegmentInsight } from "@/types/telemetry";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmtMs = (ms: number) =>
@@ -31,38 +35,27 @@ type Ch = { id: string; label: string; color: string; unit: string;
   data: number[]; refData: number[]; min: number; max: number; };
 type RightTab = "plan"|"corner"|"segments"|"insights";
 
-// ── Score Ring (animated on mount) ───────────────────────────────────────────
-function ScoreRing({ value, label, size = 52, animate = true }: {
-  value: number; label: string; size?: number; animate?: boolean;
-}) {
+// ── Score ring: status hue on the arc only; the number stays neutral ─────────
+function scoreTone(v: number) { return v >= 85 ? "#34d399" : v >= 70 ? "#fbbf24" : "#f87171"; }
+
+function ScoreRing({ value, label, size = 52 }: { value: number; label: string; size?: number }) {
   const copy = useCopy();
-  const r     = (size - 8) / 2;
-  const circ  = 2 * Math.PI * r;
-  const color = value >= 90 ? "#a3e635" : value >= 75 ? "#facc15" : "#f87171";
-  const [pct, setPct] = useState(animate ? 0 : value);
-
-  useEffect(() => {
-    if (!animate) return;
-    const t = setTimeout(() => setPct(value), 80);
-    return () => clearTimeout(t);
-  }, [value, animate]);
-
-  const stroke = circ * (1 - pct / 100);
-
+  const stroke = size >= 44 ? 4 : 3;
+  const r = (size - stroke * 2) / 2;
+  const circ = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(100, value));
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-1" title={`${copy(label)}: ${v}/100`}>
       <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#27272a" strokeWidth="5" />
-          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth="5"
-            strokeDasharray={circ} strokeDashoffset={stroke} strokeLinecap="round"
-            style={{ transition: "stroke-dashoffset 0.8s cubic-bezier(0.34,1.56,0.64,1)" }} />
+        <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }} aria-hidden="true">
+          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#242429" strokeWidth={stroke} />
+          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={scoreTone(v)} strokeWidth={stroke}
+            strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} strokeLinecap="round"
+            style={{ transition: "stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1)" }} />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-bold font-mono leading-none" style={{ fontSize: size * 0.22, color }}>{copy(value)}</span>
-        </div>
+        <span className="absolute inset-0 flex items-center justify-center font-mono font-semibold tabular-nums text-zinc-100" style={{ fontSize: Math.max(11, size * 0.27) }}>{v}</span>
       </div>
-      <span className="text-xs font-mono text-zinc-400 uppercase tracking-wider">{copy(label)}</span>
+      <span className="max-w-[64px] truncate text-2xs text-zinc-400">{copy(label)}</span>
     </div>
   );
 }
@@ -82,6 +75,7 @@ function DesktopUploads({ onFile }: { onFile:(f:File)=>void }) {
   const [sessions, setSessions] = useState<DS[]>([]);
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading]   = useState<string|null>(null);
+  const [failed, setFailed]     = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -97,12 +91,12 @@ function DesktopUploads({ onFile }: { onFile:(f:File)=>void }) {
   }, []);
 
   const open = async (s: DS) => {
-    setLoading(s.id);
+    setLoading(s.id); setFailed(false);
     try {
       const r = await fetch(`/api/sessions/${s.id}/file`);
       if (!r.ok) throw new Error();
       onFile(new File([await r.blob()], s.filename, { type:"text/plain" }));
-    } catch { alert(copy("ui.180")); }
+    } catch { setFailed(true); }
     finally { setLoading(null); }
   };
 
@@ -110,257 +104,315 @@ function DesktopUploads({ onFile }: { onFile:(f:File)=>void }) {
   const latest = sessions[0];
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-zinc-700/80 overflow-hidden bg-zinc-900/40 backdrop-blur-sm">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface-1">
       <div className="flex items-center gap-3 px-4 py-3">
-        <div className="w-7 h-7 rounded-lg bg-lime-400/12 border border-lime-400/25 flex items-center justify-center shrink-0">
-          <Cpu size={12} className="text-lime-400" />
+        <Cpu size={16} className="shrink-0 text-zinc-400" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-zinc-300">{copy("ds.up.desktopLatest")}</p>
+          <p className="truncate font-mono text-xs text-zinc-400">{latest.filename}</p>
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold text-lime-400 mb-0.5">{copy("ui.181")}</p>
-          <p className="text-xs text-zinc-400 font-mono truncate">{latest.filename}</p>
-        </div>
-        <button onClick={() => open(latest)} disabled={loading === latest.id}
-          className="px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-zinc-950 text-xs font-bold transition-all shrink-0 disabled:opacity-50">
-          {copy(loading === latest.id ? "…" : "Открыть")}
-        </button>
-        {sessions.length > 1 && (
-          <button onClick={() => setExpanded(v=>!v)}
-            className="text-xs font-mono text-zinc-400 hover:text-zinc-300 shrink-0">
-            {copy(expanded ? "▲" : `+${sessions.length-1}`)}
-          </button>
-        )}
+        <Button size="sm" onClick={() => open(latest)} disabled={loading === latest.id}>
+          {loading === latest.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null}{copy("ds.up.open")}
+        </Button>
       </div>
+      {failed && <p role="alert" className="border-t border-line px-4 py-2 text-xs text-danger">{copy("ds.up.openFailed")}</p>}
+      {sessions.length > 1 && (
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v=>!v)}
+          className="flex w-full items-center gap-1.5 border-t border-line px-4 py-2 text-xs text-zinc-400 transition-colors hover:text-zinc-100">
+          <ChevronDown size={13} aria-hidden="true" className={cn("transition-transform", expanded && "rotate-180")} />
+          {expanded ? copy("ds.up.desktopLess") : copy("ds.up.desktopMore").replace("{0}", String(sessions.length - 1))}
+        </button>
+      )}
       {expanded && (
-        <div className="border-t border-zinc-800 divide-y divide-zinc-800/50 max-h-48 overflow-y-auto">
-          {sessions.map((s, i) => (
-            <div key={s.id} className="flex items-center gap-3 px-4 py-2 hover:bg-zinc-800/30 transition-colors">
-              <span className="text-xs font-mono text-zinc-400 w-4 shrink-0">{copy(i+1)}</span>
-              <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-mono text-zinc-300 truncate">{s.filename}</p>
-                <p className="text-xs text-zinc-400">{copy(age(s.uploadedAt))} {copy(" назад")}</p>
+        <ul className="max-h-56 divide-y divide-zinc-800/70 overflow-y-auto border-t border-line">
+          {sessions.slice(1).map(s => (
+            <li key={s.id} className="flex items-center gap-3 px-4 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-mono text-xs text-zinc-300">{s.filename}</p>
+                <p className="text-2xs text-zinc-500">{copy(age(s.uploadedAt))} {copy(" назад")}</p>
               </div>
-              <button onClick={() => open(s)} disabled={loading===s.id}
-                className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80 disabled:opacity-50 transition-all shrink-0">
-                {copy(loading===s.id ? "…" : "Открыть")}
-              </button>
-            </div>
+              <Button size="sm" variant="outline" onClick={() => open(s)} disabled={loading===s.id}>
+                {loading === s.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null}{copy("ds.up.open")}
+              </Button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
 }
 
-// ── Idle state ────────────────────────────────────────────────────────────────
-function IdleState({ onFile, onSample }: { onFile:(f:File)=>void; onSample:()=>void }) {
+const ACCEPT = ".csv,.json,.txt,.ld";
+
+function errorHelp(error: string | null) {
+  const e = (error ?? "").toLowerCase();
+  if (/колонк|column/.test(e)) return "ds.err.columns";
+  if (/json/.test(e)) return "ds.err.json";
+  if (/мало|коротк|short|few|ни одной|no data/.test(e)) return "ds.err.short";
+  return "ds.err.generic";
+}
+
+// ── Idle / error state: upload + onboarding ──────────────────────────────────
+function IdleState({ onFile, onSample, error, onDismissError }: { onFile:(f:File)=>void; onSample:()=>void; error?: string | null; onDismissError?: () => void }) {
   const copy = useCopy();
   const [dragging, setDragging] = useState(false);
-  const inputId = "telemetry-file-input";
+  const inputRef = useRef<HTMLInputElement>(null);
+  const depth = useRef(0);
 
   const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault(); e.stopPropagation(); setDragging(false);
+    e.preventDefault(); e.stopPropagation(); depth.current = 0; setDragging(false);
     const f = e.dataTransfer.files?.[0]; if (f) onFile(f);
   };
-  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setDragging(true); };
-  const handleDragLeave = (e: React.DragEvent) => { e.preventDefault(); setDragging(false); };
-  const handleChange   = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (f) { onFile(f); e.target.value = ""; }
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-8 p-10 relative overflow-hidden">
-      {/* Dot-grid background */}
-      <div className="absolute inset-0 opacity-[0.018] pointer-events-none"
-        style={{ backgroundImage: "radial-gradient(circle, #a3e635 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-lime-400/20 to-transparent pointer-events-none" />
+    <div className="flex-1 overflow-y-auto">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12 lg:py-14">
+        <div className="min-w-0">
+          <h1 className="apex-page-title">{copy("ds.up.title")}</h1>
+          <p className="apex-intro">{copy("ds.up.lead")}</p>
 
-      {/* Hidden file input */}
-      <input
-        id={inputId}
-        type="file"
-        accept=".csv,.json,.txt,.ld"
-        onChange={handleChange}
-        style={{ position: "absolute", opacity: 0, width: 0, height: 0, pointerEvents: "none" }}
-      />
+          {error && (
+            <div role="alert" className="mt-6 rounded-xl border border-danger/30 bg-danger/[0.06] p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle size={18} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-zinc-100">{copy("ds.err.title")}</p>
+                  <p className="mt-1 font-mono text-xs text-red-300">{copy(error)}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-300">{copy(errorHelp(error))}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => inputRef.current?.click()}>{copy("ds.err.another")}</Button>
+                    {onDismissError && <Button size="sm" variant="ghost" onClick={onDismissError}>{copy("ui.205")}</Button>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
-      {/* Drop zone — label wraps so clicking anywhere triggers picker */}
-      <label
-        htmlFor={inputId}
-        onDragOver={handleDragOver}
-        onDragEnter={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        className={cn(
-          "w-full max-w-md rounded-3xl border-2 border-dashed flex flex-col items-center gap-5 py-16 px-8 cursor-pointer transition-all duration-300 select-none",
-          dragging
-            ? "border-lime-400 bg-lime-400/6 scale-[1.01]"
-            : "border-zinc-700 bg-zinc-950/60 hover:border-zinc-500 hover:bg-zinc-900/30"
-        )}>
-        <div className={cn("w-20 h-20 rounded-2xl flex items-center justify-center transition-all duration-300",
-          dragging ? "bg-lime-400/15 border border-lime-400/40 scale-110" : "bg-zinc-900 border border-zinc-700")}>
-          <Upload size={32} className={dragging ? "text-lime-400" : "text-zinc-400"} />
-        </div>
-        <div className="text-center space-y-2 pointer-events-none">
-          <p className="text-base font-semibold text-zinc-200">
-            {copy(dragging ? "Отпусти файл здесь" : "Перетащи файл или нажми здесь")}
-          </p>
-          <p className="text-sm text-zinc-400">{copy("ui.186")}</p>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-zinc-400 pointer-events-none">
-          {["iRacing", "ACC", "MoTeC", "rFactor 2"].map((s, i) => (
-            <React.Fragment key={s}>
-              {i > 0 && <span className="text-zinc-800">·</span>}
-              <span>{copy(s)}</span>
-            </React.Fragment>
-          ))}
-        </div>
-      </label>
+          <input ref={inputRef} id="telemetry-file-input" type="file" accept={ACCEPT} onChange={handleChange} className="sr-only" tabIndex={-1} aria-hidden="true" />
 
-      {/* Separate sample button — not inside label, no picker conflict */}
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => onSample()}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-zinc-700 text-sm text-zinc-400 hover:border-zinc-500 hover:text-zinc-200 hover:bg-zinc-900/50 transition-all">
-          <Target size={13} /> {copy(" Загрузить пример")}</button>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            onDragEnter={e => { e.preventDefault(); depth.current += 1; setDragging(true); }}
+            onDragOver={e => { e.preventDefault(); }}
+            onDragLeave={e => { e.preventDefault(); depth.current = Math.max(0, depth.current - 1); if (!depth.current) setDragging(false); }}
+            onDrop={handleDrop}
+            className={cn(
+              "group mt-8 flex w-full flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-12 text-center transition-colors sm:py-14",
+              dragging ? "border-lime-400 bg-lime-400/[0.05]" : "border-zinc-700 bg-surface-1 hover:border-zinc-600 hover:bg-surface-2",
+            )}>
+            <span className={cn("flex h-12 w-12 items-center justify-center rounded-lg border transition-colors",
+              dragging ? "border-lime-400/50 text-lime-400" : "border-zinc-700 bg-zinc-900 text-zinc-300 group-hover:text-zinc-100")}>
+              <Upload size={20} aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-base font-semibold text-zinc-100">{copy(dragging ? "ds.up.release" : "ds.up.drop")}</span>
+              <span className="mt-1 block text-sm text-zinc-400">{copy("ds.up.browse")}</span>
+            </span>
+            <span className="font-mono text-2xs text-zinc-500">{copy("ds.up.formats")}</span>
+          </button>
+
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button variant="outline" onClick={() => onSample()} data-testid="load-sample">
+              <FlaskConical size={15} aria-hidden="true" /> {copy("ds.up.sample")}
+            </Button>
+            <p className="text-xs text-zinc-500">{copy("ds.up.sampleNote")}</p>
+          </div>
+
+          <div className="mt-6"><DesktopUploads onFile={onFile} /></div>
+        </div>
+
+        <aside className="min-w-0 space-y-6 lg:pt-2" aria-label={copy("ds.up.requirements")}>
+          <section className="rounded-xl border border-line bg-surface-1 p-5">
+            <h2 className="text-sm font-semibold text-zinc-100">{copy("ds.up.requirements")}</h2>
+            <dl className="mt-4 space-y-4 text-sm">
+              <div>
+                <dt className="apex-label">{copy("ds.up.required")}</dt>
+                <dd className="mt-1 font-mono text-[13px] text-zinc-200">{copy("ds.up.requiredList")}</dd>
+              </div>
+              <div>
+                <dt className="apex-label">{copy("ds.up.optional")}</dt>
+                <dd className="mt-1 font-mono text-[13px] leading-relaxed text-zinc-400">{copy("ds.up.optionalList")}</dd>
+              </div>
+            </dl>
+            <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-zinc-400">{copy("ds.up.min")}</p>
+          </section>
+
+          <section>
+            <h2 className="apex-label">{copy("ds.up.sources")}</h2>
+            <ul className="mt-3 space-y-2 text-sm text-zinc-300">
+              {["ds.up.sim.acc", "ds.up.sim.iracing", "ds.up.sim.rf2", "ds.up.sim.desktop"].map(k => (
+                <li key={k} className="flex gap-2.5"><span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-500" />{copy(k)}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="apex-label">{copy("ds.up.next")}</h2>
+            <ol className="mt-3 space-y-3">
+              {["ds.up.step1", "ds.up.step2", "ds.up.step3"].map((k, i) => (
+                <li key={k} className="flex gap-3 text-sm leading-relaxed text-zinc-400">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-zinc-700 font-mono text-2xs text-zinc-300">{i + 1}</span>
+                  {copy(k)}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
       </div>
-
-      <DesktopUploads onFile={onFile} />
     </div>
   );
 }
 
 
 // ── Processing state ──────────────────────────────────────────────────────────
-function ProcessingState({ status }: { status: string }) {
+function ProcessingState({ status, filename }: { status: string; filename: string | null }) {
   const copy = useCopy();
   const steps = [
-    { id: "parsing",   label: "Чтение данных",  icon: Cpu },
-    { id: "analyzing", label: "Анализ круга",    icon: Activity },
+    { id: "parsing",   label: "ds.proc.read" },
+    { id: "analyzing", label: "ds.proc.analyse" },
   ];
+  const current = steps.findIndex(s => s.id === status);
   return (
-    <div className="flex-1 flex items-center justify-center">
-      <div className="text-center space-y-8">
-        <div className="relative w-16 h-16 mx-auto">
-          <div className="absolute inset-0 rounded-full border-2 border-zinc-800" />
-          <div className="absolute inset-0 rounded-full border-2 border-t-lime-400 animate-spin" />
-          <div className="absolute inset-2 rounded-full border border-zinc-800/50" />
+    <div className="flex flex-1 items-center justify-center p-6">
+      <div role="status" aria-live="polite" className="w-full max-w-sm rounded-xl border border-line bg-surface-1 p-6">
+        <div className="flex items-center gap-3">
+          <Loader2 size={18} className="animate-spin text-lime-400" aria-hidden="true" />
+          <p className="text-sm font-semibold text-zinc-100">{copy("ds.proc.title")}</p>
         </div>
-        <div className="space-y-3">
-          {steps.map(({ id, label, icon: Icon }) => (
-            <div key={id} className={cn("flex items-center gap-3 px-5 py-2.5 rounded-xl transition-all",
-              status === id
-                ? "bg-zinc-900 border border-zinc-700"
-                : steps.findIndex(s=>s.id===status) > steps.findIndex(s=>s.id===id)
-                  ? "opacity-40" : "opacity-20")}>
-              <Icon size={14} className={status===id ? "text-lime-400" : "text-zinc-400"} />
-              <span className={cn("text-sm font-mono", status===id ? "text-zinc-200" : "text-zinc-400")}>
-                {copy(label)}
-              </span>
-              {status===id && (
-                <div className="flex gap-0.5 ml-auto">
-                  {[0,1,2].map(i => (
-                    <div key={i} className="w-1 h-1 rounded-full bg-lime-400 animate-bounce"
-                      style={{ animationDelay: `${i*150}ms` }} />
-                  ))}
-                </div>
-              )}
-              {steps.findIndex(s=>s.id===status) > steps.findIndex(s=>s.id===id) && (
-                <CheckCircle2 size={12} className="text-lime-400 ml-auto" />
-              )}
-            </div>
+        {filename && <p className="mt-1 truncate pl-[30px] font-mono text-xs text-zinc-500">{filename}</p>}
+        <ol className="mt-5 space-y-3 border-t border-line pt-5">
+          {steps.map(({ id, label }, i) => (
+            <li key={id} className={cn("flex items-center gap-3 text-sm", i > current ? "text-zinc-500" : "text-zinc-200")}>
+              {i < current
+                ? <CheckCircle2 size={16} className="text-success" aria-hidden="true" />
+                : i === current
+                  ? <span className="flex h-4 w-4 items-center justify-center" aria-hidden="true"><span className="h-2 w-2 animate-pulse rounded-full bg-lime-400" /></span>
+                  : <span className="h-4 w-4 rounded-full border border-zinc-700" aria-hidden="true" />}
+              {copy(label)}
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </div>
   );
 }
 
 // ── Insight row ───────────────────────────────────────────────────────────────
-const CAT_CONFIG: Record<string, { color: string; bg: string; border: string; label: string }> = {
-  brake:    { color:"#f87171", bg:"rgba(248,113,113,0.06)", border:"rgba(248,113,113,0.15)", label:"Торможение" },
-  throttle: { color:"#4ade80", bg:"rgba(74,222,128,0.06)",  border:"rgba(74,222,128,0.15)",  label:"Газ" },
-  speed:    { color:"#facc15", bg:"rgba(250,204,21,0.06)",  border:"rgba(250,204,21,0.15)",  label:"Линия" },
-  good:     { color:"#a3e635", bg:"rgba(163,230,53,0.06)",  border:"rgba(163,230,53,0.15)",  label:"Хорошо" },
+const CAT_CONFIG: Record<string, { color: string; label: string; badge: "danger" | "success" | "warning" | "accent" }> = {
+  brake:    { color: "#f87171", label: "ds.cat.brake",    badge: "danger" },
+  throttle: { color: "#4ade80", label: "ds.cat.throttle", badge: "success" },
+  speed:    { color: "#fbbf24", label: "ds.cat.line",     badge: "warning" },
+  good:     { color: "#a3e635", label: "ds.cat.good",     badge: "accent" },
 };
 
-function InsightCard({ ins, selected, onSelect, rank }: {
-  ins: AnalysisInsight & { _segLabel?: string };
-  selected: boolean; onSelect: ()=>void; rank: number;
+/** Segment insights carry a `type`, not a category; map it for labelling. */
+function insightCategory(type: SegmentInsight["type"]): keyof typeof CAT_CONFIG {
+  if (type === "early_brake" || type === "late_brake") return "brake";
+  if (type === "late_throttle" || type === "early_throttle") return "throttle";
+  if (type === "good_segment" || type === "consistent") return "good";
+  return "speed";
+}
+
+type SegInsight = SegmentInsight & { _segLabel?: string };
+
+function InsightCard({ ins, selected, onSelect, rank, panelId }: {
+  ins: SegInsight;
+  selected: boolean; onSelect: ()=>void; rank: number; panelId: string;
 }) {
   const copy = useCopy();
-  const cat = CAT_CONFIG[ins.category] ?? CAT_CONFIG.speed;
-  const costS = (ins.timeCostMs / 1000).toFixed(3);
-  const maxCost = 500; // ms
-  const barWidth = Math.min(100, ins.timeCostMs / maxCost * 100);
+  const cat = CAT_CONFIG[insightCategory(ins.type)];
+  const barWidth = Math.min(100, ins.timeCostMs / 500 * 100);
 
   return (
-    <button onClick={onSelect}
-      className={cn("w-full text-left transition-all duration-200 border-b last:border-0",
-        selected ? "bg-zinc-800/70" : "hover:bg-zinc-900/60")}
-      style={{ borderColor: "rgba(255,255,255,0.04)" }}>
-      <div className="px-4 py-3.5">
+    <div className={cn("border-b border-line transition-colors last:border-0", selected ? "bg-surface-2" : "hover:bg-surface-1")}>
+      <button type="button" onClick={onSelect} aria-expanded={selected} aria-controls={panelId} className="w-full px-4 py-3.5 text-left">
         <div className="flex items-start gap-3">
-          {/* Rank */}
-          <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-            style={{ background: cat.bg, border: `1px solid ${cat.border}` }}>
-            <span className="text-xs font-bold font-mono" style={{ color: cat.color }}>{copy(rank)}</span>
-          </div>
-
-          <div className="flex-1 min-w-0 space-y-1">
-            {/* Header */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
-                {copy(ins._segLabel ?? "")}
-              </span>
-              <span className="text-xs font-mono px-1.5 py-0.5 rounded"
-                style={{ background: cat.bg, color: cat.color }}>{copy(cat.label)}</span>
+          <span className="mt-0.5 w-5 shrink-0 text-right font-mono text-xs text-zinc-500">{rank}</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-zinc-100">{copy(ins._segLabel ?? "")}</span>
+              <Badge variant={cat.badge}>{copy(cat.label)}</Badge>
               {ins.timeCostMs > 0 && (
-                <span className="text-xs font-mono font-bold ml-auto shrink-0"
-                  style={{ color: cat.color }}>−{copy(costS)}{copy("ui.106")}</span>
+                <span className="ml-auto shrink-0 font-mono text-xs font-semibold tabular-nums text-red-300" title={copy("ds.ins.cost")}>
+                  +{(ins.timeCostMs / 1000).toFixed(3)}{copy("ui.106")}
+                </span>
               )}
             </div>
-
-            {/* Description */}
-            <p className="text-[11px] text-zinc-400 leading-relaxed line-clamp-2">
-              {copy(ins.descriptionRu)}
-            </p>
-
-            {/* Cost bar */}
+            <p className={cn("mt-1 text-[13px] leading-relaxed text-zinc-400", !selected && "line-clamp-2")}>{copy(ins.descriptionRu)}</p>
             {ins.timeCostMs > 0 && (
-              <div className="h-0.5 rounded-full bg-zinc-800 mt-1.5 overflow-hidden">
-                <div className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${barWidth}%`, background: cat.color, opacity: 0.7 }} />
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-zinc-800" aria-hidden="true">
+                <div className="h-full rounded-full" style={{ width: `${barWidth}%`, background: cat.color, opacity: 0.75 }} />
               </div>
             )}
           </div>
+          <ChevronDown size={14} aria-hidden="true" className={cn("mt-1 shrink-0 text-zinc-500 transition-transform", selected && "rotate-180")} />
         </div>
+      </button>
 
-        {/* Expanded detail */}
-        {selected && (
-          <div className="mt-3 ml-8 space-y-2">
-            <p className="text-[11px] text-zinc-300 leading-relaxed">{copy(ins.descriptionRu)}</p>
-            {ins.academyModuleTitleRu && (
-              <div className="flex items-center gap-1.5 text-xs font-mono text-lime-400/80">
-                <ArrowRight size={9} />
-                <span>{copy("Академия: ")}{copy(ins.academyModuleTitleRu)}</span>
-              </div>
-            )}
-            {ins.userValue !== undefined && ins.refValue !== undefined && (
-              <div className="flex items-center gap-4 text-xs font-mono">
-                <span className="text-zinc-400">{copy("Вы: ")}<span className="text-zinc-200">{copy(ins.userValue)} {copy(ins.unit)}</span></span>
-                <span className="text-zinc-400">{copy("Ref: ")}<span className="text-lime-400">{copy(ins.refValue)} {copy(ins.unit)}</span></span>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </button>
+      {selected && (
+        <div id={panelId} className="space-y-3 px-4 pb-4 pl-12">
+          {ins.userValue !== undefined && ins.refValue !== undefined && (
+            <div>
+              <p className="apex-label">{copy("ds.ins.evidence")}</p>
+              <dl className="mt-1.5 grid grid-cols-2 gap-2">
+                <div className="rounded-md border border-line bg-zinc-950 px-3 py-2">
+                  <dt className="text-2xs text-zinc-500">{copy("ds.ins.you")}</dt>
+                  <dd className="apex-value text-sm">{copy(ins.userValue)}<span className="apex-unit">{copy(ins.unit)}</span></dd>
+                </div>
+                <div className="rounded-md border border-line bg-zinc-950 px-3 py-2">
+                  <dt className="text-2xs text-zinc-500">{copy("ds.ins.ref")}</dt>
+                  <dd className="apex-value text-sm text-zinc-300">{copy(ins.refValue)}<span className="apex-unit">{copy(ins.unit)}</span></dd>
+                </div>
+              </dl>
+            </div>
+          )}
+          {ins.academyModuleTitleRu && (
+            <Link href={ins.academyModuleId ? `/academy?module=${ins.academyModuleId}` : "/academy"} className="inline-flex items-center gap-1.5 text-xs font-medium text-lime-400 hover:text-lime-300">
+              <GraduationCap size={14} aria-hidden="true" />
+              <span>{copy("ds.ins.academy")}: {copy(ins.academyModuleTitleRu)}</span>
+              <ArrowRight size={12} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
 
 // ── MAIN PAGE ─────────────────────────────────────────────────────────────────
+function Metric({ label, children, className, title }: { label: string; children: React.ReactNode; className?: string; title?: string }) {
+  return (
+    <div className={cn("min-w-0 px-4 py-2.5", className)} title={title}>
+      <p className="apex-label mb-1 whitespace-nowrap">{label}</p>
+      <div className="whitespace-nowrap">{children}</div>
+    </div>
+  );
+}
+
+function Signed({ ms, size = "text-base" }: { ms: number; size?: string }) {
+  const copy = useCopy();
+  const slower = ms > 0;
+  const Icon = slower ? TrendingUp : TrendingDown;
+  return (
+    <span className={cn("apex-value inline-flex items-center gap-1", size, slower ? "text-red-300" : ms < 0 ? "text-teal-300" : "text-zinc-300")}>
+      {ms !== 0 && <Icon size={14} aria-hidden="true" />}
+      {slower ? "+" : ms < 0 ? "−" : "±"}{Math.abs(ms / 1000).toFixed(3)}<span className="apex-unit">{copy("ui.106")}</span>
+    </span>
+  );
+}
+
+const TABS: { id: RightTab; label: string }[] = [
+  { id: "plan", label: "ds.tab.plan" },
+  { id: "corner", label: "ds.tab.corner" },
+  { id: "insights", label: "ds.tab.insights" },
+  { id: "segments", label: "ds.tab.segments" },
+];
+
 export default function TelemetryPage() {
   const copy = useCopy();
   const {
@@ -373,11 +425,12 @@ export default function TelemetryPage() {
   const [mobileView, setMobileView] = useState("overview");
   const [visibleCh, setVisibleCh] = useState(["speed","throttle","brake","delta"]);
   const [rightTab,  setRightTab]  = useState<RightTab>("plan");
-  const [selIns,    setSelIns]    = useState<(AnalysisInsight&{_segLabel?:string})|null>(null);
+  const [selIns,    setSelIns]    = useState<number|null>(null);
   const [cursorProg, setCursorProg] = useState<number|null>(null);
-  // rAF-throttled cursor setter — coalesces 60+/sec mousemove into 1 update/frame
+  // rAF-throttled cursor setter — coalesces 60+/sec pointer events into 1 update/frame
   const setCursorProgThrottled = useRafThrottle(setCursorProg);
   const [selectedCorner, setSelectedCorner] = useState<string|null>(null);
+  const newLapInput = useRef<HTMLInputElement>(null);
 
   // Auto-select worst corner when analysis loads
   React.useEffect(() => {
@@ -397,6 +450,7 @@ export default function TelemetryPage() {
   const refTimeStr = refTimeMs ? fmtMs(refTimeMs) : "—";
   const gapMs      = analysisResult?.totalTimeDeltaMs ?? 0;
   const totalDistM = parsedLap?.rows.at(-1)?.lapDist ?? 0;
+  const isSample   = filename === "sample_lap.csv";
 
   const detected = React.useMemo(() => detectTrack(filename), [filename]);
   // geometry fallback id (only the few hand-built tracks); derived shape covers the rest
@@ -405,7 +459,17 @@ export default function TelemetryPage() {
 
   const allInsights = (analysisResult?.segmentAnalyses
     .flatMap(sa=>sa.insights.map(i=>({...i,_segLabel:sa.segment.label})))
-    .filter(i=>i.type!=="good_segment") ?? []) as any[];
+    .filter(i=>i.type!=="good_segment") ?? []) as SegInsight[];
+
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const i = TABS.findIndex(t => t.id === rightTab);
+    let n = -1;
+    if (e.key === "ArrowRight") n = (i + 1) % TABS.length;
+    if (e.key === "ArrowLeft") n = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === "Home") n = 0;
+    if (e.key === "End") n = TABS.length - 1;
+    if (n >= 0) { e.preventDefault(); setRightTab(TABS[n].id); document.getElementById(`tab-${TABS[n].id}`)?.focus(); }
+  };
 
   return (
     <div className="telemetry-workspace h-full flex flex-col bg-zinc-950 overflow-hidden" data-view={mobileView}>
@@ -415,156 +479,123 @@ export default function TelemetryPage() {
           lapTimeStr={lapTimeStr} levelProgress={null} driverRank={null} xpEarned={50} />
       )}
 
-      {/* ── NAV BAR ─────────────────────────────────────────────────────────── */}
-      <div className="telemetry-toolbar flex items-center gap-3 px-5 min-h-10 border-b border-zinc-800/70 shrink-0 bg-zinc-950/95 backdrop-blur-sm">
-        <div className="flex items-center gap-2">
-          <Activity size={12} className="text-zinc-400" />
-          <span className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em]">{copy("ui.202")}</span>
-        </div>
+      <input ref={newLapInput} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true"
+        onChange={e => { const f = e.target.files?.[0]; if (f) { handleFile(f); e.target.value = ""; } }} />
 
-        {status === "done" && filename && (
-          <>
-            <div className="text-zinc-800">/</div>
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-800/60 border border-zinc-700/50">
-              <div className="w-1 h-1 rounded-full bg-lime-400" />
-              <span className="text-xs font-mono text-zinc-300 max-w-[220px] truncate">{filename}</span>
-            </div>
-          </>
-        )}
-
-        <div className="flex-1" />
-
-        {status==="done" && (
-          <>
-
-            <button onClick={reset}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-zinc-400 hover:text-zinc-300 hover:bg-zinc-800/60 transition-all border border-transparent hover:border-zinc-700/60">
-              <RefreshCw size={10}/> {copy(" Сброс")}</button>
-          </>
-        )}
-
-        {(status==="idle"||status==="error") && (
-          <button onClick={()=>{
-            const i=document.createElement("input");i.type="file";i.accept=".csv,.json,.txt,.ld";
-            i.onchange=e=>{const f=(e.target as HTMLInputElement).files?.[0];if(f)handleFile(f);};i.click();
-          }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-zinc-950 text-[11px] font-semibold transition-all">
-            <Upload size={11}/> {copy(" Загрузить")}</button>
-        )}
-      </div>
-
-      {/* ── STATES ──────────────────────────────────────────────────────────── */}
-      {(status==="idle"||status==="error") && (
-        <div className="flex-1 flex flex-col min-h-0">
-          {status==="error" && (
-            <div className="mx-5 mt-4 flex items-center gap-3 px-4 py-3 rounded-xl border border-red-400/20 bg-red-400/5">
-              <AlertCircle size={13} className="text-red-400 shrink-0" />
-              <p className="text-xs text-red-300 flex-1">{copy(error)}</p>
-              <button onClick={reset} className="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded hover:bg-zinc-800">{copy("ui.205")}</button>
-            </div>
-          )}
-          <IdleState onFile={handleFile} onSample={loadSampleData} />
+      {/* ── Toolbar ─────────────────────────────────────────────────────────── */}
+      {status === "done" && (
+        <div className="telemetry-toolbar flex min-h-12 shrink-0 items-center gap-3 border-b border-line bg-zinc-950 px-4">
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <Activity size={15} className="shrink-0 text-zinc-500" aria-hidden="true" />
+            <span className="hidden text-zinc-400 sm:inline">{copy("ui.202")}</span>
+            <span className="hidden text-zinc-600 sm:inline" aria-hidden="true">/</span>
+            <span className="truncate font-mono text-[13px] text-zinc-100" title={filename ?? undefined}>{filename}</span>
+            {isSample && <Badge variant="info" className="ml-1" >{copy("ds.sample.badge")}</Badge>}
+          </div>
+          <div className="flex-1" />
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <RefreshCw size={13} aria-hidden="true" /> {copy(" Сброс")}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => newLapInput.current?.click()}>
+            <Upload size={13} aria-hidden="true" /> {copy("ds.newLap")}
+          </Button>
         </div>
       )}
 
+      {/* ── STATES ──────────────────────────────────────────────────────────── */}
+      {(status==="idle"||status==="error") && (
+        <IdleState onFile={handleFile} onSample={loadSampleData}
+          error={status === "error" ? error : null} onDismissError={reset} />
+      )}
+
       {(status==="parsing"||status==="analyzing") && (
-        <ProcessingState status={status} />
+        <ProcessingState status={status} filename={filename} />
       )}
 
       {/* ── ANALYSIS ────────────────────────────────────────────────────────── */}
       {status==="done" && analysisResult && channels.length>0 && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
 
-          {/* ── METRICS BAR ──────────────────────────────────────────────────── */}
-          <div className={`${metricsExpanded ? "metrics-expanded " : ""}telemetry-metrics flex items-center shrink-0 border-b border-zinc-800/60 bg-zinc-950/95 backdrop-blur-sm overflow-x-auto`}>
+          {isSample && (
+            <p className="border-b border-info/20 bg-info/[0.06] px-4 py-2 text-xs text-sky-200">{copy("ds.sample.note")}</p>
+          )}
 
-            <button aria-expanded={metricsExpanded} onClick={() => setMetricsExpanded(v => !v)} className="order-last px-4 py-2 text-xs text-lime-400 md:hidden">{copy(metricsExpanded ? "internal.lessMetrics" : "internal.moreMetrics")}</button>
-            {/* Lap times */}
-            <div className="flex items-stretch border-r border-zinc-800/60 shrink-0">
-              <div className="px-4 py-2.5 border-r border-zinc-800/40">
-                <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.160")}</p>
-                <p className="font-mono font-bold tabular-nums leading-none text-lg text-lime-400">{copy(lapTimeStr)}</p>
-              </div>
+          {/* ── METRICS BAR ──────────────────────────────────────────────────── */}
+          <div className={cn(metricsExpanded && "metrics-expanded", "telemetry-metrics flex shrink-0 items-stretch overflow-x-auto border-b border-line bg-zinc-950")}>
+
+            <button type="button" aria-expanded={metricsExpanded} onClick={() => setMetricsExpanded(v => !v)}
+              className="order-last flex min-h-11 items-center gap-1 px-4 text-xs font-medium text-zinc-300 md:hidden">
+              <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform", metricsExpanded && "rotate-180")} />
+              {copy(metricsExpanded ? "internal.lessMetrics" : "internal.moreMetrics")}
+            </button>
+
+            {/* Lap times — measured */}
+            <div className="flex shrink-0 items-stretch divide-x divide-zinc-800/70 border-r border-line">
+              <Metric label={copy("ds.m.lap")}>
+                <span className="apex-value text-xl">{lapTimeStr}</span>
+              </Metric>
               {analysisResult.hasReference ? (
                 <>
-                  <div className="px-4 py-2.5 border-r border-zinc-800/40">
-                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">
-                      {copy(analysisResult.referenceSource === "personal" ? "Ваш лучший" : "Эталон")}
-                    </p>
-                    <p className="font-mono font-bold tabular-nums leading-none text-base text-zinc-400">{copy(refTimeStr)}</p>
-                  </div>
-                  <div className="px-4 py-2.5">
-                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.122")}</p>
-                    <p className={cn("font-mono font-bold tabular-nums leading-none text-lg",
-                      gapMs>0 ? "text-red-400" : "text-lime-400")}>
-                      {copy(gapMs>0?"+":"")}{copy((gapMs/1000).toFixed(3))}{copy("ui.106")}</p>
-                  </div>
+                  <Metric label={copy(analysisResult.referenceSource === "personal" ? "Ваш лучший" : "Эталон")}>
+                    <span className="apex-value text-base text-zinc-400">{refTimeStr}</span>
+                  </Metric>
+                  <Metric label={copy("ds.m.gap")}><Signed ms={gapMs} size="text-lg" /></Metric>
                 </>
               ) : (
-                <div className="px-4 py-2.5 flex items-center">
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-zinc-800/50 border border-zinc-700/50">
-                    <Gauge size={10} className="text-zinc-400"/>
-                    <span className="text-xs font-mono text-zinc-400">{copy("ui.208")}</span>
-                  </div>
+                <div className="flex items-center px-4">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 px-2 py-1 text-xs text-zinc-400">
+                    <Gauge size={13} aria-hidden="true" />{copy("ui.208")}
+                  </span>
                 </div>
               )}
             </div>
 
             {/* Sectors */}
             {analysisResult.sectors.length>0 && (
-              <div className="secondary-metric flex items-stretch border-r border-zinc-800/60 shrink-0">
+              <div className="secondary-metric flex shrink-0 items-stretch divide-x divide-zinc-800/70 border-r border-line">
                 {analysisResult.sectors.map(s => (
-                  <div key={s.sectorIdx} className="px-3.5 py-2.5 border-r border-zinc-800/40 last:border-r-0">
-                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.209")}{copy(s.sectorIdx+1)}</p>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xs font-mono tabular-nums text-zinc-200">
-                        {copy((s.userTimeMs/1000).toFixed(3))}
+                  <Metric key={s.sectorIdx} label={`${copy("ui.209")}${s.sectorIdx+1}`}>
+                    <span className="apex-value text-sm">{(s.userTimeMs/1000).toFixed(3)}</span>
+                    {analysisResult.hasReference && (
+                      <span className={cn("ml-1.5 font-mono text-xs tabular-nums", s.deltaMs>0 ? "text-red-300" : "text-teal-300")}>
+                        {s.deltaMs>0?"+":"−"}{Math.abs(s.deltaMs/1000).toFixed(3)}
                       </span>
-                      {analysisResult.hasReference && (
-                        <span className={cn("text-xs font-mono tabular-nums",
-                          s.deltaMs>0 ? "text-red-400" : "text-lime-400")}>
-                          {copy(s.deltaMs>0?"+":"")}{copy((s.deltaMs/1000).toFixed(3))}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                    )}
+                  </Metric>
                 ))}
               </div>
             )}
 
-            {/* Scores */}
-            <div className="secondary-metric flex items-center gap-2 px-4 py-1.5 border-r border-zinc-800/60 shrink-0">
-              <ScoreRing value={analysisResult.overallScore} label={copy("ui.028")} size={46}/>
+            {/* Scores — derived */}
+            <div className="secondary-metric flex shrink-0 items-center gap-3 border-r border-line px-4 py-2" role="group" aria-label={copy("ds.m.scores")}>
+              <ScoreRing value={analysisResult.overallScore} label={copy("ui.028")} size={44}/>
               {analysisResult.subScores && (
                 <>
-                  <ScoreRing value={analysisResult.subScores.braking}     label={copy("ui.210")} size={36}/>
-                  <ScoreRing value={analysisResult.subScores.throttle}    label={copy("ui.191")}  size={36}/>
-                  <ScoreRing value={analysisResult.subScores.lines}       label={copy("ui.211")}  size={36}/>
-                  <ScoreRing value={analysisResult.subScores.consistency} label={copy("ui.212")} size={36}/>
+                  <ScoreRing value={analysisResult.subScores.braking}     label={copy("ui.210")} size={34}/>
+                  <ScoreRing value={analysisResult.subScores.throttle}    label={copy("ui.191")} size={34}/>
+                  <ScoreRing value={analysisResult.subScores.lines}       label={copy("ui.211")} size={34}/>
+                  <ScoreRing value={analysisResult.subScores.consistency} label={copy("ui.212")} size={34}/>
                 </>
               )}
             </div>
 
-            {/* Stats */}
-            <div className="secondary-metric flex items-center gap-4 px-4 py-2.5 flex-1 min-w-0">
-              {parsedLap && [
-                { lbl:"MAX SPD", val:`${Math.round(parsedLap.channelStats.maxSpeed)}`, unit:"km/h", c:"text-lime-400" },
-                { lbl:"AVG GAS", val:`${Math.round(parsedLap.channelStats.avgThrottle)}`, unit:"%",  c:"text-green-400" },
-                { lbl:"BRAKES",  val:`${parsedLap.channelStats.brakingEvents.length}`,   unit:"", c:"text-red-400" },
-              ].map(({lbl,val,unit,c}) => (
-                <div key={lbl}>
-                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy(lbl)}</p>
-                  <p className={cn("text-sm font-mono font-bold leading-none tabular-nums",c)}>
-                    {copy(val)}<span className="text-xs text-zinc-400 ml-0.5">{copy(unit)}</span>
-                  </p>
-                </div>
-              ))}
+            {/* Channel stats — measured */}
+            <div className="secondary-metric flex min-w-0 flex-1 items-stretch">
+              {parsedLap && (
+                <>
+                  <Metric label={copy("ds.m.maxSpeed")}><span className="apex-value text-sm">{Math.round(parsedLap.channelStats.maxSpeed)}<span className="apex-unit">{copy("ui.024")}</span></span></Metric>
+                  <Metric label={copy("ds.m.avgThrottle")}><span className="apex-value text-sm">{Math.round(parsedLap.channelStats.avgThrottle)}<span className="apex-unit">%</span></span></Metric>
+                  <Metric label={copy("ds.m.brakeEvents")}><span className="apex-value text-sm">{parsedLap.channelStats.brakingEvents.length}</span></Metric>
+                </>
+              )}
               {analysisResult.optimalLap.potentialGainMs>0 && (
-                <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-xl border border-lime-400/20 bg-lime-400/5 shrink-0">
-                  <Zap size={11} className="text-lime-400"/>
-                  <div>
-                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em]">{copy("ui.163")}</p>
-                    <p className="text-sm font-mono font-bold text-lime-400 leading-none">
-                      −{copy((analysisResult.optimalLap.potentialGainMs/1000).toFixed(3))}{copy("ui.106")}</p>
+                <div className="ml-auto flex shrink-0 items-center px-4">
+                  <div className="flex items-center gap-2.5 rounded-lg border border-lime-400/20 bg-lime-400/[0.05] px-3 py-1.5">
+                    <Zap size={14} className="text-lime-400" aria-hidden="true"/>
+                    <div>
+                      <p className="apex-label">{copy("ui.163")}</p>
+                      <p className="apex-value text-sm text-lime-300">−{(analysisResult.optimalLap.potentialGainMs/1000).toFixed(3)}<span className="apex-unit">{copy("ui.106")}</span></p>
+                    </div>
                   </div>
                 </div>
               )}
@@ -572,26 +603,32 @@ export default function TelemetryPage() {
           </div>
 
           {/* ── CURSOR HUD: live values when scrubbing ──────────────────────── */}
-          {cursorProg !== null && (
-            <CursorHud userLap={parsedLap} refLap={refLap} cursorProgress={cursorProg}/>
-          )}
 
-          <div className="telemetry-view-switch" role="group" aria-label={copy("Workspace view")}>
-            {[["overview", "Overview"], ["charts", "Charts"], ["map", "Track map"], ["analysis", "Analysis"]].map(([id, label]) => (
+          <div className="telemetry-view-switch" role="group" aria-label={copy("ds.ws.view")}>
+            {[["overview", "ds.ws.overview"], ["charts", "ds.ws.charts"], ["map", "ds.ws.map"], ["analysis", "ds.ws.analysis"]].map(([id, label]) => (
               <button key={id} type="button" aria-pressed={mobileView === id} onClick={() => setMobileView(id)}>{copy(label)}</button>
             ))}
           </div>
+
           {/* ── MAIN AREA: charts left, analysis right ──────────────────────── */}
           <div className="telemetry-panels flex-1 min-h-0 flex overflow-hidden">
 
             {/* LEFT: Map + Charts */}
-            <div className="telemetry-visuals flex-1 min-w-0 flex flex-col overflow-y-auto border-r border-zinc-800/60">
+            <div className="telemetry-visuals flex-1 min-w-0 flex flex-col overflow-y-auto border-r border-line">
+              {/* Overlaid (not inserted) so scrubbing never shifts the chart under the pointer */}
+              <div className="sticky top-0 z-20 h-0 shrink-0">
+                {cursorProg !== null && (
+                  <div className="pointer-events-none absolute inset-x-0 top-0">
+                    <CursorHud userLap={parsedLap} refLap={refLap} cursorProgress={cursorProg}/>
+                  </div>
+                )}
+              </div>
 
-              {/* Track map */}
-              <div className="telemetry-map shrink-0 border-b border-zinc-800/50" style={{ height: 280 }}>
+              <div className="telemetry-map shrink-0 border-b border-line" style={{ height: 280 }}>
                 <LiveTrackMap
                   trackId={detectedTrackId}
                   trackName={detectedTrackName}
+                  trackKnown={detected.known}
                   userRows={parsedLap?.rows ?? []}
                   refRows={refLap?.rows}
                   cursorProgress={cursorProg}
@@ -608,89 +645,68 @@ export default function TelemetryPage() {
               </div>
 
               <div className="telemetry-charts min-w-0">
-              {/* Channel toggles */}
-              <div className="flex items-center gap-1 px-4 py-2 border-b border-zinc-800/50 shrink-0 bg-zinc-950 flex-wrap">
-                {channels.map(ch => (
-                  <button key={ch.id} aria-pressed={visibleCh.includes(ch.id)} onClick={() => toggleCh(ch.id)}
-                    className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all font-mono",
-                      visibleCh.includes(ch.id)
-                        ? "bg-zinc-800 border-zinc-600/70 text-zinc-200"
-                        : "border-zinc-800/80 text-zinc-400 hover:border-zinc-700")}>
-                    <div className="w-1.5 h-1.5 rounded-full"
-                      style={{ background: visibleCh.includes(ch.id) ? ch.color : "#52525b" }}/>
-                    {copy(ch.id.toUpperCase())}
-                  </button>
-                ))}
-                <span className="ml-auto text-xs font-mono text-zinc-400 uppercase tracking-wider">{copy("ui.214")}</span>
-              </div>
-
-              {/* Main multi-channel chart */}
-              <TelemetryChart
-                channels={channels as any}
-                visibleChannels={visibleCh}
-                className="w-full rounded-none border-0 shrink-0"
-                onCursorChange={setCursorProgThrottled}/>
-
-              {/* Delta chart — only meaningful against a real reference */}
-              {analysisResult.hasReference && (
-                <div className="border-t border-zinc-800/50 shrink-0">
-                  <div className="flex items-center gap-2 px-4 py-1.5 bg-zinc-950/80">
-                    <BarChart2 size={9} className="text-blue-400"/>
-                    <span className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em]">{copy("ui.215")}</span>
-                    <div className="ml-auto flex items-center gap-3 text-xs font-mono">
-                      <span className="text-red-400 flex items-center gap-1"><TrendingDown size={8}/>{copy("ui.216")}</span>
-                      <span className="text-lime-400 flex items-center gap-1"><TrendingUp size={8}/>{copy("ui.217")}</span>
-                    </div>
-                  </div>
-                  <DeltaChart delta={analysisResult.delta} totalDistM={totalDistM}
-                    height={90} className="w-full"/>
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-4 py-2" role="group" aria-label={copy("ds.ch.channels")}>
+                  <span className="apex-label mr-1.5 hidden sm:inline">{copy("ds.ch.channels")}</span>
+                  {channels.map(ch => {
+                    const on = visibleCh.includes(ch.id);
+                    return (
+                      <button key={ch.id} type="button" aria-pressed={on} onClick={() => toggleCh(ch.id)} className="apex-chip">
+                        <span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: on ? channelColor(ch.id) : "transparent", border: `1px solid ${channelColor(ch.id)}` }}/>
+                        {copy(`ds.chart.${ch.id}`)}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
 
-              {/* Per-channel mini grids — 2 columns */}
-              {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").length > 0 && (
-                <details className="border-t border-zinc-800/50">
-                  <summary className="cursor-pointer px-4 py-3 text-sm text-zinc-300 hover:text-lime-300">{copy("Individual channels")}</summary>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-zinc-800/30">
-                  {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").map(ch => (
-                    <div key={ch.id} className="bg-zinc-950">
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-zinc-800/40">
-                        <div className="w-1.5 h-1.5 rounded-full" style={{ background: ch.color }}/>
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider"
-                          style={{ color: ch.color }}>{copy(ch.label)}</span>
-                        <span className="text-xs font-mono text-zinc-400 ml-auto">{copy(ch.unit)}</span>
-                      </div>
-                      <TelemetryChart channels={[ch] as any} visibleChannels={[ch.id]}
-                        height={100} className="rounded-none border-0"/>
+                <TelemetryChart
+                  channels={channels as any}
+                  visibleChannels={visibleCh}
+                  showReference={analysisResult.hasReference}
+                  className="w-full shrink-0"
+                  onCursorChange={setCursorProgThrottled}/>
+
+                {analysisResult.hasReference && (
+                  <section className="shrink-0 border-t border-line" aria-label={copy("ui.477")}>
+                    <div className="flex items-center gap-2 px-4 pb-1 pt-3">
+                      <h3 className="text-xs font-semibold text-zinc-200">{copy("ui.477")}</h3>
+                      <span className="text-2xs text-zinc-500">{copy("ds.m.derived")}</span>
                     </div>
-                  ))}
-                </div>
-                </details>
-              )}
+                    <DeltaChart delta={analysisResult.delta} totalDistM={totalDistM} height={110} className="w-full"/>
+                  </section>
+                )}
+
+                {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").length > 0 && (
+                  <details className="group border-t border-line">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm text-zinc-300 hover:text-zinc-50">
+                      <ChevronDown size={14} aria-hidden="true" className="-rotate-90 transition-transform group-open:rotate-0" />
+                      {copy("ds.ch.individual")}
+                    </summary>
+                    <div className="grid grid-cols-1 gap-px bg-zinc-800/60 sm:grid-cols-2">
+                      {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").map(ch => (
+                        <div key={ch.id} className="bg-zinc-950">
+                          <TelemetryChart channels={[ch] as any} visibleChannels={[ch.id]} showReference={analysisResult.hasReference}
+                            height={120} />
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
               </div>
             </div>
 
             {/* RIGHT: Analysis panel */}
-            <div className="telemetry-analysis w-[380px] shrink-0 flex flex-col bg-zinc-950 overflow-hidden">
+            <div className="telemetry-analysis w-[380px] xl:w-[420px] shrink-0 flex flex-col bg-zinc-950 overflow-hidden">
 
-              {/* Tabs */}
-              <div className="flex shrink-0 border-b border-zinc-800/60">
-                {([
-                  ["plan","План ✦"],["corner","Поворот"],["insights","Инсайты"],["segments","Участки"],
-                ] as const).map(([k,lbl]) => (
-                  <button key={k} onClick={() => setRightTab(k)}
-                    className={cn("flex-1 py-2.5 text-xs font-medium transition-colors relative",
-                      rightTab===k?"text-zinc-100":"text-zinc-400 hover:text-zinc-300")}>
-                    {copy(lbl)}
-                    {rightTab===k && (
-                      <div className={cn("absolute bottom-0 left-1/4 right-1/4 h-0.5 rounded-t",
-                        k==="plan" ? "bg-lime-400" : "bg-zinc-400")}/>
-                    )}
+              <div role="tablist" aria-label={copy("ds.tab.label")} onKeyDown={onTabKey} className="flex shrink-0 border-b border-line px-1">
+                {TABS.map(({ id, label }) => (
+                  <button key={id} id={`tab-${id}`} role="tab" type="button" aria-selected={rightTab===id} aria-controls={`panel-${id}`}
+                    tabIndex={rightTab===id ? 0 : -1} onClick={() => setRightTab(id)} className="apex-tab flex-1">
+                    {copy(label)}
                   </button>
                 ))}
               </div>
 
-              <div className="flex-1 overflow-y-auto min-h-0">
+              <div id={`panel-${rightTab}`} role="tabpanel" aria-labelledby={`tab-${rightTab}`} tabIndex={0} className="flex-1 overflow-y-auto min-h-0 focus-visible:outline-none">
 
                 {rightTab==="plan" && (
                   analysisResult.coachingPlan
@@ -701,36 +717,32 @@ export default function TelemetryPage() {
                 {rightTab==="corner" && (
                   analysisResult.hasReference ? (
                   <div>
-                    {/* Corner selector chips */}
-                    <div className="px-3 py-2.5 border-b border-zinc-800/60 flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5 border-b border-line px-3 py-3">
                       {analysisResult.cornerDetails?.length ? analysisResult.cornerDetails.map(cd => (
-                        <button key={cd.segmentId} onClick={() => setSelectedCorner(cd.segmentId)}
-                          className={cn("px-2 py-1 rounded-lg text-xs font-mono border transition-all",
-                            selectedCorner === cd.segmentId
-                              ? "bg-zinc-700 border-zinc-500 text-zinc-100"
-                              : "border-zinc-800/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300")}>
+                        <button key={cd.segmentId} type="button" aria-pressed={selectedCorner === cd.segmentId} onClick={() => setSelectedCorner(cd.segmentId)}
+                          className="apex-chip font-mono">
                           {copy(cd.cornerLabel)}
-                          <span className={cn("ml-1 font-bold",
-                            cd.totalDeltaMs > 100 ? "text-red-400" :
-                            cd.totalDeltaMs > 30 ? "text-yellow-400" :
-                            cd.totalDeltaMs < -30 ? "text-lime-400" : "text-zinc-400")}>
-                            {copy(cd.totalDeltaMs > 0 ? "+" : "")}{copy((cd.totalDeltaMs/1000).toFixed(2))}
+                          <span className={cn("font-semibold tabular-nums",
+                            cd.totalDeltaMs > 100 ? "text-red-300" :
+                            cd.totalDeltaMs > 30 ? "text-amber-300" :
+                            cd.totalDeltaMs < -30 ? "text-teal-300" : "text-zinc-400")}>
+                            {cd.totalDeltaMs > 0 ? "+" : cd.totalDeltaMs < 0 ? "−" : "±"}{Math.abs(cd.totalDeltaMs/1000).toFixed(2)}
                           </span>
                         </button>
                       )) : (
-                        <p className="text-xs text-zinc-400 py-2">{copy("ui.222")}</p>
+                        <p className="py-2 text-xs text-zinc-400">{copy("ui.222")}</p>
                       )}
                     </div>
                     {selectedCorner && analysisResult.cornerDetails ? (
                       (() => {
                         const detail = analysisResult.cornerDetails.find(c => c.segmentId === selectedCorner);
                         return detail ? <CornerDetailPanel detail={detail}/> :
-                          <div className="p-6 text-center text-xs text-zinc-400">{copy("ui.223")}</div>;
+                          <div className="p-6 text-center text-sm text-zinc-400">{copy("ui.223")}</div>;
                       })()
                     ) : (
-                      <div className="px-4 py-12 text-center space-y-2">
-                        <p className="text-xs text-zinc-400">{copy("ui.224")}</p>
-                        <p className="text-xs text-zinc-400">{copy("ui.225")}</p>
+                      <div className="space-y-2 px-4 py-12 text-center">
+                        <p className="text-sm text-zinc-300">{copy("ui.224")}</p>
+                        <p className="text-xs text-zinc-500">{copy("ui.225")}</p>
                       </div>
                     )}
                   </div>
@@ -748,44 +760,39 @@ export default function TelemetryPage() {
                 {rightTab==="insights" && (
                   analysisResult.hasReference ? (
                     <div>
-                      <div className="px-4 py-3 border-b border-zinc-800/60 space-y-2">
+                      <div className="space-y-2 border-b border-line px-4 py-3">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-zinc-300">
-                            {copy(allInsights.length)} {copy(" проблем найдено")}</p>
-                          <span className={cn("text-xs font-mono font-bold",
-                            gapMs>0 ? "text-red-400" : "text-lime-400")}>
-                            {copy(gapMs>0?"−":"+")}{copy(Math.abs(gapMs/1000).toFixed(3))}{copy("ui.106")}</span>
+                          <p className="text-sm font-semibold text-zinc-100">{copy("ds.ins.count").replace("{0}", String(allInsights.length))}</p>
+                          <Signed ms={gapMs} size="text-xs" />
                         </div>
 
                         {analysisResult.patterns?.map((p,i) => (
-                          <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-xl bg-yellow-400/5 border border-yellow-400/15">
-                            <Activity size={10} className="text-yellow-400 shrink-0 mt-0.5"/>
-                            <p className="text-xs text-yellow-200 leading-relaxed">{copy(p)}</p>
+                          <div key={i} className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/[0.05] px-3 py-2">
+                            <Activity size={14} className="mt-0.5 shrink-0 text-warning" aria-hidden="true"/>
+                            <p className="text-xs leading-relaxed text-amber-100">{copy(p)}</p>
                           </div>
                         ))}
 
                         {analysisResult.strengthMessages?.map((s,i) => (
-                          <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-lime-400/5 border border-lime-400/15">
-                            <CheckCircle2 size={9} className="text-lime-400 shrink-0"/>
-                            <p className="text-xs text-lime-300">{copy(s)}</p>
+                          <div key={i} className="flex items-center gap-2 rounded-lg border border-success/20 bg-success/[0.05] px-3 py-1.5">
+                            <CheckCircle2 size={14} className="shrink-0 text-success" aria-hidden="true"/>
+                            <p className="text-xs text-emerald-200">{copy(s)}</p>
                           </div>
                         ))}
                       </div>
 
                       {allInsights.length===0 ? (
-                        <div className="flex flex-col items-center py-12 text-center px-4 space-y-3">
-                          <div className="w-12 h-12 rounded-2xl bg-lime-400/10 border border-lime-400/20 flex items-center justify-center">
-                            <CheckCircle2 size={22} className="text-lime-400"/>
-                          </div>
+                        <div className="flex flex-col items-center space-y-3 px-4 py-12 text-center">
+                          <CheckCircle2 size={24} className="text-success" aria-hidden="true"/>
                           <div>
-                            <p className="text-sm font-semibold text-zinc-200">{copy("ui.227")}</p>
-                            <p className="text-xs text-zinc-400 mt-1">{copy("ui.228")}</p>
+                            <p className="text-sm font-semibold text-zinc-100">{copy("ui.227")}</p>
+                            <p className="mt-1 text-xs text-zinc-400">{copy("ui.228")}</p>
                           </div>
                         </div>
-                      ) : allInsights.map((ins: any, i: number) => (
-                        <InsightCard key={i} ins={ins} rank={i+1}
-                          selected={selIns===ins}
-                          onSelect={() => setSelIns(selIns===ins?null:ins)}/>
+                      ) : allInsights.map((ins, i) => (
+                        <InsightCard key={i} ins={ins} rank={i+1} panelId={`insight-${i}`}
+                          selected={selIns===i}
+                          onSelect={() => setSelIns(selIns===i?null:i)}/>
                       ))}
                     </div>
                   ) : (

@@ -91,7 +91,7 @@ function SpeedTrace({ fact }: { fact: Fact }) {
   const ax = P + apexFrac * (W - 2 * P);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: H }}>
-      <polyline points={line} fill="none" stroke="#a3e635" strokeWidth={1.5} strokeLinejoin="round" />
+      <polyline points={line} fill="none" stroke="#e4e4e7" strokeWidth={1.5} strokeLinejoin="round" />
       {bx >= 0 && (
         <g>
           <line x1={bx} y1={P} x2={bx} y2={H - P} stroke="#f87171" strokeWidth={1} strokeDasharray="3,2" opacity={0.7} />
@@ -171,7 +171,7 @@ export function CornerFactsPanel({ lap, segments, diagnostics }: {
             </div>
             <ArrowRight size={12} className="text-zinc-500" />
             <div className="text-center">
-              <p className="text-lg font-mono font-bold tabular-nums text-lime-400">{copy(f.exit)}</p>
+              <p className="text-lg font-mono font-bold tabular-nums text-zinc-50">{copy(f.exit)}</p>
               <p className="text-2xs text-zinc-500 uppercase">{copy("ui.357")}</p>
             </div>
             <div className="text-center border-l border-zinc-800 pl-3 ml-1">
@@ -186,9 +186,9 @@ export function CornerFactsPanel({ lap, segments, diagnostics }: {
         {/* Braking + throttle facts */}
         <div className="grid grid-cols-2 gap-2">
           <Stat label={copy("ui.459")} value={f.brakeBeforeApexM > 0 ? f.brakeBeforeApexM.toFixed(0) : "—"} unit="м" tone="#f87171" />
-          <Stat label={copy("ui.461")} value={f.peakBrake} unit="%" tone={f.peakBrake >= 90 ? "#a3e635" : "#facc15"} />
+          <Stat label={copy("ui.461")} value={f.peakBrake} unit="%" tone={f.peakBrake >= 90 ? "#34d399" : "#facc15"} />
           <Stat label={copy("ui.462")} value={f.throttleAfterApexM > 0 ? f.throttleAfterApexM.toFixed(0) : "0"} unit="м" tone="#4ade80" />
-          <Stat label={copy("ui.463")} value={f.coastS.toFixed(1)} unit="с" tone={f.coastS > 0.3 ? "#facc15" : "#a3e635"} />
+          <Stat label={copy("ui.463")} value={f.coastS.toFixed(1)} unit="с" tone={f.coastS > 0.3 ? "#facc15" : "#34d399"} />
         </div>
 
         {/* Issues in this corner */}
@@ -212,8 +212,8 @@ export function CornerFactsPanel({ lap, segments, diagnostics }: {
             })}
           </div>
         ) : (
-          <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-lime-400/5 border border-lime-400/15">
-            <Gauge size={11} className="text-lime-400" />
+          <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+            <Gauge size={11} className="text-zinc-400" />
             <p className="text-2xs text-lime-300">{copy("ui.465")}</p>
           </div>
         )}

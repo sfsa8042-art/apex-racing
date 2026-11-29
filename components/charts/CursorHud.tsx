@@ -31,7 +31,7 @@ function Metric({
 }) {
   const copy = useCopy();
   const colors = {
-    lime: "text-lime-400", green: "text-green-400", red: "text-red-400",
+    lime: "text-zinc-100", green: "text-green-400", red: "text-red-400",
     yellow: "text-yellow-400", blue: "text-blue-400",
   };
   const diff = refVal != null ? userVal - refVal : null;
@@ -57,7 +57,7 @@ function Metric({
           </span>
           {hasDelta && (
             <span className={cn("text-2xs font-mono font-bold tabular-nums",
-              isMore ? "text-lime-400" : "text-red-400")}>
+              isMore ? "text-teal-300" : "text-red-300")}>
               {copy(diff > 0 ? "+" : "")}{copy(Math.round(diff))}
             </span>
           )}
@@ -79,7 +79,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
   const distPct = (cursorProgress * 100).toFixed(1);
 
   return (
-    <div className="flex items-stretch shrink-0 border-b border-zinc-800/60 bg-zinc-950/95 backdrop-blur-sm overflow-x-auto">
+    <div className="flex items-stretch shrink-0 border-b border-zinc-800 bg-zinc-950/95 shadow-overlay backdrop-blur-md overflow-x-auto" aria-hidden="true">
       {/* Position indicator */}
       <div className="flex flex-col px-4 py-1.5 border-r border-zinc-800/60 min-w-[110px]">
         <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
@@ -123,7 +123,6 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
       )}
 
       <div className="flex-1 flex items-center justify-end px-4 gap-1.5">
-        <div className="w-1 h-1 rounded-full bg-lime-400 animate-pulse"/>
         <span className="text-2xs font-mono text-zinc-500 uppercase tracking-wider">{copy("ui.475")}</span>
       </div>
     </div>

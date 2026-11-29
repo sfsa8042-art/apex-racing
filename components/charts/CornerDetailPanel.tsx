@@ -14,7 +14,7 @@ const PHASE_META = {
   braking: { label: "Торможение", icon: Activity, color: "#f87171" },
   entry:   { label: "Вход",       icon: Target,   color: "#fb923c" },
   apex:    { label: "Апекс",      icon: Flag,     color: "#facc15" },
-  exit:    { label: "Выход",      icon: Zap,      color: "#a3e635" },
+  exit:    { label: "Выход",      icon: Zap,      color: "#4ade80" },
 } as const;
 
 function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: PhaseAnalysis }) {
@@ -36,7 +36,7 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
         <span className="text-[11px] font-semibold uppercase tracking-wider"
           style={{ color: meta.color }}>{copy(meta.label)}</span>
         <span className={cn("ml-auto text-xs font-mono font-bold tabular-nums",
-          isLoss ? "text-red-400" : isGain ? "text-lime-400" : "text-zinc-500")}>
+          isLoss ? "text-red-400" : isGain ? "text-teal-300" : "text-zinc-500")}>
           {copy(data.deltaMs > 0 ? "−" : data.deltaMs < 0 ? "+" : "")}{copy((Math.abs(data.deltaMs)/1000).toFixed(3))}{copy("ui.106")}</span>
       </div>
 
@@ -46,7 +46,7 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
           <div className="h-full rounded-full transition-all duration-500"
             style={{
               width: `${barWidth}%`,
-              background: isLoss ? "#f87171" : "#a3e635",
+              background: isLoss ? "#f87171" : "#2dd4bf",
               opacity: 0.7,
             }}/>
         </div>
@@ -82,7 +82,7 @@ export function CornerDetailPanel({ detail }: { detail: CornerDetail }) {
         <div className="flex items-center justify-between mb-1">
           <p className="text-sm font-bold text-zinc-100">{copy(detail.cornerLabel)}</p>
           <span className={cn("text-base font-mono font-bold tabular-nums",
-            detail.totalDeltaMs > 0 ? "text-red-400" : "text-lime-400")}>
+            detail.totalDeltaMs > 0 ? "text-red-400" : "text-teal-300")}>
             {copy(detail.totalDeltaMs > 0 ? "+" : "")}{copy((detail.totalDeltaMs/1000).toFixed(3))}{copy("ui.106")}</span>
         </div>
         <p className="text-2xs text-zinc-500 font-mono uppercase tracking-wider">
