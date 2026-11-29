@@ -26,15 +26,16 @@ export function HeroVisual() {
           width={3840}
           height={2160}
           alt=""
-          className="absolute inset-0 h-full w-full animate-hero-kenburns object-cover object-[54%_44%] sm:object-[72%_44%]"
+          className="absolute inset-0 h-full w-full animate-hero-kenburns object-cover object-[60%_44%] sm:object-[72%_44%]"
           fetchPriority="high"
           decoding="sync"
         />
       </picture>
 
       {/* Readability on the copy column — car stays bright on the right */}
-      <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-zinc-950/85 via-zinc-950/60 to-zinc-950/20 sm:w-[85%] sm:from-zinc-950/95 sm:via-zinc-950/75" />
-      <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-zinc-950/80 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/95 via-zinc-950/70 to-zinc-950/25" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-zinc-950/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-zinc-950/90 to-transparent" />
     </div>
   );
 }
