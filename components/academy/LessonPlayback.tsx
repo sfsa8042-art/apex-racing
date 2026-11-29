@@ -63,9 +63,9 @@ export function LessonPlayback({ module, lesson, className }: LessonPlaybackProp
       {/* No-lap prompt */}
       {!hasLap && (
         <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/50 p-5 text-center">
-          <AlertCircle size={18} className="text-zinc-600 mx-auto mb-2"/>
+          <AlertCircle size={18} className="text-zinc-500 mx-auto mb-2"/>
           <p className="text-sm text-zinc-500 mb-1">{copy(t.academy.noLapLinked)}</p>
-          <p className="text-xs text-zinc-600 mb-3">{copy(t.academy.noLapLinkedSub)}</p>
+          <p className="text-xs text-zinc-500 mb-3">{copy(t.academy.noLapLinkedSub)}</p>
           <a href="/telemetry" className="text-xs font-mono text-lime-400 hover:text-lime-300 transition-colors">
             {copy(t.academy.uploadLapLink)}
           </a>
@@ -171,7 +171,7 @@ export function LessonPlayback({ module, lesson, className }: LessonPlaybackProp
               })()}
             </div>
           ) : (
-            <p className="text-xs text-zinc-600 text-center py-4">
+            <p className="text-xs text-zinc-500 text-center py-4">
               {copy(t.academy.noLapLinkedSub)}
             </p>
           )}

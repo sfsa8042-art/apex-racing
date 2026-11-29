@@ -35,7 +35,7 @@ function ScoreRing({ score }: { score: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-2xl font-bold font-mono" style={{ color }}>{copy(score)}</span>
-        <span className="text-[10px] text-zinc-500 font-mono -mt-0.5">{copy("ui.156")}</span>
+        <span className="text-2xs text-zinc-500 font-mono -mt-0.5">{copy("ui.156")}</span>
       </div>
     </div>
   );
@@ -64,7 +64,7 @@ function IssuePill({ issue, idx }: { issue: WowSummary["topThreeIssues"][number]
     <div className={cn("rounded-lg border p-3", colors[idx] ?? colors[2])}>
       <div className="flex items-start justify-between gap-2 mb-1">
         <div>
-          <span className="text-[10px] font-mono opacity-70">{copy(issue.segmentLabel)}</span>
+          <span className="text-2xs font-mono opacity-70">{copy(issue.segmentLabel)}</span>
           <p className="text-sm font-medium leading-snug">{copy(issue.descriptionShort)}</p>
         </div>
         <span className="text-sm font-mono font-bold shrink-0">{copy(issue.metricRu ?? `−${issue.lossS.toFixed(3)}с`)}</span>
@@ -92,7 +92,7 @@ export function WowScreen({ summary, onDismiss, lapTimeStr, levelProgress, drive
         <div className="px-6 pt-6 pb-4 border-b border-zinc-800">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">{copy("ui.159")}</p>
+              <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500 mb-2">{copy("ui.159")}</p>
               <h2 className="text-2xl font-bold text-zinc-100 leading-tight">{copy(summary.headline)}</h2>
               <p className="text-sm text-zinc-400 mt-1">{copy(summary.subheadline)}</p>
             </div>
@@ -108,13 +108,13 @@ export function WowScreen({ summary, onDismiss, lapTimeStr, levelProgress, drive
           {/* Key numbers strip */}
           <div className="flex items-center gap-5 mt-4 flex-wrap">
             <div>
-              <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.160")}</p>
+              <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.160")}</p>
               <p className="text-xl font-mono tabular font-semibold text-lime-400">{copy(lapTimeStr)}</p>
             </div>
             {summary.hasReference ? (
               <>
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.161")}</p>
+                  <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.161")}</p>
                   <p className={cn("text-xl font-mono tabular font-semibold flex items-center gap-1",
                     summary.totalLossS > 0.05 ? "text-red-400" : "text-lime-400")}>
                     {summary.totalLossS > 0.05
@@ -124,7 +124,7 @@ export function WowScreen({ summary, onDismiss, lapTimeStr, levelProgress, drive
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.163")}</p>
+                  <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.163")}</p>
                   <p className="text-xl font-mono tabular font-semibold text-yellow-400">
                     −{copy(summary.potentialGainS.toFixed(3))}{copy("ui.106")}</p>
                 </div>
@@ -132,13 +132,13 @@ export function WowScreen({ summary, onDismiss, lapTimeStr, levelProgress, drive
             ) : (
               <>
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.164")}</p>
+                  <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.164")}</p>
                   <p className="text-xl font-mono tabular font-semibold text-lime-400">
                     {copy(summary.smoothnessScore ?? "—")}<span className="text-sm text-zinc-500">/100</span>
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.165")}</p>
+                  <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.165")}</p>
                   <p className="text-xl font-mono tabular font-semibold text-yellow-400">
                     {copy(summary.issuesCount ?? 0)}
                   </p>
@@ -191,7 +191,7 @@ export function WowScreen({ summary, onDismiss, lapTimeStr, levelProgress, drive
                 { label: "Стабильность",       value: summary.profile.consistency },
               ].map(({ label, value }) => (
                 <div key={label} className="bg-zinc-800 rounded-lg p-2.5">
-                  <p className="text-[10px] font-mono text-zinc-500 mb-1">{copy(label)}</p>
+                  <p className="text-2xs font-mono text-zinc-500 mb-1">{copy(label)}</p>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
                       <div className={cn("h-full rounded-full",

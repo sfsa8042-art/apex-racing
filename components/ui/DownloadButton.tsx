@@ -99,7 +99,7 @@ export function DownloadButtonHero({ className }: { className?: string }) {
       )}
 
       {noRepo && (
-        <p className="text-[10px] text-zinc-700 font-mono">
+        <p className="text-2xs text-zinc-500 font-mono">
           {copy("ui.573")}</p>
       )}
     </div>
@@ -113,12 +113,12 @@ export function DownloadButtonNavbar({ className }: { className?: string }) {
   return (
     <a href={info?.exe ? DOWNLOAD_EXE : info?.msi ? DOWNLOAD_MSI : "/download"}
       className={cn(
-        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all",
-        "border border-lime-400/30 bg-lime-400/8 text-lime-400 hover:bg-lime-400/15 hover:border-lime-400/50",
+        "flex h-8 items-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-xs font-medium text-zinc-200 transition-colors",
+        "hover:border-zinc-600 hover:bg-zinc-800/60 hover:text-zinc-50",
         loading && "opacity-60",
         className,
       )}>
-      {loading ? <Loader2 size={11} className="animate-spin"/> : <Download size={11}/>}
+      {loading ? <Loader2 size={13} className="animate-spin" aria-hidden="true"/> : <Download size={13} aria-hidden="true"/>}
       {loading ? "…" : copy("Windows app")}
     </a>
   );
@@ -166,10 +166,10 @@ export function DownloadSection() {
           <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60">
             <div className="flex items-center gap-2 border-b border-zinc-800 px-4 py-3">
               <div className="flex h-5 w-5 items-center justify-center rounded-md bg-lime-400">
-                <span className="text-[9px] font-bold text-zinc-950">{copy("ui.268")}</span>
+                <span className="text-2xs font-bold text-zinc-950">{copy("ui.268")}</span>
               </div>
               <span className="font-mono text-xs text-zinc-400">{copy("ui.271")}</span>
-              <span className="ml-auto font-mono text-[10px] text-lime-400">{copy("Demo preview")}</span>
+              <span className="ml-auto font-mono text-2xs text-lime-400">{copy("Demo preview")}</span>
             </div>
             <div className="space-y-3 p-4">
               <div className="flex items-center gap-2 border border-zinc-800 bg-zinc-950/50 px-3 py-2">
@@ -190,8 +190,8 @@ export function DownloadSection() {
                       item.status === "pending"   && "bg-zinc-600",
                     )}/>
                     <span className="flex-1 truncate font-mono text-[11px] text-zinc-400">{item.name}</span>
-                    <span className="font-mono text-[10px] text-zinc-400">{item.size}</span>
-                    <span className={cn("font-mono text-[10px]",
+                    <span className="font-mono text-2xs text-zinc-400">{item.size}</span>
+                    <span className={cn("font-mono text-2xs",
                       item.status === "done"      && "text-lime-400",
                       item.status === "uploading" && "text-zinc-300",
                       item.status === "pending"   && "text-zinc-400",

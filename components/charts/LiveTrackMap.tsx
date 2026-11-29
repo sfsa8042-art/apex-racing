@@ -429,30 +429,30 @@ export function LiveTrackMap({
       {/* Overlays */}
       <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
         <div className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"/>
-        <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-[0.16em]">
+        <span className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">
           {useOfficial
             ? (official?.name ?? trackName ?? "Трасса")
             : usingDerived
             ? (trackName ?? "Трасса")
             : <>{copy(circuit?.countryEmoji&&`${circuit.countryEmoji} `)}{copy(circuit?.name??trackName??trackId.toUpperCase())}</>}</span>
         {useOfficial
-          ? <span className="text-[8px] font-mono text-zinc-700">{copy(((official?.lengthM??0)/1000).toFixed(2))} {copy(" km")}</span>
+          ? <span className="text-2xs font-mono text-zinc-500">{copy(((official?.lengthM??0)/1000).toFixed(2))} {copy(" km")}</span>
           : usingDerived
-          ? <span className="text-[8px] font-mono text-zinc-700">{copy((totalDist/1000).toFixed(2))} {copy(" km · из телеметрии")}</span>
-          : circuit?.lengthKm&&(<span className="text-[8px] font-mono text-zinc-700">{copy(circuit.lengthKm)} {copy(" km")}</span>)}
+          ? <span className="text-2xs font-mono text-zinc-500">{copy((totalDist/1000).toFixed(2))} {copy(" km · из телеметрии")}</span>
+          : circuit?.lengthKm&&(<span className="text-2xs font-mono text-zinc-500">{copy(circuit.lengthKm)} {copy(" km")}</span>)}
       </div>
       <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
         <div className="flex items-center gap-1.5">
           <svg width="20" height="3"><line x1="0" y1="1.5" x2="20" y2="1.5" stroke="#a3e635" strokeWidth="2.5"/></svg>
-          <span className="text-[8px] font-mono text-zinc-500">{copy("ui.510")}</span></div>
+          <span className="text-2xs font-mono text-zinc-500">{copy("ui.510")}</span></div>
         {refTraj.length>0&&(<div className="flex items-center gap-1.5">
           <svg width="20" height="3"><line x1="0" y1="1.5" x2="20" y2="1.5" stroke="#93c5fd" strokeWidth="1.5" strokeDasharray="5,3"/></svg>
-          <span className="text-[8px] font-mono text-zinc-500">{copy("ui.511")}</span></div>)}
+          <span className="text-2xs font-mono text-zinc-500">{copy("ui.511")}</span></div>)}
       </div>
       <div className="absolute bottom-3 left-3 flex items-center gap-0.5 pointer-events-none">
         {["#143cc8","#0a96f0","#28d248","#dcd814","#ff6e00","#ff1616"].map((c,i)=>(
           <div key={i} style={{background:c,width:13,height:5,borderRadius:2}}/>))}
-        <span className="text-[7px] font-mono text-zinc-700 ml-1.5 opacity-60">{copy("ui.512")}</span>
+        <span className="text-2xs font-mono text-zinc-500 ml-1.5 opacity-60">{copy("ui.512")}</span>
       </div>
     </div>
   );

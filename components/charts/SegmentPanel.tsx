@@ -46,17 +46,17 @@ function InsightRow({ insight }: { insight: SegmentAnalysis["insights"][number] 
       <p className="leading-relaxed">{copy(insight.descriptionRu)}</p>
       <div className="flex items-center justify-between mt-2 flex-wrap gap-1.5">
         {insight.userValue !== undefined && insight.refValue !== undefined && (
-          <div className="flex items-center gap-2 font-mono text-[10px]">
+          <div className="flex items-center gap-2 font-mono text-2xs">
             <span className="text-zinc-500">{copy("Вы: ")}<span className="text-zinc-200">{copy(insight.userValue)} {copy(insight.unit)}</span></span>
             <span className="text-zinc-500">{copy("Реф: ")}<span className="text-lime-400">{copy(insight.refValue)} {copy(insight.unit)}</span></span>
           </div>
         )}
         {insight.timeCostMs > 0 && (
-          <span className="font-mono text-[10px] text-red-400">−{copy((insight.timeCostMs / 1000).toFixed(3))}{copy("ui.106")}</span>
+          <span className="font-mono text-2xs text-red-400">−{copy((insight.timeCostMs / 1000).toFixed(3))}{copy("ui.106")}</span>
         )}
       </div>
       {insight.academyModuleId && (
-        <a href="/academy" className="inline-flex items-center gap-1.5 mt-2 text-[10px] font-mono text-zinc-400 hover:text-zinc-200 transition-colors border border-zinc-700 hover:border-zinc-500 px-2 py-1 rounded">
+        <a href="/academy" className="inline-flex items-center gap-1.5 mt-2 text-2xs font-mono text-zinc-400 hover:text-zinc-200 transition-colors border border-zinc-700 hover:border-zinc-500 px-2 py-1 rounded">
           <BookOpen size={10} className="text-lime-400" />
           {copy(insight.academyModuleTitleRu ?? "Пройти урок")}
           <ChevronRight size={9} />
@@ -107,7 +107,7 @@ function SegmentRow({ sa, maxLoss, hasReference }: { sa: SegmentAnalysis; maxLos
           </div>
           {hasReference && <DeltaBar deltaMs={sa.deltaMs} maxMs={maxLoss} />}
         </div>
-        {hasInsights && (open ? <ChevronDown size={13} className="text-zinc-500 shrink-0" /> : <ChevronRight size={13} className="text-zinc-600 shrink-0" />)}
+        {hasInsights && (open ? <ChevronDown size={13} className="text-zinc-500 shrink-0" /> : <ChevronRight size={13} className="text-zinc-500 shrink-0" />)}
       </button>
       {open && hasInsights && (
         <div className="px-4 pb-4 space-y-2 animate-slide-up">
@@ -133,14 +133,14 @@ export function SegmentPanel({ segmentAnalyses, totalTimeDeltaMs, hasReference =
         <div className="flex items-center justify-between mb-1.5">
           <h3 className="text-xs font-medium text-zinc-300">{copy("ui.520")}</h3>
           {hasReference
-            ? <span className="text-[10px] font-mono text-red-400">−{copy((totalTimeDeltaMs / 1000).toFixed(3))}{copy("ui.106")}</span>
-            : <span className="text-[10px] font-mono text-zinc-600 uppercase tracking-wider">{copy("ui.521")}</span>}
+            ? <span className="text-2xs font-mono text-red-400">−{copy((totalTimeDeltaMs / 1000).toFixed(3))}{copy("ui.106")}</span>
+            : <span className="text-2xs font-mono text-zinc-500 uppercase tracking-wider">{copy("ui.521")}</span>}
         </div>
         <div className="flex items-center gap-3 text-[11px] text-zinc-500 mb-2 flex-wrap">
           <span>{copy(corners.length)} {copy(" поворотов")}</span><span>·</span>
           <span>{copy(straights.length)} {copy(" прямых")}</span>
           {hasReference && <><span>·</span><span className="text-red-400">−{copy((totalLossMs / 1000).toFixed(3))}{copy("ui.524")}</span></>}
-          {!hasReference && <><span>·</span><span className="text-zinc-600">{copy("ui.525")}</span></>}
+          {!hasReference && <><span>·</span><span className="text-zinc-500">{copy("ui.525")}</span></>}
         </div>
         <div className="flex gap-1">
           {([["all", "Все"], ["corners", "Повороты"], ["straights", "Прямые"]] as const).map(([k, label]) => (

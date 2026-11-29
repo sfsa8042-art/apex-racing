@@ -63,8 +63,8 @@ function ModuleCard({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-xs font-mono uppercase tracking-widest text-zinc-400">{copy("ui.003")}{copy(module.number)}</span>
-            <span className={cn("text-xs font-mono uppercase tracking-widest", col.text)}>{copy(TIER_LABEL[module.tier])}</span>
+            <span className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400">{copy("ui.003")}{copy(module.number)}</span>
+            <span className={cn("text-xs font-mono uppercase tracking-[0.06em]", col.text)}>{copy(TIER_LABEL[module.tier])}</span>
           </div>
           <p className="text-sm font-semibold text-zinc-200 leading-snug">{copy(module.title)}</p>
           <p className="text-xs text-zinc-400 mt-0.5 leading-snug line-clamp-2">{copy(module.description)}</p>
@@ -107,7 +107,7 @@ function LessonList({
             <ModuleIcon moduleId={module.id} size={22} className={col.text} />
           </div>
           <div>
-            <p className={cn("text-xs font-mono uppercase tracking-widest mb-0.5", col.text)}>{copy(TIER_LABEL[module.tier])}</p>
+            <p className={cn("text-xs font-mono uppercase tracking-[0.06em] mb-0.5", col.text)}>{copy(TIER_LABEL[module.tier])}</p>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">{copy(module.title)}</h2>
             <p className="text-sm text-zinc-400 mt-1 leading-relaxed">{copy(module.description)}</p>
           </div>
@@ -140,7 +140,7 @@ function LessonList({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
+                    <span className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em]">
                       {copy(lesson.type === "theory" ? "ТЕОРИЯ" : lesson.type === "exercise" ? "УПРАЖНЕНИЕ" : "ЗАДАНИЕ")}
                     </span>
                     <span className="text-xs font-mono text-zinc-400">{copy(lesson.durationMin)} {copy(" мин")}</span>
@@ -204,7 +204,7 @@ function ImmersiveLessonView({
         <div className="flex items-center gap-2">
           <LessonTypeGlyph type={lesson.type} size={16} className={col.text} />
           <div>
-            <p className={cn("text-xs font-mono uppercase tracking-widest", col.text)}>
+            <p className={cn("text-xs font-mono uppercase tracking-[0.06em]", col.text)}>
               {copy("ui.003")}{copy(module.number)} · {copy(module.title)}
             </p>
             <p className="text-sm font-semibold text-zinc-200 leading-none mt-0.5">{copy(lesson.title)}</p>
@@ -387,7 +387,7 @@ function EmptyState({ onPickModule, progress }: { onPickModule: () => void; prog
       {continueModule ? (
         <div className="rounded-xl border border-lime-400/25 bg-lime-400/5 p-4 mb-4 max-w-xs cursor-pointer hover:border-lime-400/40 transition-colors"
           onClick={onPickModule}>
-          <p className="text-xs font-mono text-lime-400 uppercase tracking-widest mb-1">{copy("ui.021")}</p>
+          <p className="text-xs font-mono text-lime-400 uppercase tracking-[0.06em] mb-1">{copy("ui.021")}</p>
           <p className="text-sm font-semibold text-zinc-200">{copy(continueModule.title)}</p>
         </div>
       ) : (

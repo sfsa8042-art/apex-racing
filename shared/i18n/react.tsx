@@ -61,23 +61,21 @@ export function useCopy() {
 export function LanguageSwitch({ prominent = false, compact = false }: { prominent?: boolean; compact?: boolean }) {
   const {lang,setLang}=useLang();
   return <div role="group" aria-label={lang==="ru"?"Язык интерфейса":"Interface language"}
-    className={`inline-flex shrink-0 gap-0.5 border ${
-      prominent
-        ? "w-full gap-1 rounded-xl border-lime-400/40 bg-zinc-950 p-1 shadow-lg shadow-lime-400/5"
-        : compact
-          ? "rounded-md border-white/15 bg-black/30 p-0.5 backdrop-blur-sm"
-          : "gap-1 rounded-xl border-zinc-700 bg-zinc-900 p-1"
+    className={`inline-flex shrink-0 gap-0.5 rounded-lg border p-0.5 ${
+      prominent ? "w-full gap-1 border-zinc-700 bg-zinc-950 p-1" : "border-zinc-800 bg-zinc-900/70"
     }`}>
     {(["ru","en"] as const).map(code=><button key={code} type="button" lang={code}
       aria-pressed={lang===code} onClick={()=>setLang(code)}
       title={code==="ru"?"Русский":"English"}
-      className={`transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 ${
+      className={`transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-1 focus-visible:ring-offset-zinc-950 ${
         prominent
-          ? "min-h-11 flex-1 rounded-lg px-6 py-2.5 text-sm font-semibold"
+          ? "min-h-11 flex-1 rounded-md px-6 py-2.5 text-sm font-semibold"
           : compact
-            ? "min-h-10 min-w-10 rounded px-2 py-1 font-mono text-xs font-medium tracking-wide"
-            : "rounded-lg px-2 py-1 text-xs"
-      } ${lang===code?(prominent ? "bg-lime-400 text-zinc-950" : "bg-zinc-700 text-white"): compact ? "text-zinc-300 hover:bg-white/10 hover:text-white" : "text-zinc-200 hover:bg-zinc-800"}`}>
+            ? "h-8 min-w-9 rounded-md px-2 font-mono text-xs font-medium"
+            : "h-8 rounded-md px-2.5 text-xs font-medium"
+      } ${lang===code
+          ? (prominent ? "bg-lime-400 text-zinc-950" : "bg-zinc-800 text-zinc-50")
+          : "text-zinc-400 hover:text-zinc-100"}`}>
       {compact ? (code==="ru"?"RU":"EN") : (code==="ru"?"Русский":"English")}
     </button>)}
   </div>;

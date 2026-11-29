@@ -15,32 +15,32 @@ interface StatCardProps {
 }
 
 export function StatCard({
-  label, value, subValue, icon: Icon, trend, trendValue, accentColor = "text-lime-400", className,
+  label, value, subValue, icon: Icon, trend, trendValue, accentColor = "text-zinc-50", className,
 }: StatCardProps) {
   const copy = useCopy();
   const trendColors = {
-    up: "text-lime-400",
-    down: "text-red-400",
+    up: "text-success",
+    down: "text-danger",
     neutral: "text-zinc-500",
   };
 
   return (
     <div
       className={cn(
-        "rounded-xl bg-zinc-900 border border-zinc-800 p-4 flex flex-col gap-3",
+        "rounded-xl bg-surface-1 border border-line p-4 flex flex-col gap-3",
         className
       )}
     >
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">{copy(label)}</p>
+        <p className="apex-label">{copy(label)}</p>
         {Icon && (
-          <div className="w-7 h-7 rounded-lg bg-zinc-800 flex items-center justify-center">
-            <Icon size={14} className={accentColor} />
+          <div className="w-7 h-7 rounded-md bg-surface-3 flex items-center justify-center">
+            <Icon size={14} className="text-zinc-400" aria-hidden="true" />
           </div>
         )}
       </div>
       <div>
-        <p className={cn("text-2xl font-semibold tabular tracking-tight", accentColor)}>{copy(value)}</p>
+        <p className={cn("apex-value text-2xl", accentColor)}>{copy(value)}</p>
         {subValue && <p className="text-xs text-zinc-500 mt-0.5">{copy(subValue)}</p>}
       </div>
       {trend && trendValue && (

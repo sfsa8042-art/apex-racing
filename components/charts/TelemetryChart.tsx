@@ -323,13 +323,13 @@ export function TelemetryChart({ channels, visibleChannels, height, className, o
           <svg width="24" height="5">
             <line x1="0" y1="2.5" x2="24" y2="2.5" stroke="#71717a" strokeWidth="1.5" strokeDasharray="5,3"/>
           </svg>
-          <span className="text-[10px] font-mono text-zinc-500 tracking-wide">{copy("ui.359")}</span>
+          <span className="text-2xs font-mono text-zinc-500 tracking-wide">{copy("ui.359")}</span>
         </div>
         <div className="flex items-center gap-2">
           <svg width="24" height="5">
             <line x1="0" y1="2.5" x2="24" y2="2.5" stroke="#a3e635" strokeWidth="2"/>
           </svg>
-          <span className="text-[10px] font-mono text-zinc-500 tracking-wide">{copy("ui.160")}</span>
+          <span className="text-2xs font-mono text-zinc-500 tracking-wide">{copy("ui.160")}</span>
         </div>
         <div className="ml-auto flex items-center gap-3">
           {visible.map(ch => {
@@ -338,7 +338,7 @@ export function TelemetryChart({ channels, visibleChannels, height, className, o
             return (
               <div key={ch.id} className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full" style={{ background: m.color }}/>
-                <span className="text-[10px] font-mono tracking-wide" style={{ color: m.color }}>{copy(m.label)}</span>
+                <span className="text-2xs font-mono tracking-wide" style={{ color: m.color }}>{copy(m.label)}</span>
               </div>
             );
           })}

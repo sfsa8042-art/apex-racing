@@ -89,7 +89,7 @@ function SessionCard({ session }: { session: TelemetrySession }) {
                   <span className="text-xs text-zinc-400">{copy(session.detectedCar)}</span>
                 )}
                 {!session.detectedTrack && !session.detectedCar && (
-                  <span className="text-xs text-zinc-600">{copy("ui.120")}</span>
+                  <span className="text-xs text-zinc-500">{copy("ui.120")}</span>
                 )}
               </div>
             </div>
@@ -110,13 +110,13 @@ function SessionCard({ session }: { session: TelemetrySession }) {
             <div className="flex items-center gap-4 mt-2 flex-wrap">
               {session.lapTimeMs && (
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mb-0.5">{copy("ui.121")}</p>
+                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.121")}</p>
                   <p className="text-sm font-mono tabular text-lime-400">{copy(formatLapTime(session.lapTimeMs))}</p>
                 </div>
               )}
               {session.totalDeltaMs !== null && (
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mb-0.5">{copy("ui.122")}</p>
+                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.122")}</p>
                   <p className={cn("text-sm font-mono tabular", session.totalDeltaMs > 0 ? "text-red-400" : "text-lime-400")}>
                     {copy(session.totalDeltaMs > 0 ? "+" : "")}
                     {copy((session.totalDeltaMs / 1000).toFixed(3))}{copy("ui.106")}</p>
@@ -124,13 +124,13 @@ function SessionCard({ session }: { session: TelemetrySession }) {
               )}
               {session.overallScore !== null && (
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mb-0.5">{copy("ui.123")}</p>
-                  <p className="text-sm font-mono tabular text-zinc-200">{copy(session.overallScore)}<span className="text-zinc-600">/100</span></p>
+                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.123")}</p>
+                  <p className="text-sm font-mono tabular text-zinc-200">{copy(session.overallScore)}<span className="text-zinc-500">/100</span></p>
                 </div>
               )}
               {session.insightsCount !== null && session.insightsCount > 0 && (
                 <div>
-                  <p className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest mb-0.5">{copy("ui.124")}</p>
+                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.124")}</p>
                   <p className="text-sm font-mono tabular text-yellow-400">{copy(session.insightsCount)}</p>
                 </div>
               )}
@@ -145,7 +145,7 @@ function SessionCard({ session }: { session: TelemetrySession }) {
 
           {/* Footer */}
           <div className="flex items-center justify-between mt-2.5">
-            <div className="flex items-center gap-2 text-[11px] text-zinc-600 font-mono">
+            <div className="flex items-center gap-2 text-[11px] text-zinc-500 font-mono">
               <span>{copy(isDesktop ? "Десктоп" : "Браузер")}</span>
               <span>·</span>
               <span>{copy(formatSize(session.sizeBytes))}</span>
@@ -189,7 +189,7 @@ function StatsBar({ sessions }: { sessions: TelemetrySession[] }) {
         <div key={label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-3">
           <div className="flex items-center gap-1.5 mb-1">
             <Icon size={12} className={color} />
-            <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-400">{copy(label)}</p>
+            <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-400">{copy(label)}</p>
           </div>
           <p className={cn("text-2xl font-semibold tabular tracking-tight font-mono", color)}>{copy(value)}</p>
         </div>
@@ -259,7 +259,7 @@ export default function SessionsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
-          <p className="text-xs font-mono text-zinc-400 uppercase tracking-widest mb-1">{copy("ui.132")}</p>
+          <p className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-1">{copy("ui.132")}</p>
           <h1 className="apex-page-title">{copy("Saved uploads")}</h1>
           <p className="text-sm text-zinc-400 mt-1">
             {copy("Files uploaded from the browser or desktop app. Local analysis history is shown on the dashboard.")}</p>
@@ -285,7 +285,7 @@ export default function SessionsPage() {
         /* Empty state */
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 text-center px-5 py-12">
           <div className="w-16 h-16 rounded-2xl bg-zinc-800 border border-zinc-700 flex items-center justify-center mx-auto mb-4">
-            <Activity size={28} className="text-zinc-600" />
+            <Activity size={28} className="text-zinc-500" />
           </div>
           <p className="text-lg font-medium text-zinc-300 mb-2">{copy("No saved uploads yet")}</p>
           <p className="text-sm text-zinc-400 mb-6 max-w-sm mx-auto">
@@ -335,8 +335,8 @@ export default function SessionsPage() {
                 )}>
                 {copy(label)}
                 <span className={cn(
-                  "text-[10px] font-mono px-1.5 py-0.5 rounded",
-                  filter === key ? "bg-zinc-600 text-zinc-200" : "bg-zinc-800 text-zinc-600"
+                  "text-2xs font-mono px-1.5 py-0.5 rounded",
+                  filter === key ? "bg-zinc-600 text-zinc-200" : "bg-zinc-800 text-zinc-500"
                 )}>
                   {copy(count)}
                 </span>
@@ -347,7 +347,7 @@ export default function SessionsPage() {
           {/* Session list */}
           <div className="space-y-3">
             {filtered.length === 0 ? (
-              <p className="text-sm text-zinc-600 text-center py-8">{copy("ui.144")}</p>
+              <p className="text-sm text-zinc-500 text-center py-8">{copy("ui.144")}</p>
             ) : (
               filtered.map((session) => (
                 <SessionCard key={session.id} session={session} />

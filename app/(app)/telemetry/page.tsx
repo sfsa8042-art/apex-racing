@@ -419,7 +419,7 @@ export default function TelemetryPage() {
       <div className="telemetry-toolbar flex items-center gap-3 px-5 min-h-10 border-b border-zinc-800/70 shrink-0 bg-zinc-950/95 backdrop-blur-sm">
         <div className="flex items-center gap-2">
           <Activity size={12} className="text-zinc-400" />
-          <span className="text-xs font-mono text-zinc-400 uppercase tracking-widest">{copy("ui.202")}</span>
+          <span className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em]">{copy("ui.202")}</span>
         </div>
 
         {status === "done" && filename && (
@@ -481,19 +481,19 @@ export default function TelemetryPage() {
             {/* Lap times */}
             <div className="flex items-stretch border-r border-zinc-800/60 shrink-0">
               <div className="px-4 py-2.5 border-r border-zinc-800/40">
-                <p className="text-[8px] font-mono text-zinc-400 uppercase tracking-[0.15em] mb-0.5">{copy("ui.160")}</p>
+                <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.160")}</p>
                 <p className="font-mono font-bold tabular-nums leading-none text-lg text-lime-400">{copy(lapTimeStr)}</p>
               </div>
               {analysisResult.hasReference ? (
                 <>
                   <div className="px-4 py-2.5 border-r border-zinc-800/40">
-                    <p className="text-[8px] font-mono text-zinc-400 uppercase tracking-[0.15em] mb-0.5">
+                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">
                       {copy(analysisResult.referenceSource === "personal" ? "Ваш лучший" : "Эталон")}
                     </p>
                     <p className="font-mono font-bold tabular-nums leading-none text-base text-zinc-400">{copy(refTimeStr)}</p>
                   </div>
                   <div className="px-4 py-2.5">
-                    <p className="text-[8px] font-mono text-zinc-400 uppercase tracking-[0.15em] mb-0.5">{copy("ui.122")}</p>
+                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.122")}</p>
                     <p className={cn("font-mono font-bold tabular-nums leading-none text-lg",
                       gapMs>0 ? "text-red-400" : "text-lime-400")}>
                       {copy(gapMs>0?"+":"")}{copy((gapMs/1000).toFixed(3))}{copy("ui.106")}</p>
@@ -514,7 +514,7 @@ export default function TelemetryPage() {
               <div className="secondary-metric flex items-stretch border-r border-zinc-800/60 shrink-0">
                 {analysisResult.sectors.map(s => (
                   <div key={s.sectorIdx} className="px-3.5 py-2.5 border-r border-zinc-800/40 last:border-r-0">
-                    <p className="text-[8px] font-mono text-zinc-400 uppercase tracking-[0.15em] mb-0.5">{copy("ui.209")}{copy(s.sectorIdx+1)}</p>
+                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.209")}{copy(s.sectorIdx+1)}</p>
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-xs font-mono tabular-nums text-zinc-200">
                         {copy((s.userTimeMs/1000).toFixed(3))}
@@ -552,7 +552,7 @@ export default function TelemetryPage() {
                 { lbl:"BRAKES",  val:`${parsedLap.channelStats.brakingEvents.length}`,   unit:"", c:"text-red-400" },
               ].map(({lbl,val,unit,c}) => (
                 <div key={lbl}>
-                  <p className="text-[8px] font-mono text-zinc-400 uppercase tracking-[0.15em] mb-0.5">{copy(lbl)}</p>
+                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy(lbl)}</p>
                   <p className={cn("text-sm font-mono font-bold leading-none tabular-nums",c)}>
                     {copy(val)}<span className="text-xs text-zinc-400 ml-0.5">{copy(unit)}</span>
                   </p>
@@ -562,7 +562,7 @@ export default function TelemetryPage() {
                 <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-xl border border-lime-400/20 bg-lime-400/5 shrink-0">
                   <Zap size={11} className="text-lime-400"/>
                   <div>
-                    <p className="text-[8px] font-mono text-zinc-400 uppercase tracking-[0.15em]">{copy("ui.163")}</p>
+                    <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em]">{copy("ui.163")}</p>
                     <p className="text-sm font-mono font-bold text-lime-400 leading-none">
                       −{copy((analysisResult.optimalLap.potentialGainMs/1000).toFixed(3))}{copy("ui.106")}</p>
                   </div>
@@ -636,7 +636,7 @@ export default function TelemetryPage() {
                 <div className="border-t border-zinc-800/50 shrink-0">
                   <div className="flex items-center gap-2 px-4 py-1.5 bg-zinc-950/80">
                     <BarChart2 size={9} className="text-blue-400"/>
-                    <span className="text-xs font-mono text-zinc-400 uppercase tracking-widest">{copy("ui.215")}</span>
+                    <span className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em]">{copy("ui.215")}</span>
                     <div className="ml-auto flex items-center gap-3 text-xs font-mono">
                       <span className="text-red-400 flex items-center gap-1"><TrendingDown size={8}/>{copy("ui.216")}</span>
                       <span className="text-lime-400 flex items-center gap-1"><TrendingUp size={8}/>{copy("ui.217")}</span>

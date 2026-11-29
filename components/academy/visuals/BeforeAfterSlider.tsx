@@ -66,20 +66,20 @@ export function BeforeAfterSlider({
       {/* Labels */}
       <div className="absolute top-2 left-2 z-10 pointer-events-none">
         <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-zinc-950/90 border border-red-400/30">
-          <span className="text-[10px] font-bold text-red-400 font-mono">{copy(beforeLabel)}</span>
-          {beforeCost && <span className="text-[10px] font-mono text-red-400">· {copy(beforeCost)}</span>}
+          <span className="text-2xs font-bold text-red-400 font-mono">{copy(beforeLabel)}</span>
+          {beforeCost && <span className="text-2xs font-mono text-red-400">· {copy(beforeCost)}</span>}
         </div>
       </div>
       <div className="absolute top-2 right-2 z-10 pointer-events-none">
         <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-zinc-950/90 border border-lime-400/30">
-          <span className="text-[10px] font-bold text-lime-400 font-mono">{copy(afterLabel)}</span>
-          {afterGain && <span className="text-[10px] font-mono text-lime-400">· {copy(afterGain)}</span>}
+          <span className="text-2xs font-bold text-lime-400 font-mono">{copy(afterLabel)}</span>
+          {afterGain && <span className="text-2xs font-mono text-lime-400">· {copy(afterGain)}</span>}
         </div>
       </div>
 
       {/* Drag hint (fades after first use) */}
       <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-        <p className="text-[9px] font-mono text-zinc-600">{copy("ui.348")}</p>
+        <p className="text-2xs font-mono text-zinc-500">{copy("ui.348")}</p>
       </div>
     </div>
   );

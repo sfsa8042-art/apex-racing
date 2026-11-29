@@ -179,7 +179,7 @@ const refPos  = useMemo(() => { const p = refLapFrac != null && pts.length ? get
 
   if (!circuit || !pts.length) return (
     <div className={cn("rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center", className)} style={{height}}>
-      <p className="text-xs text-zinc-600 font-mono">{copy("Трасса недоступна: ")}{copy(trackId)}</p>
+      <p className="text-xs text-zinc-500 font-mono">{copy("Трасса недоступна: ")}{copy(trackId)}</p>
     </div>
   );
 
@@ -192,9 +192,9 @@ const refPos  = useMemo(() => { const p = refLapFrac != null && pts.length ? get
       {/* Header */}
       {!compact && (
         <div className="absolute top-3 left-4 z-10 pointer-events-none">
-          <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-zinc-600">{copy(circuit.countryEmoji)} {copy(circuit.country)}</p>
+          <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500">{copy(circuit.countryEmoji)} {copy(circuit.country)}</p>
           <p className="text-sm font-semibold text-zinc-300 mt-0.5 leading-tight">{copy(circuit.name)}</p>
-          <p className="text-[10px] font-mono text-zinc-600 mt-0.5">{copy(circuit.lengthKm)} {copy(" km")}</p>
+          <p className="text-2xs font-mono text-zinc-500 mt-0.5">{copy(circuit.lengthKm)} {copy(" km")}</p>
         </div>
       )}
 
@@ -390,9 +390,9 @@ const refPos  = useMemo(() => { const p = refLapFrac != null && pts.length ? get
 
       {/* Heatmap legend */}
       {showHeatmap && !compact && (
-        <div className="absolute bottom-3 left-4 flex items-center gap-2 text-[10px] font-mono">
+        <div className="absolute bottom-3 left-4 flex items-center gap-2 text-2xs font-mono">
           <div className="w-20 h-2 rounded-full" style={{background:"linear-gradient(to right,#22c55e,#a3e635,#facc15,#f97316,#ef4444)"}}/>
-          <span className="text-zinc-600">{copy("ui.540")}</span>
+          <span className="text-zinc-500">{copy("ui.540")}</span>
         </div>
       )}
 
@@ -400,7 +400,7 @@ const refPos  = useMemo(() => { const p = refLapFrac != null && pts.length ? get
       {!showHeatmap && !compact && (
         <div className="absolute bottom-3 right-4 flex gap-2.5">
           {(["S1","S2","S3"] as const).map((s,i) => (
-            <div key={s} className="flex items-center gap-1 text-[10px] font-mono text-zinc-500">
+            <div key={s} className="flex items-center gap-1 text-2xs font-mono text-zinc-500">
               <div className="w-3 h-1.5 rounded" style={{background: SECTOR_COLORS[i]}}/>
               {copy(s)}
             </div>

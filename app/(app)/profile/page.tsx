@@ -58,7 +58,7 @@ function TokenCard({ token, onRefresh }: { token: string; onRefresh: (t: string)
     <div className="mt-4 rounded-xl border border-lime-400/20 bg-lime-400/5 p-4">
       <div className="flex items-center gap-2 mb-2">
         <Key size={12} className="text-lime-400" />
-        <span className="text-xs font-mono text-lime-400 uppercase tracking-widest">{copy("ui.072")}</span>
+        <span className="text-xs font-mono text-lime-400 uppercase tracking-[0.06em]">{copy("ui.072")}</span>
       </div>
       <div className="flex items-center gap-2">
         <div className="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 font-mono text-xs text-zinc-300 truncate">
@@ -141,7 +141,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
       <div className="p-6 space-y-4">
         {/* Name */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("ui.082")}</label>
           <input value={name} onChange={e => { setName(e.target.value); setError(""); }}
             placeholder={copy("ui.083")}
@@ -151,7 +151,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
 
         {/* Email */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("Email ")}<span className="text-zinc-400">{copy("ui.085")}</span>
           </label>
           <input type="email" value={email} onChange={e => setEmail(e.target.value)}
@@ -161,7 +161,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
 
         {/* Simulator */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("ui.086")}</label>
           <div className="flex flex-wrap gap-2">
             {SIMULATORS.map(sim => (
@@ -180,7 +180,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
 
         {/* Bio */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("О себе ")}<span className="text-zinc-400">{copy("ui.085")}</span>
           </label>
           <textarea value={bio} onChange={e => setBio(e.target.value)}
@@ -193,7 +193,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
         <details className="rounded-xl border border-zinc-700 p-4">
           <summary className="cursor-pointer text-sm font-medium text-zinc-300">{copy("internal.desktopSettings")}</summary>
         <div className="mt-4">
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             <span className="flex items-center gap-1.5"><Key size={11}/>{copy("ui.089")}</span>
           </label>
           <div className="flex gap-2">
@@ -269,7 +269,7 @@ function StatsSection() {
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-1">{copy("ui.095")}</p>
+            <p className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 mb-1">{copy("ui.095")}</p>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold text-zinc-100">{copy(lp.level)}</span>
 
@@ -313,7 +313,7 @@ function StatsSection() {
       {/* Score sparkline */}
       {history.length >= 2 && (
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">
+          <p className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 mb-3">
             {copy("ui.103")}</p>
           <div className="rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden">
             <svg viewBox="0 0 500 100" role="img" aria-label={copy("ui.103")} className="w-full" style={{ height: 140 }}>
@@ -422,7 +422,7 @@ export default function ProfilePage() {
 
           {/* Danger zone */}
           <div className="rounded-xl border border-zinc-800 p-4">
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">
+            <p className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 mb-3">
               {copy("ui.108")}</p>
             <button onClick={() => { clearProfile(); setProfile(null); }}
               className="text-xs text-red-400/70 hover:text-red-400 transition-colors font-mono">

@@ -122,7 +122,7 @@ export function OnboardingFlow() {
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-semibold text-sm transition-all hover:scale-105">
                 {copy("Начать — создать профиль ")}<ArrowRight size={16}/>
               </button>
-              <button onClick={finish} className="w-full text-center text-xs text-zinc-600 hover:text-zinc-400 mt-2 py-1 transition-colors">
+              <button onClick={finish} className="w-full text-center text-xs text-zinc-500 hover:text-zinc-400 mt-2 py-1 transition-colors">
                 {copy("ui.555")}</button>
             </div>
           </>
@@ -145,7 +145,7 @@ export function OnboardingFlow() {
               <div className="space-y-3">
                 {/* Name */}
                 <div>
-                  <label className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
+                  <label className="text-[11px] font-mono uppercase tracking-[0.06em] text-zinc-500 block mb-1">
                     {copy("ui.082")}</label>
                   <input value={name} onChange={e => { setName(e.target.value); setError(""); }}
                     placeholder={copy("ui.558")}
@@ -159,8 +159,8 @@ export function OnboardingFlow() {
 
                 {/* Email */}
                 <div>
-                  <label className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
-                    {copy("Email ")}<span className="text-zinc-700">{copy("ui.085")}</span>
+                  <label className="text-[11px] font-mono uppercase tracking-[0.06em] text-zinc-500 block mb-1">
+                    {copy("Email ")}<span className="text-zinc-500">{copy("ui.085")}</span>
                   </label>
                   <input type="email" value={email} onChange={e => setEmail(e.target.value)}
                     placeholder={copy("ivan@example.com")}
@@ -169,7 +169,7 @@ export function OnboardingFlow() {
 
                 {/* Simulator */}
                 <div>
-                  <label className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 block mb-1.5">
+                  <label className="text-[11px] font-mono uppercase tracking-[0.06em] text-zinc-500 block mb-1.5">
                     {copy("ui.559")}</label>
                   <div className="flex flex-wrap gap-1.5">
                     {SIMULATORS.map(sim => (

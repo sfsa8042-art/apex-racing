@@ -27,7 +27,7 @@ export function DeltaChart({ delta, totalDistM, height = 160, className, highlig
   if (pts === 0) {
     return (
       <div className={className} style={{ height }}>
-        <div className="h-full flex items-center justify-center text-[10px] font-mono text-zinc-600">
+        <div className="h-full flex items-center justify-center text-2xs font-mono text-zinc-500">
           {copy("ui.476")}</div>
       </div>
     );
@@ -151,7 +151,7 @@ export function DeltaChart({ delta, totalDistM, height = 160, className, highlig
           <div className="text-zinc-500 mb-0.5">{copy(Math.round(delta.distanceM[cursorIdx]))} {copy(" м")}</div>
           <div className={raw[cursorIdx] >= 0 ? "text-red-400" : "text-lime-400"}>
             {copy(raw[cursorIdx] >= 0 ? "+" : "")}{copy(raw[cursorIdx].toFixed(3))} {copy(" с")}</div>
-          <div className="text-zinc-600 text-[10px] mt-0.5">
+          <div className="text-zinc-500 text-2xs mt-0.5">
             {copy(raw[cursorIdx] >= 0 ? "теряете время" : "выигрываете время")}
           </div>
         </div>

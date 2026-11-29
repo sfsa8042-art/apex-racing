@@ -186,7 +186,7 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-2">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-lime-400">
-              <span className="text-[10px] font-bold text-zinc-950">{copy("ui.268")}</span>
+              <span className="text-2xs font-bold text-zinc-950">{copy("ui.268")}</span>
             </div>
             <span className="font-display text-sm font-semibold text-zinc-400">{copy("ui.269")}</span>
           </div>

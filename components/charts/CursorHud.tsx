@@ -41,22 +41,22 @@ function Metric({
 
   return (
     <div className="flex flex-col px-3 py-1.5 border-r border-zinc-800/40 last:border-r-0 min-w-[78px]">
-      <p className="text-[8px] font-mono text-zinc-600 uppercase tracking-[0.15em] leading-none mb-0.5">
+      <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
         {copy(label)}
       </p>
       <div className="flex items-baseline gap-1.5">
         <span className={cn("font-mono font-bold tabular-nums leading-none text-base", colors[accent])}>
           {copy(Math.round(userVal))}
         </span>
-        <span className="text-[8px] font-mono text-zinc-700">{copy(unit)}</span>
+        <span className="text-2xs font-mono text-zinc-500">{copy(unit)}</span>
       </div>
       {refVal != null && (
         <div className="flex items-baseline gap-1 mt-0.5">
-          <span className="text-[9px] font-mono tabular-nums text-zinc-500">
+          <span className="text-2xs font-mono tabular-nums text-zinc-500">
             {copy("ref ")}{copy(Math.round(refVal))}
           </span>
           {hasDelta && (
-            <span className={cn("text-[8px] font-mono font-bold tabular-nums",
+            <span className={cn("text-2xs font-mono font-bold tabular-nums",
               isMore ? "text-lime-400" : "text-red-400")}>
               {copy(diff > 0 ? "+" : "")}{copy(Math.round(diff))}
             </span>
@@ -82,15 +82,15 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
     <div className="flex items-stretch shrink-0 border-b border-zinc-800/60 bg-zinc-950/95 backdrop-blur-sm overflow-x-auto">
       {/* Position indicator */}
       <div className="flex flex-col px-4 py-1.5 border-r border-zinc-800/60 min-w-[110px]">
-        <p className="text-[8px] font-mono text-zinc-600 uppercase tracking-[0.15em] leading-none mb-0.5">
+        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
           {copy("ui.470")}</p>
         <div className="flex items-baseline gap-1.5">
           <span className="font-mono font-bold tabular-nums leading-none text-base text-zinc-200">
             {copy(Math.round(distM))}
           </span>
-          <span className="text-[8px] font-mono text-zinc-700">{copy("ui.460")}</span>
+          <span className="text-2xs font-mono text-zinc-500">{copy("ui.460")}</span>
         </div>
-        <span className="text-[9px] font-mono text-zinc-500 mt-0.5">{copy(distPct)}{copy("ui.471")}</span>
+        <span className="text-2xs font-mono text-zinc-500 mt-0.5">{copy(distPct)}{copy("ui.471")}</span>
       </div>
 
       <Metric label={copy("ui.467")} userVal={userRow.speed} refVal={refRow?.speed} unit="km/h" accent="lime"/>
@@ -98,7 +98,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
       <Metric label={copy("ui.472")} userVal={userRow.brake} refVal={refRow?.brake} unit="%" accent="red"/>
 
       <div className="flex flex-col px-3 py-1.5 border-r border-zinc-800/40 min-w-[60px]">
-        <p className="text-[8px] font-mono text-zinc-600 uppercase tracking-[0.15em] leading-none mb-0.5">
+        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
           {copy("ui.473")}</p>
         <div className="flex items-baseline gap-1.5">
           <span className="font-mono font-bold tabular-nums leading-none text-base text-yellow-400">
@@ -106,7 +106,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
           </span>
         </div>
         {refRow && refRow.gear !== userRow.gear && (
-          <span className="text-[9px] font-mono text-zinc-500 mt-0.5">
+          <span className="text-2xs font-mono text-zinc-500 mt-0.5">
             {copy("ref ")}{copy(refRow.gear < 0 ? "R" : refRow.gear === 0 ? "N" : refRow.gear)}
           </span>
         )}
@@ -124,7 +124,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
 
       <div className="flex-1 flex items-center justify-end px-4 gap-1.5">
         <div className="w-1 h-1 rounded-full bg-lime-400 animate-pulse"/>
-        <span className="text-[9px] font-mono text-zinc-600 uppercase tracking-wider">{copy("ui.475")}</span>
+        <span className="text-2xs font-mono text-zinc-500 uppercase tracking-wider">{copy("ui.475")}</span>
       </div>
     </div>
   );

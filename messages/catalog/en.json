@@ -1960,5 +1960,15 @@
   "internal.step": "Step",
   "internal.moreMetrics": "Show all metrics",
   "internal.lessMetrics": "Hide extra metrics",
-  "performance.sessionsError": "Sessions could not be loaded. Select Refresh to try again."
+  "performance.sessionsError": "Sessions could not be loaded. Select Refresh to try again.",
+  "ds.skip": "Skip to content",
+  "ds.lapLoaded": "Lap loaded",
+  "ds.openProfile": "Open profile",
+  "ds.nav.analyse": "Analyse",
+  "ds.nav.learn": "Learn",
+  "ds.nav.reference": "Reference",
+  "ds.profile": "Profile",
+  "ds.createProfile": "Create a profile",
+  "ds.optional": "Optional",
+  "ds.mainNav": "Main navigation"
 }

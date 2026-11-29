@@ -50,7 +50,7 @@ export function CoachPanel({ message, positives, patterns, className }: CoachPan
             </p>
             <div className="pt-2 border-t border-zinc-700/50">
               <p className="text-xs text-zinc-300 leading-relaxed">
-                <span className="text-zinc-500 font-mono text-[10px] uppercase tracking-widest mr-2">{copy("ui.146")}</span>
+                <span className="text-zinc-500 font-mono text-2xs uppercase tracking-[0.06em] mr-2">{copy("ui.146")}</span>
                 {copy(message.actionLine)}
               </p>
             </div>
@@ -63,7 +63,7 @@ export function CoachPanel({ message, positives, patterns, className }: CoachPan
         <div className="rounded-xl border border-lime-400/15 bg-lime-400/4 p-3">
           <div className="flex items-center gap-2 mb-2">
             <Star size={12} className="text-lime-400" />
-            <p className="text-[10px] font-mono uppercase tracking-widest text-lime-400/80">
+            <p className="text-2xs font-mono uppercase tracking-[0.06em] text-lime-400/80">
               {copy("ui.147")}</p>
           </div>
           <ul className="space-y-1.5">
@@ -95,7 +95,7 @@ export function CoachPanel({ message, positives, patterns, className }: CoachPan
               <p className="text-[11px] text-zinc-500">
                 {copy(patterns.sessionCount)} {copy(" sessions analysed · ")}{copy(patterns.patterns.length)} {copy(" pattern")}{copy(patterns.patterns.length !== 1 ? "s" : "")} {copy(" found")}</p>
             </div>
-            {showPatterns ? <ChevronUp size={13} className="text-zinc-600 shrink-0" /> : <ChevronDown size={13} className="text-zinc-600 shrink-0" />}
+            {showPatterns ? <ChevronUp size={13} className="text-zinc-500 shrink-0" /> : <ChevronDown size={13} className="text-zinc-500 shrink-0" />}
           </button>
 
           {showPatterns && (
@@ -105,7 +105,7 @@ export function CoachPanel({ message, positives, patterns, className }: CoachPan
                 <div className="rounded-lg bg-lime-400/6 border border-lime-400/15 p-3">
                   <div className="flex items-center gap-1.5 mb-2">
                     <TrendingUp size={11} className="text-lime-400" />
-                    <p className="text-[10px] font-mono text-lime-400 uppercase tracking-widest">{copy("ui.151")}</p>
+                    <p className="text-2xs font-mono text-lime-400 uppercase tracking-[0.06em]">{copy("ui.151")}</p>
                   </div>
                   {patterns.improvingAreas.map((area, i) => (
                     <p key={i} className="text-xs text-zinc-300">{copy(area)}</p>
@@ -122,15 +122,15 @@ export function CoachPanel({ message, positives, patterns, className }: CoachPan
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <p className="text-xs font-medium text-zinc-200">{copy(pattern.descriptionEn)}</p>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {pattern.improving && <span className="text-[10px] text-lime-400 font-mono">{copy("ui.152")}</span>}
-                      <span className="text-[10px] text-zinc-500 font-mono">{copy(pattern.occurrences)} {copy(" sessions")}</span>
+                      {pattern.improving && <span className="text-2xs text-lime-400 font-mono">{copy("ui.152")}</span>}
+                      <span className="text-2xs text-zinc-500 font-mono">{copy(pattern.occurrences)} {copy(" sessions")}</span>
                     </div>
                   </div>
                   <p className="text-[11px] text-zinc-400 leading-relaxed">{copy(pattern.coachNote)}</p>
                   {pattern.segments.length > 0 && (
                     <div className="flex gap-1 mt-2 flex-wrap">
                       {pattern.segments.map((seg) => (
-                        <span key={seg} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-400">
+                        <span key={seg} className="text-2xs font-mono px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-400">
                           {copy(seg)}
                         </span>
                       ))}

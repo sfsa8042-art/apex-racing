@@ -47,7 +47,7 @@ export function GoalCard({ goal, onDelete, compact = false }: GoalCardProps) {
               {copy(goal.titleEn)}
             </p>
             <button onClick={() => onDelete(goal.id)}
-              className="shrink-0 text-zinc-700 hover:text-zinc-400 transition-colors p-0.5">
+              className="shrink-0 text-zinc-500 hover:text-zinc-400 transition-colors p-0.5">
               <Trash2 size={11} />
             </button>
           </div>
@@ -165,7 +165,7 @@ export function GoalsSection({ goals, onRefresh, lapTimeMs }: GoalsSectionProps)
 
       {goals.length === 0 ? (
         <button onClick={() => setShowModal(true)}
-          className="w-full flex items-center gap-2 px-3 py-3 rounded-xl border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-sm text-zinc-600 hover:text-zinc-400 transition-all">
+          className="w-full flex items-center gap-2 px-3 py-3 rounded-xl border-2 border-dashed border-zinc-800 hover:border-zinc-700 text-sm text-zinc-500 hover:text-zinc-400 transition-all">
           <Target size={14} className="text-lime-400" />
           {copy("ui.590")}</button>
       ) : (

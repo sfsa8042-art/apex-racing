@@ -142,7 +142,7 @@ export default function DashboardPage() {
               <CoachToneIcon tone={coachMessage.tone} size={18} className="text-lime-400" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="mb-1 font-mono text-xs uppercase tracking-widest text-lime-400/70">{copy("ui.034")}</p>
+              <p className="mb-1 font-mono text-xs uppercase tracking-[0.06em] text-lime-400/70">{copy("ui.034")}</p>
               <p className="text-sm font-medium text-zinc-100">{copy(primaryAction.headlineEn)}</p>
               <p className="mt-1 text-xs text-zinc-400">{copy(coachMessage.actionLine)}</p>
               {patternNote && (
@@ -177,19 +177,19 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 sm:grid-cols-4">
             <div className="bg-zinc-950 p-4">
-              <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{copy("Latest lap")}</p>
+              <p className="font-mono text-xs uppercase tracking-[0.06em] text-zinc-400">{copy("Latest lap")}</p>
               <p className="mt-2 font-mono text-xl font-semibold tabular text-lime-400">
                 {copy(latestEntry ? fmtMs(latestEntry.lapTimeMs) : "—")}
               </p>
             </div>
             <div className="bg-zinc-950 p-4">
-              <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{copy(t.dashboard.stats.latestScore)}</p>
+              <p className="font-mono text-xs uppercase tracking-[0.06em] text-zinc-400">{copy(t.dashboard.stats.latestScore)}</p>
               <p className="mt-2 font-mono text-xl font-semibold tabular text-zinc-100">
                 {copy(latestEntry?.overallScore ?? "—")}
               </p>
             </div>
             <div className="bg-zinc-950 p-4">
-              <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{copy("Delta")}</p>
+              <p className="font-mono text-xs uppercase tracking-[0.06em] text-zinc-400">{copy("Delta")}</p>
               <p className={cn(
                 "mt-2 font-mono text-xl font-semibold tabular",
                 hasLap && uploadState.analysisResult!.totalTimeDeltaMs > 0 ? "text-red-400" : "text-lime-400",
@@ -202,7 +202,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="bg-zinc-950 p-4">
-              <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">{copy("Local analyses")}</p>
+              <p className="font-mono text-xs uppercase tracking-[0.06em] text-zinc-400">{copy("Local analyses")}</p>
               <p className="mt-2 font-mono text-xl font-semibold tabular text-zinc-100">{copy(history.length)}</p>
             </div>
           </div>

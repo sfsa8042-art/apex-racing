@@ -80,7 +80,7 @@ export default function DownloadPage() {
           {/* Header */}
           <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
             <div>
-              <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-0.5">{copy("ui.273")}</p>
+              <p className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 mb-0.5">{copy("ui.273")}</p>
               {loading && <div className="h-5 w-24 bg-zinc-800 rounded animate-pulse"/>}
               {info    && <p className="text-sm font-mono text-zinc-300">{copy(info.version === "latest-build" ? "internal.currentRelease" : info.version)}</p>}
               {error   && <p className="text-xs text-zinc-400 font-mono">{copy("ui.274")}</p>}
@@ -151,7 +151,7 @@ export default function DownloadPage() {
 
         {/* Steps */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 mb-8">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-5">{copy("ui.286")}</p>
+          <p className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 mb-5">{copy("ui.286")}</p>
           <div className="space-y-4">
             {STEPS.map(step => (
               <div key={step.n} className="flex items-start gap-4">
@@ -169,7 +169,7 @@ export default function DownloadPage() {
 
         {/* Supported sims */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 mb-8">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-4">{copy("ui.287")}</p>
+          <p className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 mb-4">{copy("ui.287")}</p>
           <div className="space-y-3">
             {[
               { sim: "iRacing",                        path: "Documents\\iRacing\\telemetry",                          ext: ".ibt / .csv" },

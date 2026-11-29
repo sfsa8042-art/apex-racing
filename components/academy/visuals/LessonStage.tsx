@@ -97,7 +97,7 @@ function HookStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
         </Reveal>
 
         <Reveal delay={120} className="mb-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-700 text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-700 text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">
             <Zap size={10} className="text-lime-400" />
             {copy(lesson.type === "theory" ? "Теория" : lesson.type === "exercise" ? "Упражнение" : "Задание")}
             {copy(" · ~")}{copy(lesson.durationMin)} {copy(" мин")}</div>
@@ -135,7 +135,7 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-400/10 border border-blue-400/20 w-fit">
           <BookOpen size={12} className="text-blue-400" />
-          <span className="text-xs font-mono text-blue-400 uppercase tracking-widest">{copy("ui.385")}</span>
+          <span className="text-xs font-mono text-blue-400 uppercase tracking-[0.06em]">{copy("ui.385")}</span>
         </div>
         <h3 className="text-xl font-bold text-zinc-100 mt-2 leading-snug">{copy(lesson.title)}</h3>
       </Reveal>
@@ -145,11 +145,11 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
         <div className="flex gap-1 p-1 rounded-xl bg-zinc-900 border border-zinc-800">
           <button onClick={() => setTab("explain")}
             className={cn("flex-1 py-2 rounded-lg text-xs font-mono font-medium transition-all",
-              tab === "explain" ? "bg-zinc-800 text-zinc-200" : "text-zinc-600 hover:text-zinc-400")}>
+              tab === "explain" ? "bg-zinc-800 text-zinc-200" : "text-zinc-500 hover:text-zinc-400")}>
             {copy("ui.386")}</button>
           <button onClick={() => setTab("points")}
             className={cn("flex-1 py-2 rounded-lg text-xs font-mono font-medium transition-all",
-              tab === "points" ? "bg-zinc-800 text-zinc-200" : "text-zinc-600 hover:text-zinc-400")}>
+              tab === "points" ? "bg-zinc-800 text-zinc-200" : "text-zinc-500 hover:text-zinc-400")}>
             {copy("ui.387")}</button>
         </div>
       </Reveal>
@@ -182,7 +182,7 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       {/* Diagram */}
       {lesson.visual && (
         <Reveal delay={200}>
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-1.5">{copy(lesson.visual.title)}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-1.5">{copy(lesson.visual.title)}</p>
           <ConceptDiagram type={getDiagramType(lesson, "concept") as any} className="h-44" animated />
           <p className="text-xs text-zinc-500 mt-2 text-center">{copy(lesson.visual.caption)}</p>
         </Reveal>
@@ -206,7 +206,7 @@ function MistakeStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-400/10 border border-red-400/20 w-fit">
           <AlertTriangle size={12} className="text-red-400" />
-          <span className="text-xs font-mono text-red-400 uppercase tracking-widest">{copy("ui.389")}</span>
+          <span className="text-xs font-mono text-red-400 uppercase tracking-[0.06em]">{copy("ui.389")}</span>
         </div>
       </Reveal>
 
@@ -218,12 +218,12 @@ function MistakeStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
 
       <Reveal delay={160}>
         <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-40" animated />
-        <p className="text-xs text-zinc-600 text-center mt-1.5 font-mono">{copy("ui.390")}</p>
+        <p className="text-xs text-zinc-500 text-center mt-1.5 font-mono">{copy("ui.390")}</p>
       </Reveal>
 
       <Reveal delay={280}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-2">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.391")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.391")}</p>
           {[
             "Машина уходит к внешнему краю раньше апекса",
             "Газ приходится держать закрытым дольше",
@@ -255,7 +255,7 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-lime-400/10 border border-lime-400/20 w-fit">
           <CheckCircle2 size={12} className="text-lime-400" />
-          <span className="text-xs font-mono text-lime-400 uppercase tracking-widest">{copy("ui.396")}</span>
+          <span className="text-xs font-mono text-lime-400 uppercase tracking-[0.06em]">{copy("ui.396")}</span>
         </div>
       </Reveal>
 
@@ -266,7 +266,7 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
       </Reveal>
 
       <Reveal delay={160}>
-        <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">{copy("ui.397")}</p>
+        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-2">{copy("ui.397")}</p>
         <BeforeAfterSlider beforeLabel="Ошибка" afterLabel="Исправлено" beforeCost="−0.3с" afterGain="+0.3с" className="h-44">
           <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-40 rounded-none border-0" animated={false} />
           <ConceptDiagram type={getDiagramType(lesson, "fix") as any} className="h-40 rounded-none border-0" animated={false} />
@@ -276,11 +276,11 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
       {/* Step-by-step fix */}
       <Reveal delay={280}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-2.5">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.401")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.401")}</p>
           {lesson.keyPoints.slice(0, 3).map((pt, i) => (
             <div key={i} className="flex items-start gap-3">
               <div className="w-5 h-5 rounded-full bg-lime-400/15 border border-lime-400/25 flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-[10px] font-bold text-lime-400">{copy(i + 1)}</span>
+                <span className="text-2xs font-bold text-lime-400">{copy(i + 1)}</span>
               </div>
               <p className="text-sm text-zinc-300">{copy(pt)}</p>
             </div>
@@ -314,7 +314,7 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-400/10 border border-blue-400/20 w-fit">
           <BarChart2 size={12} className="text-blue-400" />
-          <span className="text-xs font-mono text-blue-400 uppercase tracking-widest">{copy("ui.410")}</span>
+          <span className="text-xs font-mono text-blue-400 uppercase tracking-[0.06em]">{copy("ui.410")}</span>
         </div>
       </Reveal>
 
@@ -325,7 +325,7 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
 
       <Reveal delay={200}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-3">{copy("ui.412")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-3">{copy("ui.412")}</p>
           <div className="flex items-start gap-3 mb-3">
             <div className="w-2 h-2 rounded-full bg-lime-400 shrink-0 mt-1.5" />
             <div>
@@ -334,7 +334,7 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
             </div>
           </div>
           <div className="h-px bg-zinc-800 mb-3" />
-          <p className="text-[10px] font-mono text-zinc-600 uppercase tracking-widest mb-1">{copy("ui.413")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-1">{copy("ui.413")}</p>
           <p className="text-sm text-zinc-300 leading-relaxed">{copy(lesson.practicalTask)}</p>
         </div>
       </Reveal>
@@ -366,7 +366,7 @@ function DrillStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-orange-400/10 border border-orange-400/20 w-fit">
           <Target size={12} className="text-orange-400" />
-          <span className="text-xs font-mono text-orange-400 uppercase tracking-widest">{copy("ui.417")}</span>
+          <span className="text-xs font-mono text-orange-400 uppercase tracking-[0.06em]">{copy("ui.417")}</span>
         </div>
         <h3 className="text-lg font-bold text-zinc-100 mt-2">{copy("ui.379")}</h3>
       </Reveal>
@@ -386,7 +386,7 @@ function DrillStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
 
       <Reveal delay={200}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">{copy("ui.418")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-2">{copy("ui.418")}</p>
           <p className="text-sm text-zinc-300 leading-relaxed">{copy(lesson.practicalTask)}</p>
         </div>
       </Reveal>
@@ -426,7 +426,7 @@ function QuizStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-400/10 border border-purple-400/20 w-fit">
           <Brain size={12} className="text-purple-400" />
-          <span className="text-xs font-mono text-purple-400 uppercase tracking-widest">{copy("ui.422")}</span>
+          <span className="text-xs font-mono text-purple-400 uppercase tracking-[0.06em]">{copy("ui.422")}</span>
         </div>
       </Reveal>
 
@@ -449,7 +449,7 @@ function QuizStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
                   !revealed && "border-zinc-700 bg-zinc-800/60 hover:border-zinc-600 hover:bg-zinc-800 text-zinc-300",
                   revealed && isRight && "border-lime-400/40 bg-lime-400/10 text-lime-400",
                   revealed && isSelected && !isRight && "border-red-400/40 bg-red-400/10 text-red-400",
-                  revealed && !isSelected && !isRight && "border-zinc-800 bg-zinc-900/40 text-zinc-600 opacity-50",
+                  revealed && !isSelected && !isRight && "border-zinc-800 bg-zinc-900/40 text-zinc-500 opacity-50",
                 )}>
                 <div className={cn(
                   "w-7 h-7 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold",
@@ -457,7 +457,7 @@ function QuizStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
                   !revealed && !isSelected && "border-zinc-600 text-zinc-500",
                   revealed && isRight && "border-lime-400 bg-lime-400 text-zinc-950",
                   revealed && isSelected && !isRight && "border-red-400 bg-red-400 text-white",
-                  revealed && !isSelected && !isRight && "border-zinc-700 text-zinc-700",
+                  revealed && !isSelected && !isRight && "border-zinc-700 text-zinc-500",
                 )}>
                   {copy(revealed ? (isRight ? "✓" : isSelected ? "✗" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i))}
                 </div>
@@ -518,7 +518,7 @@ function DoneStage({ lesson, onNext, isLast }: LessonStageProps) {
 
       <Reveal delay={550}>
         <div className="mt-7 max-w-sm mx-auto rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-left">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-3">{copy("ui.429")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-3">{copy("ui.429")}</p>
           <ul className="space-y-2">
             {lesson.keyPoints.slice(0, 4).map((pt, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">

@@ -1960,5 +1960,15 @@
   "internal.step": "Шаг",
   "internal.moreMetrics": "Все показатели",
   "internal.lessMetrics": "Свернуть показатели",
-  "performance.sessionsError": "Не удалось загрузить сессии. Нажми «Обновить», чтобы повторить попытку."
+  "performance.sessionsError": "Не удалось загрузить сессии. Нажми «Обновить», чтобы повторить попытку.",
+  "ds.skip": "Перейти к содержимому",
+  "ds.lapLoaded": "Круг загружен",
+  "ds.openProfile": "Открыть профиль",
+  "ds.nav.analyse": "Анализ",
+  "ds.nav.learn": "Обучение",
+  "ds.nav.reference": "Справочник",
+  "ds.profile": "Профиль",
+  "ds.createProfile": "Создать профиль",
+  "ds.optional": "Необязательно",
+  "ds.mainNav": "Основная навигация"
 }

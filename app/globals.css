@@ -3,34 +3,120 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #09090b;
-  --color-surface: #121215;
-  --color-surface-2: #18181b;
-  --color-surface-3: #27272a;
-  --color-border: #303035;
-  --color-border-strong: #3f3f46;
-  --color-accent: #a3e635;
-  --color-accent-soft: rgba(163, 230, 53, 0.1);
-  --color-danger: #f87171;
-  --color-warn: #fbbf24;
-  --color-text: #f4f4f5;
-  --color-text-muted: #a1a1aa;
-  --color-text-dim: #71717a;
+  /* ── Neutral ramp (graphite). Tailwind zinc-* utilities alias these. ── */
+  --n-50: 250 250 251;
+  --n-100: 240 240 242;
+  --n-200: 226 226 230;
+  --n-300: 207 207 213;
+  --n-400: 169 169 178;   /* secondary text · 8.5:1 on bg */
+  --n-500: 140 140 150;   /* muted text · 6.0:1 on bg (WCAG AA) */
+  --n-600: 92 92 102;     /* strong borders / icons · 3.0:1 non-text */
+  --n-700: 52 52 59;      /* borders on raised surfaces */
+  --n-800: 36 36 41;      /* subtle borders, interactive surface */
+  --n-900: 17 17 20;      /* primary surface */
+  --n-950: 9 9 11;        /* application background */
+
+  /* ── Brand accent (APEX lime) ── */
+  --accent-200: 217 249 157;
+  --accent-300: 190 242 100;  /* hover */
+  --accent-400: 163 230 53;   /* brand / primary action */
+  --accent-500: 132 204 22;   /* active / pressed */
+  --accent-600: 101 163 13;
+
+  /* ── Semantic surfaces ── */
+  --bg: var(--n-950);
+  --surface-1: var(--n-900);
+  --surface-2: 24 24 28;
+  --surface-3: 31 31 36;
+  --surface-interactive: var(--n-800);
+
+  /* ── Semantic text ── */
+  --fg: var(--n-100);
+  --fg-secondary: var(--n-400);
+  --fg-muted: var(--n-500);
+  --fg-disabled: var(--n-600);
+  --fg-on-accent: var(--n-950);
+
+  /* ── Lines ── */
+  --line-subtle: 28 28 32;
+  --line: var(--n-800);
+  --line-strong: var(--n-700);
+
+  /* ── Status (kept distinct from the brand accent) ── */
+  --success: 52 211 153;   /* emerald */
+  --warning: 251 191 36;   /* amber */
+  --danger: 248 113 113;   /* red */
+  --info: 125 211 252;     /* sky */
+
+  /* ── Telemetry channels ── */
+  --ch-speed: 228 228 231;    /* neutral white trace, MoTeC-style primary */
+  --ch-throttle: 74 222 128;  /* green — motorsport convention */
+  --ch-brake: 248 113 113;    /* red — motorsport convention */
+  --ch-gear: 192 132 252;
+  --ch-steer: 251 191 36;
+  --ch-delta: 96 165 250;
+  --ch-loss: 248 113 113;     /* time lost — warm + "+" sign + above zero */
+  --ch-gain: 45 212 191;      /* time gained — teal (CVD-safe vs red) + "−" sign */
+  --ch-ref: 140 140 150;
+
+  /* ── Legacy names (still referenced by older modules) ── */
+  --color-bg: rgb(var(--bg));
+  --color-surface: rgb(var(--surface-1));
+  --color-surface-2: rgb(var(--surface-2));
+  --color-surface-3: rgb(var(--surface-3));
+  --color-border: rgb(var(--line));
+  --color-border-strong: rgb(var(--line-strong));
+  --color-accent: rgb(var(--accent-400));
+  --color-accent-soft: rgb(var(--accent-400) / 0.1);
+  --color-danger: rgb(var(--danger));
+  --color-warn: rgb(var(--warning));
+  --color-text: rgb(var(--fg));
+  --color-text-muted: rgb(var(--fg-secondary));
+  --color-text-dim: rgb(var(--fg-muted));
+
+  /* ── Spacing (4px grid) ── */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-24: 96px;
   --page-pad: 24px;
+  --content-max: 1152px;
+
+  /* ── Shape ── */
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 10px;
+
+  /* ── Motion ── */
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── Focus ── */
+  --focus-ring: 0 0 0 2px rgb(var(--bg)), 0 0 0 4px rgb(var(--accent-400));
+}
+
+@media (max-width: 639px) {
+  :root { --page-pad: 16px; }
 }
 
 html {
-  background-color: var(--color-bg);
+  background-color: rgb(var(--bg));
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-feature-settings: "ss01", "cv09";
+  background-color: rgb(var(--bg));
+  color: rgb(var(--fg));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+::selection { background: rgb(var(--accent-400) / 0.28); color: rgb(var(--n-50)); }
+
+/* Monospace is reserved for data; always tabular, never ligated. */
+.font-mono, code, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; font-feature-settings: "tnum", "zero"; }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
@@ -38,15 +124,16 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #18181b;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: rgb(var(--n-700));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
+  background: rgb(var(--n-600));
 }
+* { scrollbar-color: rgb(var(--n-700)) transparent; scrollbar-width: thin; }
 
 .telemetry-chart-wrapper {
   cursor: crosshair;
@@ -56,10 +143,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-:where(button, a, summary, input, select):focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+:where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--accent-400));
+  outline-offset: 2px;
 }
+:where(button, [role="button"], a) { -webkit-tap-highlight-color: transparent; }
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 100;
+  padding: 8px 12px; border-radius: var(--radius-md);
+  background: rgb(var(--accent-400)); color: rgb(var(--fg-on-accent)); font-size: 14px; font-weight: 600;
+  transition: top var(--dur-base) var(--ease-standard);
+}
+.skip-link:focus { top: 12px; }
 
 .telemetry-view-switch { display: none; }
 .telemetry-toolbar { flex-wrap: wrap; padding-block: 8px; }
@@ -76,15 +171,17 @@ body {
   .telemetry-metrics > div:last-child { flex-basis: 100%; }
   .telemetry-view-switch {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px; padding: 8px; background: var(--color-surface);
+    gap: 4px; padding: 6px; background: rgb(var(--bg));
     border-bottom: 1px solid var(--color-border);
   }
   .telemetry-view-switch button {
-    min-height: 44px; padding: 8px 4px; border-radius: 8px;
-    color: var(--color-text-muted); font-size: 12px;
+    min-height: 44px; padding: 8px 4px; border-radius: var(--radius-md);
+    color: rgb(var(--fg-secondary)); font-size: 13px; font-weight: 500;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
   }
   .telemetry-view-switch button[aria-pressed="true"] {
-    color: #09090b; background: var(--color-accent); font-weight: 600;
+    color: rgb(var(--fg)); background: rgb(var(--surface-3)); font-weight: 600;
+    box-shadow: inset 0 -2px 0 rgb(var(--accent-400));
   }
   .telemetry-panels { display: block; overflow: visible; flex: none; }
   .telemetry-visuals { width: 100%; overflow: visible; border-right: 0; }
@@ -97,65 +194,168 @@ body {
   .telemetry-charts button { min-height: 40px; }
 }
 
-/* Shared page rhythm (catalog → rest of app) */
+/* ── Shared typographic + component primitives (see docs/design-system.md) ── */
 @layer components {
+  /* Eyebrow: short section kicker. Accent colour, restrained tracking. */
   .apex-eyebrow {
     font-size: 12px;
-    letter-spacing: 0.16em;
+    line-height: 16px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: rgb(var(--accent-400));
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .apex-display {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    color: rgb(var(--fg));
+    text-wrap: balance;
   }
 
   .apex-page-title {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    font-size: clamp(30px, 3vw, 42px);
+    font-size: clamp(28px, 3vw, 40px);
     font-weight: 650;
-    letter-spacing: -0.045em;
-    line-height: 1.15;
-    color: var(--color-text);
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+    color: rgb(var(--fg));
+    text-wrap: balance;
   }
 
   .apex-intro {
-    color: var(--color-text-muted);
-    font-size: 15px;
-    line-height: 1.7;
-    max-width: 680px;
+    color: rgb(var(--fg-secondary));
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 640px;
     margin-top: 12px;
+    text-wrap: pretty;
   }
 
   .apex-section-title {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    font-size: clamp(24px, 2.5vw, 32px);
+    font-size: clamp(26px, 2.6vw, 36px);
     font-weight: 650;
-    letter-spacing: -0.035em;
-    line-height: 1.2;
-    color: var(--color-text);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: rgb(var(--fg));
+    text-wrap: balance;
   }
+
+  .apex-subsection-title {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    color: rgb(var(--fg));
+  }
+
+  /* Technical metadata label: small mono caps above a value. */
+  .apex-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--fg-muted));
+    font-weight: 500;
+  }
+
+  /* Data value: tabular mono figures. */
+  .apex-value {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: rgb(var(--fg));
+    line-height: 1.1;
+  }
+
+  .apex-unit { font-size: 0.72em; font-weight: 500; color: rgb(var(--fg-muted)); margin-left: 2px; }
+
+  .apex-container {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+
+  /* Panel: the one bordered surface used for grouped content. */
+  .apex-panel {
+    background: rgb(var(--surface-1));
+    border: 1px solid rgb(var(--line));
+    border-radius: var(--radius-xl);
+  }
+
+  /* Segmented control (tabs / view switches). */
+  .apex-segmented {
+    display: inline-flex; gap: 2px; padding: 2px;
+    border-radius: var(--radius-lg);
+    background: rgb(var(--surface-1));
+    border: 1px solid rgb(var(--line));
+  }
+  .apex-segmented > button {
+    min-height: 32px; padding: 0 12px; border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500; color: rgb(var(--fg-secondary));
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+  }
+  .apex-segmented > button:hover { color: rgb(var(--fg)); }
+  .apex-segmented > button[aria-pressed="true"],
+  .apex-segmented > button[aria-selected="true"] { background: rgb(var(--surface-3)); color: rgb(var(--fg)); }
+
+  /* Underline tabs used inside dense panels. */
+  .apex-tab {
+    position: relative; min-height: 40px; padding: 0 12px;
+    font-size: 13px; font-weight: 500; color: rgb(var(--fg-secondary));
+    transition: color var(--dur-fast) var(--ease-standard);
+  }
+  .apex-tab:hover { color: rgb(var(--fg)); }
+  .apex-tab[aria-selected="true"] { color: rgb(var(--fg)); }
+  .apex-tab[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px;
+    background: rgb(var(--accent-400)); border-radius: 2px 2px 0 0;
+  }
+
+  /* Chip: toggleable filter / channel selector. */
+  .apex-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 28px; padding: 0 10px; border-radius: var(--radius-md);
+    font-size: 12px; font-weight: 500; color: rgb(var(--fg-secondary));
+    border: 1px solid rgb(var(--line));
+    transition: background var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+  }
+  .apex-chip:hover { border-color: rgb(var(--line-strong)); color: rgb(var(--fg)); }
+  .apex-chip[aria-pressed="true"] { background: rgb(var(--surface-3)); border-color: rgb(var(--line-strong)); color: rgb(var(--fg)); }
+
+  .apex-divider { height: 1px; background: rgb(var(--line)); border: 0; }
 }
 
 @layer utilities {
   .animate-fade-in {
-    animation: fadeIn 0.35s ease both;
+    animation: fadeIn var(--dur-slow) var(--ease-standard) both;
   }
   .animate-slide-up {
-    animation: slideUp 0.4s ease both;
+    animation: slideUp var(--dur-slow) var(--ease-standard) both;
   }
   .animate-count-up {
-    animation: countUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: countUp var(--dur-slow) var(--ease-emphasized) both;
   }
   .animate-hero-rise {
-    animation: heroRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: heroRise 0.5s var(--ease-emphasized) both;
   }
   .animate-hero-visual {
-    animation: heroVisual 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: heroVisual 0.8s var(--ease-emphasized) both;
   }
   .animate-hero-kenburns {
-    animation: heroKenburns 10s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: heroKenburns 1.2s var(--ease-emphasized) both;
   }
   .animate-stagger-in {
-    animation: slideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: slideUp 0.4s var(--ease-emphasized) both;
     animation-delay: var(--reveal-delay, 0ms);
   }
   .animate-track-draw {
@@ -169,17 +369,17 @@ body {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes countUp {
-  from { opacity: 0; transform: scale(0.8); }
+  from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes modalIn {
-  from { opacity: 0; transform: scale(0.92) translateY(16px); }
+  from { opacity: 0; transform: scale(0.98) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
@@ -194,8 +394,8 @@ body {
 }
 
 @keyframes heroKenburns {
-  from { opacity: 0; transform: scale(1.08) translate3d(1.2%, 0, 0); }
-  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+  from { opacity: 0; transform: scale(1.02); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes trackDraw {
@@ -221,3 +421,13 @@ body {
 .track-heat-pulse{transform-box:fill-box;transform-origin:center;animation:heatPulse 3s ease-in-out infinite}
 @keyframes heatPulse{0%,100%{transform:scale(.67)}50%{transform:scale(1.33)}}
 @media(prefers-reduced-motion:reduce){.track-heat-pulse{animation:none}}
+
+/* Global reduced-motion contract: no decorative motion, instant state changes. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -53,13 +53,13 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
       )}
 
       {/* User vs Ref values */}
-      <div className="grid grid-cols-2 gap-2 mb-2 text-[10px]">
+      <div className="grid grid-cols-2 gap-2 mb-2 text-2xs">
         <div>
-          <span className="text-zinc-600 font-mono">{copy("ui.449")}</span>
+          <span className="text-zinc-500 font-mono">{copy("ui.449")}</span>
           <p className="text-zinc-300 mt-0.5">{copy(data.userValueRu)}</p>
         </div>
         <div>
-          <span className="text-zinc-600 font-mono">{copy("ui.450")}</span>
+          <span className="text-zinc-500 font-mono">{copy("ui.450")}</span>
           <p className="text-zinc-400 mt-0.5">{copy(data.refValueRu)}</p>
         </div>
       </div>
@@ -67,7 +67,7 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
       {/* Hint */}
       <div className="flex items-start gap-1.5 px-2.5 py-2 rounded-lg bg-zinc-900/50 border border-zinc-800/60">
         <ChevronRight size={9} className="text-zinc-500 shrink-0 mt-0.5"/>
-        <p className="text-[10px] text-zinc-400 leading-relaxed">{copy(data.hintRu)}</p>
+        <p className="text-2xs text-zinc-400 leading-relaxed">{copy(data.hintRu)}</p>
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ export function CornerDetailPanel({ detail }: { detail: CornerDetail }) {
             detail.totalDeltaMs > 0 ? "text-red-400" : "text-lime-400")}>
             {copy(detail.totalDeltaMs > 0 ? "+" : "")}{copy((detail.totalDeltaMs/1000).toFixed(3))}{copy("ui.106")}</span>
         </div>
-        <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">
+        <p className="text-2xs text-zinc-500 font-mono uppercase tracking-wider">
           {copy("ui.451")}</p>
       </div>
 

@@ -10,7 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Navbar />
           <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
             <Sidebar />
-            <main className="flex-1 min-w-0 min-h-0 overflow-y-auto">
+            <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 min-h-0 overflow-y-auto focus:outline-none">
               <OnboardingFlow />
               {children}
             </main>
