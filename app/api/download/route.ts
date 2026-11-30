@@ -55,6 +55,9 @@ export async function GET(req: NextRequest) {
       releases.find(r => r.assets.length > 0);
 
     if (!release) {
+      // The info endpoint is fetched by the page: answer in JSON, never with a redirect
+      // (a redirect that resolves to another origin is blocked by WebKit's access checks).
+      if (format === "info") return NextResponse.json({ error: "no_release" }, { status: 404 });
       return NextResponse.redirect(
         new URL(`/download?error=no_release`, req.url)
       );
@@ -95,6 +98,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(asset.browser_download_url, { status: 302 });
   } catch (err) {
     console.error("[/api/download] Error:", err);
+    if (format === "info") return NextResponse.json({ error: "fetch_failed" }, { status: 502 });
     return NextResponse.redirect(
       new URL(`/download?error=fetch_failed`, req.url)
     );

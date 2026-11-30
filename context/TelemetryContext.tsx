@@ -16,6 +16,9 @@ import { persistIssues, analysePatterns } from "@/lib/patterns/detector";
 import { buildCoachMessage, buildNextActions, getPositiveFeedback } from "@/lib/coach/voice";
 import { updateGoalsFromAnalysis, getActiveGoals } from "@/lib/goals/store";
 import { computeLevelProgress, computeRank, awardLapXP } from "@/lib/ranking/system";
+
+/** File extensions the telemetry parser decodes (text CSV/TXT/JSON and MoTeC .ld). */
+export const SUPPORTED_EXTS = ["csv", "txt", "json", "ld"];
 import { updateDailyGoalFromAnalysis } from "@/lib/daily/goals";
 
 type ChartChannels = ReturnType<typeof buildChartChannels>;
@@ -235,6 +238,14 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     setShowWow(false);
     if (file.size > 50 * 1024 * 1024) {
       setUploadState((s) => ({ ...s, status: "error", error: "File too large (max 50 MB)" }));
+      return;
+    }
+    // Only formats the parser actually decodes. Binary formats such as iRacing .ibt would
+    // otherwise be read as text and fail with a misleading "missing column" error.
+    const ext = file.name.toLowerCase().split(".").pop() ?? "";
+    if (!SUPPORTED_EXTS.includes(ext)) {
+      setUploadState((s) => ({ ...s, status: "error", filename: file.name,
+        error: ext === "ibt" ? "ds.err.ibt" : `ds.err.format|.${ext}` }));
       return;
     }
     setUploadState({ status: "parsing", error: null, filename: file.name, parsedLap: null, analysisResult: null });

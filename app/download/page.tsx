@@ -53,7 +53,7 @@ export default function DownloadPage() {
 
   const releasesUrl = `https://github.com/${process.env.NEXT_PUBLIC_GITHUB_REPO ?? "sfsa8042-art/apex-racing"}/releases`;
   const SIMS = [
-    { sim: "iRacing",                   path: "Documents\\iRacing\\telemetry",                 ext: ".ibt / .csv" },
+    { sim: "iRacing",                   path: "ds.dl.iracingCsv",                                ext: ".csv" },
     { sim: "Assetto Corsa Competizione", path: "Documents\\Assetto Corsa Competizione\\MoTeC", ext: ".ld / .csv" },
     { sim: "rFactor 2",                  path: "rFactor2\\UserData\\Log\\Results",             ext: ".csv" },
     { sim: "Generic CSV / JSON",         path: "Любая папка",                                    ext: ".csv / .json" },

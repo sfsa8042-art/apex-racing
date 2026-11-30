@@ -79,7 +79,7 @@ function OnboardingState({ onSelectFolder, settings, onStartWatching, onStopWatc
           <div className="w-full rounded-xl p-3 space-y-1.5"
             style={{ background: "var(--surface-3)", border: "1px solid var(--border)" }}>
             {[
-              ["iRacing",   "Documents\\iRacing\\telemetry"],
+              ["iRacing",   "ds.dl.iracingCsv"],
               ["ACC",       "Documents\\Assetto Corsa Competizione\\MoTeC"],
               ["rFactor 2", "rFactor2\\UserData\\Log\\Results"],
             ].map(([sim, path]) => (

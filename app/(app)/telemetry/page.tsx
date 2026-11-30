@@ -160,6 +160,8 @@ function DesktopUploads({ onFile }: { onFile:(f:File)=>void }) {
 const ACCEPT = ".csv,.json,.txt,.ld";
 
 function errorHelp(error: string | null) {
+  if (error === "ds.err.ibt") return "ds.err.ibtHelp";
+  if (error?.startsWith("ds.err.format|")) return "ds.err.formatHelp";
   const e = (error ?? "").toLowerCase();
   if (/колонк|column/.test(e)) return "ds.err.columns";
   if (/json/.test(e)) return "ds.err.json";
@@ -195,7 +197,7 @@ function IdleState({ onFile, onSample, error, onDismissError }: { onFile:(f:File
                 <AlertCircle size={18} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-zinc-100">{copy("ds.err.title")}</p>
-                  <p className="mt-1 font-mono text-xs text-red-300">{copy(error)}</p>
+                  <p className="mt-1 font-mono text-xs text-red-300">{error.startsWith("ds.err.format|") ? copy("ds.err.format").replace("{0}", error.split("|")[1]) : copy(error)}</p>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-300">{copy(errorHelp(error))}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button size="sm" variant="secondary" onClick={() => inputRef.current?.click()}>{copy("ds.err.another")}</Button>

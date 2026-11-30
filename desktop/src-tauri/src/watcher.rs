@@ -14,7 +14,10 @@ use crate::uploader::{UploadQueue, UploadTask};
 
 // ─── File extensions we accept ────────────────────────────────────────────────
 
-const ACCEPTED_EXTS: &[&str] = &["csv", "json", "ibt", "ld", "ldx", "motec"];
+// Only formats the web app can analyse. `.ldx` is not uploaded itself: it signals that
+// ACC finished a session, and the matching `.ld` is uploaded. iRacing `.ibt` is not
+// decoded by the web parser (and the upload API rejects it), so it is not picked up.
+const ACCEPTED_EXTS: &[&str] = &["csv", "json", "ld", "ldx"];
 
 /// Minimum file size to consider (skip empty/partial writes)
 const MIN_FILE_SIZE_BYTES: u64 = 1_024;

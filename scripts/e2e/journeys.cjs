@@ -30,7 +30,9 @@ function fixture(dir) {
   const f = path.join(dir, 'spike_lap.csv'); fs.writeFileSync(f, rows.join('\n'));
   const bad = path.join(dir, 'bad_columns.csv'); fs.writeFileSync(bad, 'foo,bar\n1,2\n3,4\n');
   const json = path.join(dir, 'broken.json'); fs.writeFileSync(json, '{not json');
-  return { lap: f, bad, json };
+  // Binary stand-in for an iRacing .ibt (format not supported): must be refused, not mis-parsed.
+  const ibt = path.join(dir, 'session.ibt'); fs.writeFileSync(ibt, Buffer.from([2, 0, 0, 0, 0x89, 0x50, 0, 1, 0xff, 0xfe, 0, 0]));
+  return { lap: f, bad, json, ibt };
 }
 
 async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, onboarded = true) {
@@ -58,6 +60,9 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     check('missing-channel error explains required channels', /required channel/i.test(await p.locator('div[role=alert].rounded-xl').innerText().catch(() => '')));
     await p.setInputFiles('#telemetry-file-input', fx.json); await p.waitForTimeout(800);
     check('invalid JSON error is specific', /JSON is not valid/i.test(await p.locator('div[role=alert].rounded-xl').innerText().catch(() => '')));
+    await p.setInputFiles('#telemetry-file-input', fx.ibt); await p.waitForTimeout(500);
+    const ibtMsg = await p.locator('div[role=alert].rounded-xl').innerText().catch(() => '');
+    check('iRacing .ibt is refused with export-to-CSV guidance', /\.ibt files are not supported yet/.test(ibtMsg) && /CSV/.test(ibtMsg), ibtMsg.slice(0, 90));
 
     // ── Upload + summary dialog ────────────────────────────────────────────
     await p.setInputFiles('#telemetry-file-input', fx.lap);
@@ -74,8 +79,10 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     const chart = p.locator('svg[role=img][tabindex="0"]').first();
     await chart.focus(); await p.keyboard.press('Home');
     for (let i = 0; i < 10; i++) await p.keyboard.press('ArrowRight');
-    await p.waitForTimeout(200);
-    const live = await p.locator('p.sr-only[aria-live=polite]').first().innerText();
+    // The readout updates on the next animation frame: wait for it (up to 3 s) instead of a fixed delay.
+    const readout = chart.locator('xpath=following-sibling::p[@aria-live="polite"][1]');
+    await p.waitForFunction(el => /Speed \d+ km\/h/.test(el.textContent || ''), await readout.elementHandle(), { timeout: 3000 }).catch(() => {});
+    const live = await readout.innerText();
     check('keyboard cursor announces values in physical units', /Speed \d+ km\/h/.test(live), live.slice(0, 80));
     await p.keyboard.press('+'); await p.keyboard.press('+'); await p.keyboard.press('+'); await p.waitForTimeout(300);
     check('keyboard zoom narrows the range', await p.locator('button:has-text("Show full lap")').count() === 1);
@@ -153,8 +160,12 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     await p.goto(BASE + '/sessions', { waitUntil: 'networkidle' });
     await p.keyboard.press('Tab');
     check('skip link is the first focus stop', await p.evaluate(() => document.activeElement?.className.includes('skip-link')));
-    await p.locator('header a[data-tip]').focus(); await p.waitForTimeout(450);
-    check('tooltip on keyboard focus', (await p.evaluate(() => getComputedStyle(document.querySelector('header a[data-tip]'), '::after').opacity)) === '1');
+    await p.locator('header a[data-tip]').focus();
+    // 300 ms show delay + fade: poll the settled value (up to 2 s) instead of sampling mid-transition.
+    const tipOpacity = () => p.evaluate(() => getComputedStyle(document.querySelector('header a[data-tip]'), '::after').opacity);
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('header a[data-tip]'), '::after').opacity === '1', null, { timeout: 2000 }).catch(() => {});
+    const op = await tipOpacity();
+    check('tooltip on keyboard focus', op === '1', `opacity ${op}, focus-visible ${await p.evaluate(() => document.activeElement?.matches(':focus-visible'))}`);
     await p.locator('button[lang=ru]').first().click(); await p.waitForTimeout(300);
     check('language switch updates document and copy', (await p.locator('html').getAttribute('lang')) === 'ru' && /Сохранённые загрузки/.test(await p.locator('main').innerText()));
     await ctx.close();

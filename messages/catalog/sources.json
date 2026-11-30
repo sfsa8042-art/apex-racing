@@ -1827,5 +1827,10 @@
   "ds.pf.usesTitle": "What the profile is for",
   "ds.pf.use1": "Your name in the navigation instead of “Create a profile”.",
   "ds.pf.use2": "A personal token for connecting APEX Desktop, under Desktop connection.",
-  "ds.pf.use3": "Everything stays in this browser. Delete the profile at any time."
+  "ds.pf.use3": "Everything stays in this browser. Delete the profile at any time.",
+  "ds.dl.iracingCsv": "Folder with CSV exports (.ibt is not supported yet)",
+  "ds.err.ibt": "iRacing .ibt files are not supported yet",
+  "ds.err.ibtHelp": "APEX cannot read the binary .ibt format. Export the lap to CSV with a telemetry tool (time, speed, throttle and brake columns) and upload the CSV.",
+  "ds.err.format": "Unsupported file type: {0}",
+  "ds.err.formatHelp": "APEX reads CSV, TXT, JSON and MoTeC .ld files. Export one lap in one of these formats and try again."
 }
