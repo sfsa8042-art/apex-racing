@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useCopy, LanguageSwitch } from "@/context/LanguageContext";
 import { ProjectStory } from "@/components/landing/ProjectStory";
 import { DownloadSection } from "@/components/ui/DownloadButton";
-import { HeroVisual } from "@/components/landing/HeroVisual";
+import { HeroVisual, HeroCredit } from "@/components/landing/HeroVisual";
 import { AnalysisPreview } from "@/components/landing/AnalysisPreview";
 import { Reveal } from "@/components/landing/Reveal";
 import { Brand } from "@/components/ui/Brand";
@@ -51,16 +51,24 @@ function Hero({ trace }: { trace: SampleTrace }) {
   return (
     <section className="relative flex min-h-[min(100dvh,980px)] flex-col overflow-hidden" aria-labelledby="hero-title">
       <HeroVisual />
-      <div className="apex-container relative z-10 flex flex-1 flex-col justify-center pb-8 pt-28 sm:pb-12 sm:pt-32">
-        <div className="max-w-2xl">
-          <p className="apex-eyebrow">{copy("Telemetry analysis for sim racing")}</p>
-          <h1 id="hero-title" className="apex-display">{copy("landing.headline")}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-300">{copy("landing.subhead")}</p>
+      <div className="apex-container relative z-10 flex flex-1 flex-col justify-end pb-8 pt-[calc(max(58vh,340px)-72px)] sm:pb-10 lg:justify-center lg:pt-28">
+        <div className="max-w-[35rem] xl:max-w-[38rem]">
+          <p className="mb-6 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.06em] text-zinc-300 sm:gap-3 sm:text-xs sm:tracking-[0.1em]">
+            <span aria-hidden="true" className="h-2 w-2 bg-lime-400" />
+            <span className="font-semibold text-zinc-50">APEX</span>
+            <span aria-hidden="true" className="h-px w-4 shrink-0 bg-zinc-600 sm:w-6" />
+            <span>{copy("Telemetry analysis for sim racing")}</span>
+          </p>
+          <h1 id="hero-title" className="apex-display !text-[clamp(44px,5.6vw,84px)]">{copy("landing.headline")}</h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-300">{copy("landing.subhead")}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link href="/telemetry" className={buttonVariants({ size: "lg" })}>{copy("Analyse my lap")}<ArrowRight size={17} aria-hidden="true" /></Link>
-            <a href="#product" className={buttonVariants({ size: "lg", variant: "outline", className: "bg-zinc-950/40 backdrop-blur-sm" })}>{copy("See an example")}</a>
+            <a href="#product" className={buttonVariants({ size: "lg", variant: "ghost", className: "text-zinc-200" })}>{copy("See an example")}<ArrowRight size={15} className="rotate-90" aria-hidden="true" /></a>
           </div>
         </div>
+      </div>
+      <div className="apex-container relative z-10 flex justify-start pb-2 lg:justify-end">
+        <HeroCredit />
       </div>
       <div className="relative z-10 animate-hero-rise" style={{ animationDelay: "260ms" }}>
         <HeroTrace trace={trace} />
@@ -90,37 +98,57 @@ function SectionHeader({ eyebrow, title, intro, id, center = false, index }: { e
   );
 }
 
+/** Annotation pins on the product plate. Positions are % of the captured 1600×1000 workspace image. */
+const PLATE_NOTES: { key: string; x: number; y: number }[] = [
+  { key: "metrics", x: 87.5, y: 14.5 },
+  { key: "map", x: 12.5, y: 33 },
+  { key: "charts", x: 58, y: 52.7 },
+  { key: "findings", x: 97.4, y: 23.6 },
+];
+
 function Workspace() {
   const copy = useCopy();
   return (
     <section aria-labelledby="ws-title" className="border-t border-line py-20 sm:py-28">
       <div className="apex-container">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
-          <SectionHeader index={2} id="ws-title" eyebrow="ds.l.ch.workspace" title="ds.l.ws.title" intro="ds.l.ws.body" />
-          <ul className="space-y-3 lg:pb-1">
-            {["ds.l.ws.p1", "ds.l.ws.p2", "ds.l.ws.p3"].map(k => (
-              <li key={k} className="flex items-start gap-3 text-[15px] text-zinc-300">
-                <Check size={17} className="mt-0.5 shrink-0 text-lime-400" aria-hidden="true" />{copy(k)}
-              </li>
-            ))}
-          </ul>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <div>
+            <Chapter index={2} label="ds.l.ch.workspace" />
+            <h2 id="ws-title" className="apex-section-title max-w-xl">{copy("ds.l.ws.title")}</h2>
+          </div>
+          <p className="apex-intro lg:mt-0 lg:pb-1">{copy("ds.l.ws.body")}</p>
         </div>
-        <Reveal className="mt-12 min-w-0">
-          <figure>
-            <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 shadow-raised">
-              <picture>
-                <source type="image/webp" srcSet="/images/product/workspace-1600.webp 1600w, /images/product/workspace-960.webp 960w" sizes="(min-width: 1200px) 1104px, 100vw" />
-                <img src="/images/product/workspace-1600.jpg" width={1600} height={1000} loading="lazy" decoding="async"
-                  alt={copy("ds.l.ws.caption")} className="block h-auto w-full" />
-              </picture>
-            </div>
-            <figcaption className="mt-4 flex flex-col gap-2 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-10">
-              <span className="text-xs text-zinc-500">{copy("ds.l.ws.caption")}</span>
-              <span className="max-w-md text-zinc-400"><span className="font-medium text-zinc-200">{copy("ui.292")}.</span> {copy("ui.293")}</span>
-            </figcaption>
-          </figure>
-        </Reveal>
       </div>
+      <Reveal className="mx-auto mt-12 min-w-0 max-w-[1360px] px-[var(--page-pad)] sm:mt-14">
+        <figure>
+          <div className="relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 shadow-raised">
+            <picture>
+              <source type="image/webp" srcSet="/images/product/workspace-1600.webp 1600w, /images/product/workspace-960.webp 960w" sizes="(min-width: 1400px) 1312px, 100vw" />
+              <img src="/images/product/workspace-1600.jpg" width={1600} height={1000} loading="lazy" decoding="async"
+                alt={copy("ds.l.ws.caption")} className="block h-auto w-full" />
+            </picture>
+            {PLATE_NOTES.map((n, i) => (
+              <span key={n.key} aria-hidden="true" className="absolute hidden h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-lime-400 font-mono text-[11px] font-semibold text-zinc-950 shadow-[0_0_0_4px_rgb(9_9_11/0.85)] md:flex"
+                style={{ left: `${n.x}%`, top: `${n.y}%` }}>{i + 1}</span>
+            ))}
+          </div>
+          <figcaption className="mt-8">
+            <p className="sr-only">{copy("ds.l.ws.caption")}</p>
+            <ol className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+              {PLATE_NOTES.map((n, i) => (
+                <li key={n.key} className="border-t border-zinc-800 pt-4">
+                  <p className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs text-lime-400">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="text-[15px] font-semibold text-zinc-100">{copy(`ds.l.plate.${n.key}`)}</span>
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{copy(`ds.l.plate.${n.key}Body`)}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 text-xs text-zinc-500">{copy("ds.l.ws.caption")}</p>
+          </figcaption>
+        </figure>
+      </Reveal>
     </section>
   );
 }
@@ -130,16 +158,20 @@ function Workflow() {
   const steps = [["ui.327", "ui.328"], ["ui.329", "ui.330"], ["ui.333", "ui.334"]];
   return (
     <section id="how-it-works" aria-labelledby="flow-title" className="border-t border-line py-20 sm:py-28">
-      <div className="apex-container">
-        <SectionHeader index={3} id="flow-title" eyebrow="ds.l.ch.process" title="ui.326" />
-        <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          <span aria-hidden="true" className="absolute left-[15px] top-4 hidden h-px bg-zinc-800 md:block" style={{ right: "calc(33.333% - 15px)" }} />
+      <div className="apex-container grid gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <Chapter index={3} label="ds.l.ch.process" />
+          <h2 id="flow-title" className="apex-section-title max-w-sm">{copy("ui.326")}</h2>
+        </div>
+        <ol className="border-b border-zinc-800">
           {steps.map(([t, d], i) => (
-            <li key={t} className="relative">
-              <Reveal delay={i * 70}>
-                <span className="relative flex h-8 w-8 items-center justify-center rounded-md border border-zinc-700 bg-zinc-950 font-mono text-xs text-zinc-100">{i + 1}</span>
-                <h3 className="mt-5 text-lg font-semibold tracking-tight text-zinc-100">{copy(t)}</h3>
-                <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-zinc-400">{copy(d)}</p>
+            <li key={t} className="border-t border-zinc-800">
+              <Reveal delay={i * 70} className="grid grid-cols-[64px_minmax(0,1fr)] gap-4 py-7 sm:grid-cols-[112px_minmax(0,1fr)] sm:py-9">
+                <span aria-hidden="true" className="font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-zinc-700 sm:text-[64px]">{String(i + 1).padStart(2, "0")}</span>
+                <div className="sm:pt-2">
+                  <h3 className="text-xl font-semibold tracking-tight text-zinc-50">{copy(t)}</h3>
+                  <p className="mt-2 max-w-md text-[15px] leading-relaxed text-zinc-400">{copy(d)}</p>
+                </div>
               </Reveal>
             </li>
           ))}
@@ -195,7 +227,7 @@ function Footer() {
     { title: "ds.l.footer.analyse", links: [{ href: "/telemetry", label: "ds.up.title" }, { href: "/sessions", label: "Sessions" }, { href: "/dashboard", label: "Dashboard" }] },
     { title: "ds.l.footer.learn", links: [{ href: "/academy", label: "ui.013" }, { href: "/tracks", label: "Tracks" }, { href: "/cars", label: "Cars" }] },
     { title: "ds.l.footer.desktop", links: [{ href: "/download", label: "ui.271" }, { href: "https://github.com/sfsa8042-art/apex-racing/releases", label: "ds.l.footer.releases", external: true }] },
-    { title: "ds.l.footer.project", links: [{ href: "#behind-the-project", label: "landing.behind" }, { href: "https://github.com/sfsa8042-art/apex-racing", label: "ds.l.footer.source", external: true }] },
+    { title: "ds.l.footer.project", links: [{ href: "#behind-the-project", label: "landing.behind" }, { href: "https://github.com/sfsa8042-art/apex-racing", label: "ds.l.footer.source", external: true }, { href: "/credits", label: "ds.cr.title" }] },
   ];
   return (
     <footer className="border-t border-line">
@@ -239,7 +271,13 @@ export function LandingPage({ modules, trace }: { modules: ModuleSummary[]; trac
 
         <section id="product" aria-labelledby="product-title" className="scroll-mt-4 py-20 sm:py-28">
           <div className="apex-container">
-            <SectionHeader index={1} id="product-title" eyebrow="ds.l.ch.platform" title="ui.323" intro="ui.324" />
+            <div className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16">
+              <div>
+                <Chapter index={1} label="ds.l.ch.platform" />
+                <h2 id="product-title" className="apex-display max-w-2xl !text-[clamp(34px,4.2vw,56px)]">{copy("ui.323")}</h2>
+              </div>
+              <p className="apex-intro lg:mt-0 lg:pb-2">{copy("ui.324")}</p>
+            </div>
             <Reveal><AnalysisPreview /></Reveal>
           </div>
         </section>
@@ -253,10 +291,16 @@ export function LandingPage({ modules, trace }: { modules: ModuleSummary[]; trac
         <ProjectStory />
 
         <section aria-labelledby="cta-title" className="border-t border-line py-20 sm:py-28">
-          <div className="apex-container text-center">
-            <h2 id="cta-title" className="apex-section-title mx-auto max-w-xl">{copy("ui.337")}</h2>
-            <p className="apex-intro mx-auto">{copy("Bring your telemetry file. Get a breakdown and choose what to practise next.")}</p>
-            <Link href="/telemetry" className={buttonVariants({ size: "lg", className: "mt-8" })}>{copy("Analyse my lap")}<ArrowRight size={17} aria-hidden="true" /></Link>
+          <div className="apex-container grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-end">
+            <div>
+              <span aria-hidden="true" className="mb-8 block h-px w-12 bg-lime-400" />
+              <h2 id="cta-title" className="apex-display max-w-3xl !text-[clamp(36px,4.6vw,64px)]">{copy("ui.337")}</h2>
+              <p className="apex-intro">{copy("Bring your telemetry file. Get a breakdown and choose what to practise next.")}</p>
+            </div>
+            <div className="flex flex-col gap-3 lg:items-end lg:pb-2">
+              <Link href="/telemetry" className={buttonVariants({ size: "lg" })}>{copy("Analyse my lap")}<ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link href="/academy" className="text-sm text-zinc-400 underline decoration-zinc-700 underline-offset-4 transition-colors hover:text-zinc-100">{copy("ds.l.ac.cta")}</Link>
+            </div>
           </div>
         </section>
       </main>

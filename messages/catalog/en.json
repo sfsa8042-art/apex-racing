@@ -546,7 +546,7 @@
   "ui.544": "profile",
   "ui.545": "click to create",
   "ui.546": "Welcome to APEX",
-  "ui.547": "APEX analyses your telemetry and shows exactly where you lose time.",
+  "ui.547": "APEX analyses your telemetry and shows where along the lap you gain or lose time.",
   "ui.548": "Upload telemetry",
   "ui.549": "CSV or JSON with supported telemetry channels",
   "ui.550": "Get your analysis",
@@ -1786,5 +1786,13 @@
   "ds.nav.collapse": "Collapse sidebar",
   "ds.nav.expand": "Expand sidebar",
   "ds.ws.resize": "Resize analysis panel",
-  "ds.map.turnShort": "T"
+  "ds.map.turnShort": "T",
+  "ds.l.plate.metrics": "Measured, then derived",
+  "ds.l.plate.metricsBody": "Lap and sector times are measured from the file. Scores are calculated from the telemetry and labelled as derived.",
+  "ds.l.plate.map": "Track map",
+  "ds.l.plate.mapBody": "Speed on a perceptual colour scale with a numeric legend. A circuit that is not recognised is labelled as a schematic outline — never given another track's name.",
+  "ds.l.plate.charts": "Channels by distance",
+  "ds.l.plate.chartsBody": "At full-lap scale a dense lap is summarised per pixel column — first, lowest, highest and last sample. Zoom in and every recorded sample is drawn; the indicator above the chart says which view you are seeing.",
+  "ds.l.plate.findings": "Findings you can check",
+  "ds.l.plate.findingsBody": "Each finding names the corner, shows the telemetry evidence and suggests what to try next lap — with a link to the matching lesson."
 }

@@ -23,11 +23,11 @@ export function ProjectStory() {
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">{copy("landing.research")}</p>
           </figure>
         </div>
-        <ol className="mt-14 grid gap-px overflow-hidden rounded-xl border border-line bg-zinc-800/80 md:grid-cols-3">
+        <ol className="mt-14 grid gap-x-10 md:grid-cols-3">
           {[["landing.distance","landing.distanceBody"],["landing.rules","landing.rulesBody"],["landing.evidence","landing.evidenceBody"]].map(([title, body], i) => (
-            <li key={title} className="bg-zinc-950 p-6">
+            <li key={title} className="border-t border-zinc-800 py-6">
               <Reveal delay={i * 60}>
-                <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
+                <span className="font-mono text-xs text-lime-400">0{i + 1}</span>
                 <h3 className="mt-3 text-base font-semibold text-zinc-100">{copy(title)}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">{copy(body)}</p>
               </Reveal>
