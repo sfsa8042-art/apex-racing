@@ -1665,7 +1665,7 @@
   "ds.l.ws.kicker": "Analysis workspace",
   "ds.l.ws.title": "Every channel, aligned by distance.",
   "ds.l.ws.body": "Speed, throttle, brake and time delta share one synchronised cursor with the track map. Measured values, derived scores and interpretations are labelled separately, so you always know what the data says and what is an opinion.",
-  "ds.l.ws.p1": "Every recorded sample represented — nothing smoothed",
+  "ds.l.ws.p1": "Full-lap views summarise each pixel's samples; zoom in to see every recorded sample",
   "ds.l.ws.p2": "Reference laps from the community or your personal best",
   "ds.l.ws.p3": "Diagnostic mode when no reference is available",
   "ds.l.ws.caption": "The APEX workspace with the built-in sample lap.",
@@ -1770,5 +1770,17 @@
   "ds.map.inRange": "Highlighted: visible chart range",
   "ds.map.corner": "Corner",
   "ds.ac.tab.explain": "Explanation",
-  "ds.ac.tab.points": "Key points"
+  "ds.ac.tab.points": "Key points",
+  "ds.cr.kicker": "Photography",
+  "ds.cr.title": "Photo credits",
+  "ds.cr.intro": "APEX uses {0} photographs published on Wikimedia Commons under Creative Commons licences. Each one is credited below with its photographer, source, licence and the changes we made.",
+  "ds.cr.sharealike": "The photographs are licensed separately from the application. For ShareAlike (BY-SA) photographs, the modified image files are available under the same licence; this does not apply to the application code.",
+  "ds.cr.landing": "Home page",
+  "ds.cr.by": "By",
+  "ds.cr.photo": "Photo:",
+  "ds.cr.heroShort": "cropped, graded darker at the edges",
+  "ds.cr.changeHero": "Cropped to 16:9 and resized (1920–3840 px, WebP and JPEG). Displayed with dark gradients at the edges that meet text, and slightly reduced brightness.",
+  "ds.cr.changeCatalog": "Cropped to 16:9, resized (640, 1200 and 1800 px) and encoded as WebP.",
+  "ds.cr.all": "All photo credits",
+  "ds.l.trace.apex": "Apex — measured speed minimum"
 }

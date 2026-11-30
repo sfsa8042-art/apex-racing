@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import { carPhotos } from "@/lib/catalog/carPhotos";
 import styles from "./Catalog.module.css";
@@ -24,7 +25,7 @@ export function CarPhoto({ carId, thumbnail = false }: { carId: string; thumbnai
     <figcaption className={styles.photoCaption}>
       <span className={styles.photoLocation}>{photo.caption}</span>
       <span><a href={photo.source} target="_blank" rel="noreferrer">{lang === "ru" ? "Фото" : "Photo"}: {photo.author}</a> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a></span>
-      <span className={styles.photoEdit}>{lang === "ru" ? "Кадрирование и оптимизация WebP" : "Cropped and optimised as WebP"}</span>
+      <span className={styles.photoEdit}>{lang === "ru" ? "Кадрирование и оптимизация WebP" : "Cropped and optimised as WebP"} · <Link href="/credits">{lang === "ru" ? "Все авторы" : "All credits"}</Link></span>
     </figcaption>
   </figure>;
 }
