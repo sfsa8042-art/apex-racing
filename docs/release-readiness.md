@@ -1,10 +1,10 @@
-# APEX Racing — Release readiness (design overhaul, Phases I–III)
+# APEX Racing — Release readiness (design overhaul, Phases I–IV)
 
 | | |
 |---|---|
 | Branch | `claude/apex-racing-design-overhaul-3kyyma` |
-| Release-candidate commit | the commit that adds this file (its parent is `6b91770cd80c1476c0dbba0bf35a8e370b0d9588`, the last product change). The handover bundle records the exact hash. |
-| Base | `2fd603a` (state before the overhaul) — 21 overhaul commits + this documentation commit |
+| Release-candidate commit | the Phase IV documentation commit that updates this file (the last product change is `632c48f`). The Phase IV bundle records the exact hash. Previous candidate: `e7e2909` (Phase III). |
+| Base | `2fd603a` (state before the overhaul) — Phases I–III (22 commits) + Phase IV art direction (11 product/test commits + 2 documentation commits) |
 | Remote | **Not pushed** — GitHub returns HTTP 403 for this repository from the development session (see §9) |
 | Deployment | None performed. Not deployed to any environment. |
 
@@ -12,7 +12,28 @@
 
 ---
 
-## 1. Confirmed results (verified on `6b91770`, 2026-11-30)
+## 1. Confirmed results
+
+### Phase IV (verified on `87e3fd2`; production build and the 43 browser journeys re-run on `632c48f`, a label-position fix, 2026-11-30)
+
+Same environment as below (Linux, Node 22.23.5, Chromium via Playwright 1.63, headless). Clean `.next`, production build.
+
+| Check | Result |
+|---|---|
+| `npm run build` | Pass. First-load JS +4–5 kB per route vs `e7e2909` (new EN/RU copy in the shared catalog), `/dashboard` +7 kB; shared chunks unchanged (87.2 kB) |
+| `npx tsc --noEmit` | Pass |
+| `npx next lint` | 0 errors · the same 5 pre-existing warnings |
+| `npm run test:i18n` | Pass — 2,261 catalog entries |
+| `npm run test:charts` | Pass — 9 cases, analyser output unchanged |
+| `node scripts/test-upload-lifecycle.cjs` | Pass |
+| `npm run test:e2e` (Chromium) | **43/43** — the 36 earlier checks + panel resizing, collapsible rail (width, named links, persistence), progression gate, hero credit, credits page |
+| axe-core 4.10, WCAG 2.x A/AA | **0 violations / 74 states** (10 routes incl. `/credits`; dialogs; zoomed chart; keyboard map; lap comparison; dashboard progression; collapsed rail; EN/RU; 1440 and 390 px). One regression found during the run (metric bar became a scrollable region) was fixed in `87e3fd2` and re-tested. |
+| Responsive sweep | 110 states (7 EN viewports, 3 RU; 10 routes + sample workspace): 0 horizontal overflow, 0 console errors |
+| Analytical code | byte-identical to `2fd603a` (`lib/telemetry/{analyzer,parser,delta,diagnostics,segments,heatmap,reference,trackpath}`, `lib/patterns`, `types/`, `app/api/`) |
+| Desktop frontend build | Pass |
+| Lab performance vs `e7e2909` | See `docs/art-direction.md` §5 |
+
+### Phases I–III (verified on `6b91770`, 2026-11-30)
 
 All results below were produced in the development container (Linux, Node 22.23.5, npm 10.9.9, Chromium via Playwright 1.63, headless). Nothing in this section is extrapolated.
 
@@ -103,7 +124,8 @@ Details: `docs/testing/cross-browser.md`.
 - In aggregated (zoomed-out) chart views the sequence between the four kept samples of a dense pixel column is not drawn; zooming in shows every recorded sample.
 - Mobile analysis workspace remains long; the metric bar is dense on narrow screens.
 - Some components still use inline utility markup rather than shared primitives; a few Academy lesson stage variants (quiz, drills) were not individually reviewed.
-- Design score (self-assessed): 93/100 — see `docs/design-overhaul-report.md` §0.4.
+- Design score (self-assessed): 93/100 at Phase III — see `docs/design-overhaul-report.md` §0.4. An independent screenshot review of `e7e2909` scored 81/100. Phase IV deliberately assigns **no** new score; see `docs/art-direction.md` §3 for an assessment by criterion.
+- Phase IV: between 1024 and ~1400 px with the sidebar expanded, the workspace metric bar wraps to two rows (by design — nothing is hidden). The Academy roadmap scrolls horizontally on phones.
 
 ## 7. Potential release blockers (to confirm before production)
 
@@ -113,9 +135,9 @@ Details: `docs/testing/cross-browser.md`.
 | B2 | **Real telemetry unverified** for all supported simulators. | Open | Run `docs/testing/real-telemetry-validation.md`. |
 | B3 | **iRacing `.ibt` from APEX Desktop likely unreadable in the web app.** The desktop watcher accepts `csv, json, ibt, ld, ldx, motec` (`desktop/src-tauri/src/watcher.rs`), but the web parser decodes only `.ld` (binary) and text CSV/TXT/JSON (`lib/telemetry/parser.ts`); an `.ibt` would fall through to text parsing. The `/download` page lists iRacing files as ".ibt / .csv". **Pre-existing; not tested with a real `.ibt`.** | Open (suspected) | Upload a real `.ibt` through Desktop and open it. If it fails: either add an `.ibt` decoder (functional work, outside the design overhaul) or stop advertising `.ibt` until supported. Same check for `.ldx` / `.motec`. |
 | B4 | Screen-reader experience unverified. | Open | Run the checklist with NVDA + Firefox and VoiceOver + Safari. |
-| B5 | **Hero photograph attribution not shown on the site.** `components/landing/HeroVisual.tsx` states the source as Wikimedia Commons (Osajus Photography, **CC BY 2.0**), which requires visible attribution; the credit exists only as a code comment (track and car photos do display their credits). Pre-existing since the hero photo was introduced. | Open (confirmed by code search) | Owner decision: add a visible credit (e.g. a small "Photo: Osajus Photography, CC BY 2.0" line in the hero or footer, with licence link), replace the image, or document another licence held. Not changed in this handover to avoid altering the product without that decision. |
+| B5 | ~~Hero photograph attribution not shown on the site.~~ | **Resolved in Phase IV** (`82fb875`, `501005f`) | The hero shows "Photo: Osajus Photography · CC BY 2.0 · cropped, graded darker at the edges" with links to the source and licence; `/credits` lists all 26 photographs with photographer, source, licence and changes. Owner may still want legal review of the wording. |
 
-None of these was introduced by the design overhaul: B1/B2/B4 are verification gaps, B3 is a suspected pre-existing functional gap, B5 is a pre-existing licence-compliance gap.
+None of these was introduced by the design overhaul: B1/B2/B4 are verification gaps, B3 is a suspected pre-existing functional gap, B5 (resolved) was a pre-existing licence-compliance gap.
 
 ## 8. Outstanding non-blocking issues
 

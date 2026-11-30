@@ -191,6 +191,8 @@ Small 4 px-radius label, sentence case. `default · accent · success · warning
 
 `.apex-panel` or `rounded-xl border border-line bg-surface-1`. Hover: `border-line-strong bg-surface-2`. Selected: `border-lime-400/40 bg-surface-2`.
 
+Phase IV rule: **don't nest bordered boxes.** Inside a panel, group with 1 px rules (`divide-y`, `border-t`) or the 1 px-gap grid; a list of steps is a ruled, numbered list, not a stack of cards.
+
 ### Segmented control & tabs
 
 - `.apex-segmented` with `aria-pressed` buttons — view switches and filters.
@@ -216,6 +218,12 @@ Sections open with `Chapter` — a lime two-digit index, a 32 px rule and a mono
 
 The hero signature (`HeroTrace`) draws the built-in sample lap's real speed, throttle and brake channels, parsed on the server and labelled "Built-in sample lap". Never replace it with invented data.
 
+**Apex annotations (Phase IV).** Each local speed minimum of the trace with ≥ 12 km/h prominence is marked by a lime hairline and a mono "APEX n" label, with the measured speed beside the dip. This is the one place lime touches a trace — as an annotation layer naming the brand after what it marks, not as a data colour. It is limited to the landing hero.
+
+**Hero composition (Phase IV).** The photograph is a plate on the right 60 % of the hero (full width, top 58 vh, on phones). Only the edges that meet text are faded — a 28 % left fade into the copy column and a floor fade under the trace; the car itself is shown at 92 % brightness. The headline never sits over the car.
+
+**Section rhythm (Phase IV).** Sections deliberately vary: split headers (title left, intro right), a product plate wider than the text column with numbered pins, a sticky title with an editorial numeral list, ruled (unboxed) notes, and an asymmetric closing call to action. Don't repeat one layout twice in a row.
+
 ### Track map interaction
 
 One tab stop (`role="group"` with instructions). ← / → move along the lap (Shift ×10), Home / End, ↑ / ↓ jump to the previous / next corner, Enter opens the corner in the analysis panel, Esc clears. The position text (distance, % of lap, speed, throttle, brake, corner) is shown in the legend panel and announced through a live region — the text alternative to colour. Unrecognised tracks use corners detected in the lap, never another circuit's names.
@@ -227,6 +235,32 @@ One tab stop (`role="group"` with instructions). ← / → move along the lap (S
 ### Navigation
 
 Sidebar groups: **Analyse** (Telemetry, Dashboard, Sessions) · **Learn** (Academy, Profile) · **Reference** (Tracks, Cars) · Download. Active item: `surface` fill, lime icon, 2 px lime rail. Mobile: disclosure menu with the same groups.
+
+**Collapsible rail (Phase IV).** The desktop sidebar collapses to a 56 px icon rail with a toggle at its foot (`aria-pressed`, "Collapse/Expand sidebar"). In the rail every link keeps an `aria-label` and a right-side tooltip (`data-tip-side="right"`); group labels become 20 px hairlines. The state is a per-viewer preference (`localStorage: apex_sidebar_collapsed`) and gives the workspace ~170 px.
+
+### Panel splitter (Phase IV)
+
+`.apex-splitter` — a 1 px rule with an 11 px invisible grab area, `role="separator" aria-orientation="vertical"` with `aria-valuemin/max/now`. Drag, ← / → (Shift ×4), Home / End; double-click resets. Used between the workspace visuals and the analysis panel (320–600 px, default 400, remembered per viewer). Hidden in the stacked (< 1024 px) layout.
+
+### Channel toggles (Phase IV)
+
+`.apex-channel` — borderless legend-as-control: a 12 px stroke in the channel colour, the name, `aria-pressed`. Off = 35 % stroke and strikethrough. They sit at the start of the chart toolbar (`TelemetryChart toolbarStart`), so legend, toggles, zoom controls and the data-source indicator are one row.
+
+### Scores (Phase IV)
+
+A score is a calibrated number, not a gauge: `71/100` in mono with a 3 px bar beneath (status hue — success ≥ 85, warning ≥ 70, danger below — on the bar only, never on the number). Sub-scores use the same cell at `text-sm` with normal-case labels. No rings.
+
+### Metric bar
+
+Groups (lap/gap · sectors · scores · measured stats · potential) separated by 1 px rules. Sector deltas sit beneath the sector time. The bar fits one row at 1440 px with the sidebar expanded; narrower desktops **wrap** to a second row — never a horizontal scroll that hides metrics.
+
+### Editorial photograph plate (Phase IV)
+
+On Tracks and Cars the selected item opens on its photograph, cropped 2.25 : 1 (16 : 9 on phones), with the credit bar directly beneath, then the display-weight title (`clamp(30px, 3.4vw, 48px)`) and specification numerals (26 px mono). The selected list item is marked by a 3 px accent rule, not a full lime outline.
+
+### Photo credits
+
+Every licensed photograph has a visible credit: photographer (linked to the source), licence (linked) and the changes made. The landing hero carries a one-line credit under the copy column; catalog photos carry it in their caption bar; `/credits` lists all of them from the same records the product renders (`lib/catalog/{heroPhoto,carPhotos,trackPhotos}.ts`). Never remove a credit or describe a change that was not made.
 
 ### Brand
 
@@ -267,12 +301,21 @@ Laps are aligned by fraction of their own lap distance — the analyser's conven
 - Traces follow the provenance table above. Every recorded sample's value appears in the full-lap trace (as an extreme, first or last of its pixel column), and every sample is drawn individually once the view is narrow enough. The exact sequence *between* the four kept samples of a dense column is not drawn — zoom in to see it. Guarded by `npm run test:charts` (spikes, throttle changes, multiple extrema per column, ordering, zoomed fidelity, reference alignment, units, cursor interpolation, unchanged analyser output).
 - Axes in physical units from the analyser's `rawData` (never re-scale normalised data with a guessed constant).
 - SVG `viewBox` tracks the rendered width (`useElementWidth`) so text is real CSS pixels on any screen.
-- Grid lines `#1f1f24`, axis text `#8c8c96` at 10 px mono, alternating lane fills.
-- Reference: neutral grey dashed; hidden when there is no real reference (diagnostic mode).
+- Grid lines `#1f1f24`, axis text `#8c8c96` at 11 px mono (10 px before Phase IV), alternating lane fills.
+- Reference: neutral grey `#a1a1aa` (7.6 : 1), 1.5 px, `6 3` dash — lighter and longer-dashed than before so it reads against the user trace, still darker than the speed trace; hidden when there is no real reference (diagnostic mode).
+- Track-map labels are sized in **CSS pixels**, not viewBox units: the map measures its box and converts (`upx`), so corner labels are 11–12 px at any map size (they were 4–5 px). Corners read `T1`, `T2` (`П1` in Russian) with the full name as a `<title>`; labels are clamped inside the frame.
 - Cursor: neutral white line, per-lane value badge with reference value, position pill on the x-axis; keyboard scrubbing (←/→, Shift for ×5, Home/End, Esc) with an `aria-live` readout.
 - Synchronised overlays (cursor HUD) are overlaid, never inserted, so scrubbing never shifts layout.
 - Lap time leads the metric bar; the reference time sits beneath it in muted mono, and the signed gap follows. Zero deltas are written `±0.000` in neutral ink.
 - Track map: speed colour scale labelled "slow → fast"; unrecognised tracks show "Unknown track · schematic outline", never a real circuit name.
+
+### Dashboard progression (Phase IV)
+
+Lap-time progression is drawn only for **comparable** laps: the same recognised circuit (from the file name) and the same car when the files name one; the qualification is printed under the chart. Faster is **up** (inverted lap-time axis, labelled "faster ↑"); the running best is a dashed grey step line; the personal best is a filled point with a "PB m:ss.mmm" tag. Technique score shares the x axis below (0–100). Without two comparable laps, an empty state explains exactly what is needed.
+
+### Academy diagrams (Phase IV)
+
+`ConceptDiagram` fits each diagram's drawn content to its frame (`getBBox` + 5 % padding) and frames are 192–240 px tall. Labels are plain text — no emoji. Correct technique: lime solid; mistake: red dashed; annotations in mono with leader lines. Lessons are a numbered stepper: theory = round marker, practice = square marker with an outlined tag.
 
 ## 9. Localisation
 

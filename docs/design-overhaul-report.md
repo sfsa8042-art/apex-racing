@@ -1,12 +1,16 @@
 # APEX Racing — Design Overhaul Report
 
-Branch `claude/apex-racing-design-overhaul-3kyyma` · baseline `2fd603a` · Phase I `56cfdce` · Phase II `c089635` · Phase III: this branch's head. Nothing was deployed.
+Branch `claude/apex-racing-design-overhaul-3kyyma` · baseline `2fd603a` · Phase I `56cfdce` · Phase II `c089635` · Phase III `e7e2909` · Phase IV (art direction): this branch's head. Nothing was deployed.
 
 Companion documents: [`design-audit.md`](design-audit.md) (Phase I audit + Phase II critical review) · [`design-system.md`](design-system.md) · [`design-overhaul-plan.md`](design-overhaul-plan.md) · [`screenshots/`](screenshots/) (`baseline/`, `phase1/`, `phase2/`, identical file names) · [`visual-review/`](visual-review/) (Phase III independent review package) · [`testing/`](testing/) (cross-browser harness, screen-reader checklist).
 
 ---
 
-## 0. Phase III — final polish & release readiness (latest)
+## Phase IV — art direction & visual identity (latest)
+
+Documented separately in [`art-direction.md`](art-direction.md): creative direction, every change with its visual or usability justification, the photography audit (release blocker B5 resolved), mobile fixes, an assessment by criterion (no self-assigned score — the independent review of `e7e2909` scored 81/100), validation and performance. Before/after screenshots: [`visual-review/phase4/`](visual-review/phase4/). Patterns: sections marked *Phase IV* in [`design-system.md`](design-system.md).
+
+## 0. Phase III — final polish & release readiness
 
 Targeted refinement of measurable weaknesses left after Phase II; no redesign. All Phase I/II work and its 13 commits were preserved.
 

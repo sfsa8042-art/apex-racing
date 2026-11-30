@@ -163,3 +163,45 @@ Baseline `c089635`; all 13 earlier commits verified intact before starting.
 - [x] Cross-browser harness + CI matrix (`docs/testing/cross-browser.md`), screen-reader checklist
 - [ ] Firefox / WebKit runs — **not performed** here (engines unavailable)
 - [ ] Screen-reader pass — **not performed** (software unavailable)
+
+---
+
+# Phase IV — Art direction & visual identity
+
+Baseline `e7e2909`; all 22 earlier commits preserved. Details: `docs/art-direction.md`.
+
+## Photography & attribution
+- [x] Audit of all 26 licensed photographs against `public/images/*/CREDITS.md` and `lib/catalog/*`
+- [x] Visible hero credit (photographer, source, licence, changes) — release blocker B5 resolved
+- [x] `/credits` page generated from the rendered photo records; linked from footer and catalog captions
+
+## Landing
+- [x] Hero recomposed: photograph as right-hand plate, headline on clean black, edge-only lighting
+- [x] Brand: APEX eyebrow; apex annotations on the real sample-lap trace
+- [x] Product plate regenerated from the current build (no Phase II rainbow map), widened, annotated
+- [x] Fidelity copy corrected (aggregated full-lap vs recorded samples); onboarding "exactly" removed
+- [x] Varied section rhythm (split headers, editorial numerals, ruled notes, asymmetric CTA)
+
+## Workspace
+- [x] Collapsible sidebar rail
+- [x] Adjustable analysis panel width (map/chart split evaluated — map height follows viewport instead)
+- [x] Map labels in real pixels, T1 labels, clamped to frame
+- [x] Scores as calibrated numbers; sector deltas stacked; metric bar fits or wraps (never scrolls)
+- [x] Channel toggles merged into chart toolbar; reference trace and axis legibility
+- [x] Nested boxes removed from analysis panels
+
+## Secondary pages
+- [x] Dashboard same-circuit progression (PB, change, score trend) with honest empty state
+- [x] Academy roadmap, lesson stepper (theory vs practice), fitted diagrams, apex diagram redrawn
+- [x] Tracks/Cars photograph-led detail, display titles, neutral sector hues
+- [x] Upload primary action + expected-file example; Saved uploads and Profile de-duplicated
+
+## Mobile
+- [x] EN/RU inspection; clipped map badge, wrapping toolbar and unreadable plate fixed
+
+## Validation
+- [x] Build, typecheck, lint, i18n, chart fidelity, upload lifecycle
+- [x] Chromium journeys 43/43 (7 new checks); axe 0 / 74 states; responsive 110 states clean
+- [x] Before/after screenshots — `docs/visual-review/phase4/`
+- [ ] Firefox / WebKit, screen readers, real telemetry — still not performed (environment)
+- [ ] APEX Desktop — out of scope by instruction
