@@ -147,7 +147,7 @@ export function Progression({ group }: { group: ProgressGroup }) {
             {laps.map((e, i) => (
               <g key={e.id}>
                 <circle cx={xAt(i)} cy={yS(e.overallScore)} r={2.75} fill={CHART.axisStrong} />
-                {(i % showEvery === 0 || i === n - 1) && <text x={xAt(i)} y={yS(e.overallScore) - 7} textAnchor="middle" fontSize={10.5} fill={CHART.axisStrong} fontFamily={CHART.font}>{e.overallScore}</text>}
+                {(i % showEvery === 0 || i === n - 1) && <text x={xAt(i) + (i === 0 ? 8 : i === n - 1 ? -8 : 0)} y={yS(e.overallScore) + (e.overallScore > 80 ? 15 : -7)} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"} fontSize={10.5} fill={CHART.axisStrong} fontFamily={CHART.font}>{e.overallScore}</text>}
               </g>
             ))}
           </g>
