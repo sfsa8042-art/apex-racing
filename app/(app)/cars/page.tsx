@@ -9,6 +9,7 @@ import { useLang, useCopy } from "@/context/LanguageContext";
 import { catalogCopy } from "@/lib/catalog/copy";
 import { CarPhoto } from "@/components/catalog/CarPhoto";
 import styles from "@/components/catalog/Catalog.module.css";
+import { AppPage, PageHeader } from "@/components/layout/PageHeader";
 import type { Car } from "@/types";
 
 const tracks = [{ id: "monza", name: "Monza" }, { id: "spa", name: "Spa-Francorchamps" }, { id: "silverstone", name: "Silverstone" }, { id: "nurburgring", name: "Nürburgring GP" }];
@@ -24,7 +25,7 @@ function CarDetail({ car }: { car: Car }) {
   const drivetrain = car.drivetrain === "RWD" ? c.rearDrive : car.drivetrain === "FWD" ? c.frontDrive : c.allDrive;
   return <article className={styles.detail} aria-label={`${car.manufacturer} ${car.name}`}>
     <div className={styles.hero}>
-      <div className={styles.heroHeading}><div className={styles.meta}><span className="text-lime-300 font-medium">{car.manufacturer}</span><span aria-hidden="true">/</span><span>{car.class}</span><span aria-hidden="true">/</span><span>{drivetrain}</span></div><h2 className={styles.heroTitle}>{car.name}</h2><p className={styles.heroDescription}>{copy(car.description)}</p></div>
+      <div className={styles.heroHeading}><div className={styles.meta}><span className="text-zinc-200 font-medium">{car.manufacturer}</span><span aria-hidden="true">/</span><span>{car.class}</span><span aria-hidden="true">/</span><span>{drivetrain}</span></div><h2 className={styles.heroTitle}>{car.name}</h2><p className={styles.heroDescription}>{copy(car.description)}</p></div>
       <dl className={`${styles.stats} ${styles.statsFour}`}>{[
         { label: c.power, value: car.powerHp, unit: c.hp }, { label: c.weight, value: car.weightKg, unit: c.kg },
         { label: c.speed, value: car.topSpeedKmh, unit: c.kmh }, { label: c.acceleration, value: car.acceleration0to100.toLocaleString(lang), unit: c.sec },
@@ -34,7 +35,7 @@ function CarDetail({ car }: { car: Car }) {
     <p className={styles.notice}><Info size={16}/>{c.specNote}</p>
     <div className={styles.tabs} role="group" aria-label={c.car}>{(["overview", "setup", "trackSetup"] as const).map(item => <button key={item} className={styles.tab} aria-pressed={tab === item} onClick={() => setTab(item)}>{c[item]}</button>)}</div>
     {tab === "overview" ? <div className={styles.twoCols}>
-      <section className={styles.panel}><h3 className={`${styles.sectionTitle} flex items-center gap-2`}><Plus size={18} className="text-lime-400"/>{c.strengths}</h3><ul>{car.strengths.map(item => <li key={item}><Check size={15} className="text-lime-400"/>{copy(item)}</li>)}</ul></section>
+      <section className={styles.panel}><h3 className={`${styles.sectionTitle} flex items-center gap-2`}><Plus size={18} className="text-emerald-300" aria-hidden="true"/>{c.strengths}</h3><ul>{car.strengths.map(item => <li key={item}><Check size={15} className="text-emerald-300" aria-hidden="true"/>{copy(item)}</li>)}</ul></section>
       <section className={styles.panel}><h3 className={`${styles.sectionTitle} flex items-center gap-2`}><CircleAlert size={18} className="text-amber-300"/>{c.attention}</h3><ul>{car.weaknesses.map(item => <li key={item}><span aria-hidden="true" className="text-amber-300">·</span>{copy(item)}</li>)}</ul></section>
     </div> : <div className={styles.stack}>
       <p className={`${styles.notice} mb-3`}><Info size={16}/>{c.setupNote}</p>
@@ -59,8 +60,10 @@ export default function CarsPage() {
   const [collapsed, setCollapsed] = useState(true);
   const [query, setQuery] = useState("");
   const visible = mockCars.filter(car => `${car.manufacturer} ${car.name}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  return <div className={styles.page}>
-    <header className={styles.header}><div><p className={styles.eyebrow}>{c.library}</p><h1 className={styles.title}>{c.cars}</h1><p className={styles.intro}>{c.carIntro}</p></div><span className={styles.count}><strong>{mockCars.length.toString().padStart(2, "0")}</strong>GT3</span></header>
+  return <AppPage wide>
+    <PageHeader section={copy("ds.nav.reference")} title={c.cars} description={c.carIntro}
+      actions={<span className="inline-flex items-baseline gap-2 text-xs text-zinc-400">{copy("ds.ref.cars")}:<span className="apex-value text-base text-zinc-100">{mockCars.length}</span></span>} />
+    <div className="h-8" />
     <div className={styles.layout}>
       <aside data-collapsed={collapsed} className={styles.rail} aria-label={c.cars}>
         <button className={styles.mobilePicker} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><span>{selected.name}</span><span>{copy(collapsed ? "Change selection" : "Close list")}</span></button>
@@ -76,5 +79,5 @@ export default function CarsPage() {
       </aside>
       <CarDetail key={selected.id} car={selected}/>
     </div>
-  </div>;
+  </AppPage>;
 }

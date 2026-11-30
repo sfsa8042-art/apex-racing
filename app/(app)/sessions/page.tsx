@@ -8,7 +8,8 @@ import {
   TrendingDown, Upload, Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
+import { AppPage, PageHeader } from "@/components/layout/PageHeader";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import type { TelemetrySession } from "@/lib/storage/sessions";
@@ -61,12 +62,12 @@ function SessionCard({ session }: { session: TelemetrySession }) {
   const isDesktop = session.source === "desktop";
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 hover:border-zinc-700 transition-all group">
+    <div className="rounded-xl border border-line bg-surface-1 transition-colors hover:border-line-strong group">
       <div className="flex items-start gap-3 p-4">
         {/* Source icon */}
         <div className={cn(
           "w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
-          session.status === "ready" ? "bg-lime-400/10" : "bg-zinc-800"
+          "border border-zinc-800 bg-zinc-950"
         )}>
           {isDesktop
             ? <Monitor size={16} className={session.status === "ready" ? "text-emerald-300" : "text-zinc-400"} />
@@ -94,11 +95,11 @@ function SessionCard({ session }: { session: TelemetrySession }) {
               </div>
             </div>
             <div className={cn(
-              "flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-md border shrink-0",
+              "flex h-6 items-center gap-1.5 rounded border px-2 text-2xs font-medium shrink-0",
               cfg.color, cfg.bg, cfg.border
             )}>
               <StatusIcon
-                size={10}
+                size={12} aria-hidden="true"
                 className={session.status === "processing" ? "animate-spin" : ""}
               />
               {copy(cfg.label)}
@@ -110,13 +111,13 @@ function SessionCard({ session }: { session: TelemetrySession }) {
             <div className="flex items-center gap-4 mt-2 flex-wrap">
               {session.lapTimeMs && (
                 <div>
-                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.121")}</p>
+                  <p className="apex-label mb-1">{copy("ui.121")}</p>
                   <p className="text-sm font-mono tabular text-zinc-50">{copy(formatLapTime(session.lapTimeMs))}</p>
                 </div>
               )}
               {session.totalDeltaMs !== null && (
                 <div>
-                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.122")}</p>
+                  <p className="apex-label mb-1">{copy("ui.122")}</p>
                   <p className={cn("text-sm font-mono tabular", session.totalDeltaMs > 0 ? "text-red-400" : "text-teal-300")}>
                     {copy(session.totalDeltaMs > 0 ? "+" : "")}
                     {copy((session.totalDeltaMs / 1000).toFixed(3))}{copy("ui.106")}</p>
@@ -124,14 +125,14 @@ function SessionCard({ session }: { session: TelemetrySession }) {
               )}
               {session.overallScore !== null && (
                 <div>
-                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.123")}</p>
+                  <p className="apex-label mb-1">{copy("ui.123")}</p>
                   <p className="text-sm font-mono tabular text-zinc-200">{copy(session.overallScore)}<span className="text-zinc-500">/100</span></p>
                 </div>
               )}
               {session.insightsCount !== null && session.insightsCount > 0 && (
                 <div>
-                  <p className="text-2xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-0.5">{copy("ui.124")}</p>
-                  <p className="text-sm font-mono tabular text-yellow-400">{copy(session.insightsCount)}</p>
+                  <p className="apex-label mb-1">{copy("ui.124")}</p>
+                  <p className="text-sm font-mono tabular text-zinc-200">{copy(session.insightsCount)}</p>
                 </div>
               )}
             </div>
@@ -153,8 +154,8 @@ function SessionCard({ session }: { session: TelemetrySession }) {
               <span>{copy(relativeTime(session.uploadedAt, locales[displayLang]))}</span>
             </div>
             {session.status === "ready" && (
-              <Link href="/telemetry" className="flex items-center gap-1 text-[11px] font-mono text-lime-400 hover:text-lime-300 transition-colors">
-                {copy("Анализ ")}<ChevronRight size={11} />
+              <Link href="/telemetry" className="flex items-center gap-1 text-xs font-medium text-zinc-300 hover:text-zinc-50 transition-colors">
+                {copy("Анализ ")}<ChevronRight size={13} aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -168,33 +169,24 @@ function SessionCard({ session }: { session: TelemetrySession }) {
 
 function StatsBar({ sessions }: { sessions: TelemetrySession[] }) {
   const copy = useCopy();
-  const { lang: displayLang } = useLang();
   const ready    = sessions.filter((s) => s.status === "ready").length;
-  const pending  = sessions.filter((s) => s.status === "pending" || s.status === "processing").length;
   const desktop  = sessions.filter((s) => s.source === "desktop").length;
-  const avgScore = sessions.filter((s) => s.overallScore !== null).length > 0
-    ? Math.round(sessions.filter((s) => s.overallScore !== null)
-        .reduce((a, s) => a + (s.overallScore ?? 0), 0) /
-        sessions.filter((s) => s.overallScore !== null).length)
-    : null;
-
+  const scored   = sessions.filter((s) => s.overallScore !== null);
+  const avgScore = scored.length ? Math.round(scored.reduce((a, s) => a + (s.overallScore ?? 0), 0) / scored.length) : null;
   return (
-    <div className="grid grid-cols-4 gap-3 mb-6">
+    <dl className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-zinc-800/80 sm:grid-cols-4">
       {[
-        { label: "Всего сессий",    value: sessions.length, icon: Activity,    color: "text-zinc-100" },
-        { label: "Готово к анализу", value: ready,          icon: CheckCircle, color: "text-emerald-300" },
-        { label: "С десктопа",      value: desktop,         icon: Monitor,     color: "text-blue-400" },
-        { label: "Ср. оценка",      value: avgScore ?? "—", icon: Gauge,       color: "text-yellow-400" },
-      ].map(({ label, value, icon: Icon, color }) => (
-        <div key={label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-3">
-          <div className="flex items-center gap-1.5 mb-1">
-            <Icon size={12} className={color} />
-            <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-400">{copy(label)}</p>
-          </div>
-          <p className={cn("text-2xl font-semibold tabular tracking-tight font-mono", color)}>{copy(value)}</p>
+        { label: "Всего сессий",    value: sessions.length },
+        { label: "Готово к анализу", value: ready },
+        { label: "С десктопа",      value: desktop },
+        { label: "Ср. оценка",      value: avgScore ?? "—" },
+      ].map(({ label, value }) => (
+        <div key={label} className="bg-surface-1 px-4 py-3">
+          <dt className="apex-label">{copy(label)}</dt>
+          <dd className="apex-value mt-1.5 text-xl">{copy(value)}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
@@ -255,107 +247,84 @@ export default function SessionsPage() {
   });
 
   return (
-    <div className="p-4 sm:p-8 max-w-6xl mx-auto animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
-        <div>
-          <p className="text-xs font-mono text-zinc-400 uppercase tracking-[0.06em] mb-1">{copy("ui.132")}</p>
-          <h1 className="apex-page-title">{copy("Saved uploads")}</h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            {copy("Files uploaded from the browser or desktop app. Local analysis history is shown on the dashboard.")}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={fetchSessions}>
-            <RefreshCw size={13} />
-            {copy("ui.135")}</Button>
-          <Link href="/telemetry">
-            <Button variant="primary" size="sm">
-              <Upload size={13} />
-              {copy("ui.136")}</Button>
-          </Link>
-        </div>
-      </div>
+    <AppPage className="animate-fade-in">
+      <PageHeader
+        section={copy("ds.nav.analyse")}
+        title={copy("Saved uploads")}
+        description={copy("ds.ss.desc")}
+        actions={<>
+          <Button variant="ghost" size="md" onClick={fetchSessions}><RefreshCw size={14} aria-hidden="true" />{copy("ui.135")}</Button>
+          <Link href="/telemetry" className={buttonVariants({ size: "md" })}><Upload size={15} aria-hidden="true" />{copy("ui.136")}</Link>
+        </>}
+      />
 
-      {failed && <p role="alert" className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm text-amber-200">{copy("performance.sessionsError")}</p>}
+      <div className="mt-8">
+      {failed && <p role="alert" className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/[0.05] p-4 text-sm text-amber-200">{copy("performance.sessionsError")}</p>}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="w-8 h-8 rounded-full border-2 border-lime-400 border-t-transparent animate-spin" />
+        <div role="status" aria-live="polite" className="space-y-3">
+          <span className="sr-only">{copy("ds.ss.loading")}</span>
+          {[0, 1, 2].map(i => <div key={i} className="h-[104px] animate-pulse rounded-xl border border-line bg-surface-1" style={{ animationDelay: `${i * 120}ms` }} />)}
         </div>
       ) : failed && sessions.length === 0 ? null : sessions.length === 0 ? (
-        /* Empty state */
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 text-center px-5 py-12">
-          <div className="w-16 h-16 rounded-2xl bg-zinc-800 border border-zinc-700 flex items-center justify-center mx-auto mb-4">
-            <Activity size={28} className="text-zinc-500" />
+        <section className="rounded-xl border border-line bg-surface-1 p-6 sm:p-8" aria-labelledby="ss-empty">
+          <div className="flex items-start gap-3">
+            <Activity size={18} className="mt-1 shrink-0 text-zinc-500" aria-hidden="true" />
+            <div>
+              <h2 id="ss-empty" className="apex-subsection-title">{copy("No saved uploads yet")}</h2>
+              <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-zinc-400">{copy("ui.138")}</p>
+            </div>
           </div>
-          <p className="text-lg font-medium text-zinc-300 mb-2">{copy("No saved uploads yet")}</p>
-          <p className="text-sm text-zinc-400 mb-6 max-w-sm mx-auto">
-            {copy("ui.138")}</p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/download" className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-800 text-sm text-zinc-300 hover:border-lime-400">
-              <Monitor size={14} className="text-lime-400" />
-              {copy("ui.139")}</Link>
-            <Link href="/telemetry">
-              <Button variant="primary">
-                <Upload size={14} />
-                {copy("ui.140")}</Button>
-            </Link>
+          <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-zinc-800/80 sm:grid-cols-2">
+            <div className="bg-zinc-950 p-5">
+              <p className="flex items-center gap-2 text-sm font-medium text-zinc-100"><Monitor size={15} className="text-zinc-400" aria-hidden="true" />{copy("ds.ss.optDesktop")}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{copy("ds.ss.optDesktopBody")}</p>
+              <Link href="/download" className={buttonVariants({ size: "sm", variant: "outline", className: "mt-4" })}>{copy("ds.ss.getDesktop")}</Link>
+            </div>
+            <div className="bg-zinc-950 p-5">
+              <p className="flex items-center gap-2 text-sm font-medium text-zinc-100"><Upload size={15} className="text-zinc-400" aria-hidden="true" />{copy("ds.ss.optManual")}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{copy("ds.ss.optManualBody")}</p>
+              <Link href="/telemetry" className={buttonVariants({ size: "sm", className: "mt-4" })}>{copy("ui.140")}</Link>
+            </div>
           </div>
-        </div>
+        </section>
       ) : (
         <>
           <StatsBar sessions={sessions} />
 
-          {/* Desktop connection hint */}
           {sessions.filter((s) => s.source === "desktop").length === 0 && (
-            <div className="mb-4 flex items-center gap-3 px-4 py-3 rounded-xl border border-blue-400/20 bg-blue-400/5">
-              <Monitor size={15} className="text-blue-400 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-blue-400">{copy("ui.141")}</p>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  {copy("ui.142")}</p>
+            <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-line px-4 py-3">
+              <Monitor size={16} className="shrink-0 text-zinc-400" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-zinc-100">{copy("ui.141")}</p>
+                <p className="mt-0.5 text-xs text-zinc-400">{copy("ui.142")}</p>
               </div>
-              <Button variant="secondary" size="sm">{copy("ui.143")}</Button>
+              <Link href="/download" className={buttonVariants({ size: "sm", variant: "outline" })}>{copy("ui.143")}</Link>
             </div>
           )}
 
-          {/* Filters */}
-          <div className="flex gap-1.5 mb-4 flex-wrap">
+          <div className="apex-segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label={copy("ds.ss.filter")}>
             {([
               ["all",     "Все",         sessions.length],
               ["desktop", "Десктоп",     sessions.filter((s) => s.source === "desktop").length],
               ["browser", "Браузер",     sessions.filter((s) => s.source === "browser").length],
               ["ready",   "Готово",      sessions.filter((s) => s.status === "ready").length],
             ] as const).map(([key, label, count]) => (
-              <button key={key} onClick={() => setFilter(key)}
-                className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
-                  filter === key
-                    ? "bg-zinc-700 text-zinc-100"
-                    : "bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300"
-                )}>
-                {copy(label)}
-                <span className={cn(
-                  "text-2xs font-mono px-1.5 py-0.5 rounded",
-                  filter === key ? "bg-zinc-600 text-zinc-200" : "bg-zinc-800 text-zinc-500"
-                )}>
-                  {copy(count)}
-                </span>
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className="inline-flex items-center gap-2 whitespace-nowrap">
+                {copy(label)}<span className="font-mono text-2xs text-zinc-500">{count}</span>
               </button>
             ))}
           </div>
 
-          {/* Session list */}
           <div className="space-y-3">
             {filtered.length === 0 ? (
-              <p className="text-sm text-zinc-500 text-center py-8">{copy("ui.144")}</p>
+              <p className="py-8 text-center text-sm text-zinc-500">{copy("ui.144")}</p>
             ) : (
-              filtered.map((session) => (
-                <SessionCard key={session.id} session={session} />
-              ))
+              filtered.map((session) => <SessionCard key={session.id} session={session} />)
             )}
           </div>
         </>
       )}
-    </div>
+      </div>
+    </AppPage>
   );
 }

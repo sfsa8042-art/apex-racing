@@ -9,6 +9,7 @@ import { catalogCopy } from "@/lib/catalog/copy";
 import { CircuitDrawing, CountryFlag, sectorColors } from "@/components/catalog/CatalogVisuals";
 import { TrackGallery, TrackThumb } from "@/components/catalog/TrackGallery";
 import styles from "@/components/catalog/Catalog.module.css";
+import { AppPage, PageHeader } from "@/components/layout/PageHeader";
 import type { Track } from "@/types";
 
 function TrackDetail({ track }: { track: Track }) {
@@ -60,8 +61,10 @@ export default function TracksPage() {
   const [collapsed, setCollapsed] = useState(true);
   const [query, setQuery] = useState("");
   const visible = mockTracks.filter(t => `${t.name} ${t.id} ${t.country} ${copy(t.country)} ${copy(t.name)}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  return <div className={styles.page}>
-    <header className={styles.header}><div><p className={styles.eyebrow}>{c.library}</p><h1 className={styles.title}>{c.tracks}</h1><p className={styles.intro}>{c.trackIntro}</p></div><span className={styles.count}><strong>{mockTracks.length.toString().padStart(2, "0")}</strong><Flag size={17} className="inline" aria-hidden="true"/></span></header>
+  return <AppPage wide>
+    <PageHeader section={copy("ds.nav.reference")} title={c.tracks} description={c.trackIntro}
+      actions={<span className="inline-flex items-baseline gap-2 text-xs text-zinc-400">{copy("ds.ref.circuits")}:<span className="apex-value text-base text-zinc-100">{mockTracks.length}</span></span>} />
+    <div className="h-8" />
     <div className={styles.layout}>
       <aside data-collapsed={collapsed} className={styles.rail} aria-label={c.tracks}>
         <button className={styles.mobilePicker} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><span>{selected.name}</span><span>{copy(collapsed ? "Change selection" : "Close list")}</span></button>
@@ -77,5 +80,5 @@ export default function TracksPage() {
       </aside>
       <TrackDetail key={selected.id} track={selected}/>
     </div>
-  </div>;
+  </AppPage>;
 }
