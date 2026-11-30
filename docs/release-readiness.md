@@ -132,9 +132,9 @@ Details: `docs/testing/cross-browser.md`.
 | # | Item | Status | Owner action |
 |---|---|---|---|
 | B1 | **Cross-browser behaviour unverified** (Firefox, Safari/WebKit). | Open | Run §5. |
-| B2 | **Real telemetry unverified** for all supported simulators. | Open | Run `docs/testing/real-telemetry-validation.md`. |
-| B3 | **iRacing `.ibt` from APEX Desktop likely unreadable in the web app.** The desktop watcher accepts `csv, json, ibt, ld, ldx, motec` (`desktop/src-tauri/src/watcher.rs`), but the web parser decodes only `.ld` (binary) and text CSV/TXT/JSON (`lib/telemetry/parser.ts`); an `.ibt` would fall through to text parsing. The `/download` page lists iRacing files as ".ibt / .csv". **Pre-existing; not tested with a real `.ibt`.** | Open (suspected) | Upload a real `.ibt` through Desktop and open it. If it fails: either add an `.ibt` decoder (functional work, outside the design overhaul) or stop advertising `.ibt` until supported. Same check for `.ldx` / `.motec`. |
-| B4 | Screen-reader experience unverified. | Open | Run the checklist with NVDA + Firefox and VoiceOver + Safari. |
+| B2 | **Real telemetry unverified** for all supported simulators. | **Outstanding validation limitation** (accepted for release only by explicit owner decision) | Only the built-in sample lap and synthetic fixtures have been used. Nothing in this release claims real-world validation. Run `docs/testing/real-telemetry-validation.md`. |
+| B3 | ~~iRacing `.ibt` from APEX Desktop unreadable in the web app.~~ | **Resolved by removing the unsupported claim** (`3d63841`) | Genuine `.ibt` decoding was **not** implemented: it could not be validated without real iRacing files. Instead the web app refuses any format other than CSV/TXT/JSON/MoTeC `.ld` before parsing, with a specific message (`.ibt` → "export the lap to CSV"); `/download` and the Desktop folder hint list iRacing as CSV export; the Desktop watcher no longer picks up `.ibt`/`.motec` (effective in the next Desktop build; the upload API already rejected them with 415). Covered by an e2e check. |
+| B4 | Screen-reader experience unverified. | **Outstanding validation limitation** | axe-core automated checks pass (0 violations), which is **not** screen-reader verification. No NVDA/VoiceOver/TalkBack session has been run. Use `docs/testing/screen-reader-checklist.md`. |
 | B5 | ~~Hero photograph attribution not shown on the site.~~ | **Resolved in Phase IV** (`82fb875`, `501005f`) | The hero shows "Photo: Osajus Photography · CC BY 2.0 · cropped, graded darker at the edges" with links to the source and licence; `/credits` lists all 26 photographs with photographer, source, licence and changes. Owner may still want legal review of the wording. |
 
 None of these was introduced by the design overhaul: B1/B2/B4 are verification gaps, B3 is a suspected pre-existing functional gap, B5 (resolved) was a pre-existing licence-compliance gap.
@@ -146,6 +146,10 @@ None of these was introduced by the design overhaul: B1/B2/B4 are verification g
 - `lib/ranking/system.ts` still contains the simulated-ranking computation; it is no longer displayed anywhere.
 - Translation catalogs (~82 kB gzipped) still ship to every route; Academy lesson text is split out.
 - Draw the reference line / delta ribbon on official-outline maps (enhancement).
+
+## 8a. Rollback
+
+See [`release/rollback.md`](release/rollback.md): production is served by Vercel from `main`; Instant Rollback to the `2fd603a` deployment, or `git revert -m 1 <merge>` on `main`.
 
 ## 9. Pushing the branch once GitHub permissions are restored
 
