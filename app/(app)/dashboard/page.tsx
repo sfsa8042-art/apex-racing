@@ -136,7 +136,7 @@ export default function DashboardPage() {
             <section aria-labelledby="db-history">
               <SectionHeading id="db-history" title={copy("ds.db.history")}
                 aside={<Link href="/sessions" className="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-100">{copy("ds.db.allUploads")}<ArrowUpRight size={13} aria-hidden="true" /></Link>} />
-              <div className="overflow-x-auto rounded-xl border border-line">
+              <div className="overflow-x-auto rounded-xl border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400" tabIndex={0} role="region" aria-labelledby="db-history">
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead className="bg-surface-1">
                     <tr>

@@ -176,7 +176,7 @@ export default function DownloadPage() {
 
           <section aria-labelledby="dl-sims">
             <h2 id="dl-sims" className="apex-subsection-title">{copy("ui.287")}</h2>
-            <div className="mt-4 overflow-x-auto rounded-xl border border-line">
+            <div className="mt-4 overflow-x-auto rounded-xl border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400" tabIndex={0} role="region" aria-labelledby="dl-sims">
               <table className="w-full min-w-[420px] text-left text-sm">
                 <thead className="bg-surface-1">
                   <tr>
