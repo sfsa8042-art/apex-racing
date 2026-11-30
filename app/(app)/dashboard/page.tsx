@@ -16,6 +16,7 @@ import { useLang, locales } from "@/shared/i18n/react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import type { LapHistoryEntry, StreakData, LevelProgress } from "@/types/extended";
 import { CoachToneIcon } from "@/lib/ui/icons";
+import { Progression, comparableGroup } from "@/components/dashboard/Progression";
 
 const fmtMs = (ms: number) =>
   `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
@@ -66,6 +67,8 @@ export default function DashboardPage() {
     () => (latest?.track ? history.slice(1).find(e => e.track === latest.track) : undefined),
     [history, latest],
   );
+  const group = useMemo(() => comparableGroup(history), [history]);
+  const recognisedLaps = history.filter(e => e.track).length;
   const primaryAction = hasLap ? nextActions[0] : undefined;
   const dateFmt = (iso: string) => new Date(iso).toLocaleDateString(locales[lang], { day: "2-digit", month: "short" });
 
@@ -103,6 +106,32 @@ export default function DashboardPage() {
       ) : (
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-10">
+            {/* Performance: same-circuit progression, or an honest note about what is needed */}
+            <section aria-labelledby="db-progression">
+              <SectionHeading id="db-progression" title={group ? copy("ds.db.pg.title").replace("{0}", copy(group.track)) : copy("ds.db.pg.titleEmpty")}
+                aside={group ? <span className="font-mono text-xs text-zinc-500">{copy("ds.db.pg.laps").replace("{0}", String(group.laps.length))}</span> : undefined} />
+              {group ? (
+                <div className="border-t border-line pt-5"><Progression group={group} /></div>
+              ) : (
+                <div className="grid gap-6 border-y border-line py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <div>
+                    <p className="text-[15px] font-medium text-zinc-100">{copy("ds.db.pg.needTitle")}</p>
+                    <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-zinc-400">{copy("ds.db.pg.needBody")}</p>
+                    <p className="mt-3 font-mono text-xs text-zinc-500">{copy("ds.db.pg.needCount").replace("{0}", String(history.length)).replace("{1}", String(recognisedLaps))}</p>
+                  </div>
+                  <svg width="168" height="64" viewBox="0 0 168 64" aria-hidden="true" className="hidden sm:block">
+                    <line x1="8" x2="160" y1="50" y2="50" stroke="#27272a" />
+                    <line x1="8" x2="160" y1="26" y2="26" stroke="#1f1f24" />
+                    <circle cx="28" cy="38" r="4" fill="#09090b" stroke="#a1a1aa" strokeWidth="1.5" />
+                    <circle cx="140" cy="22" r="4" fill="#09090b" stroke="#52525b" strokeWidth="1.5" strokeDasharray="2 2" />
+                    <path d="M32 37 L136 23" stroke="#52525b" strokeDasharray="3 3" />
+                    <text x="28" y="62" textAnchor="middle" fontSize="9" fill="#8c8c96" fontFamily="var(--font-mono)">#1</text>
+                    <text x="140" y="62" textAnchor="middle" fontSize="9" fill="#8c8c96" fontFamily="var(--font-mono)">#2</text>
+                  </svg>
+                </div>
+              )}
+            </section>
+
             {/* Latest analysis */}
             <section aria-labelledby="db-latest">
               <SectionHeading id="db-latest" title={copy("ds.db.latest")}
