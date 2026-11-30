@@ -87,6 +87,15 @@ Status is always paired with an icon and/or text — never colour alone.
 | Time gained | `--ch-gain` | `#2dd4bf` (teal) | Luminance/hue-separable from red for red-green CVD; `−` sign, below zero |
 | Reference lap | `--ch-ref` | `#8c8c96` dashed | Comparison encoding is line style + neutral grey, never a second hue of the same channel |
 
+### Track-map scales (Phase III)
+
+| Scale | Type | Colours | Semantics |
+|---|---|---|---|
+| **Speed** | Sequential, perceptually ordered | Upper range (0.44–1.0) of **cividis**: `#707173 → #8a8779 → #a69d75 → #c4b56c → #e4cf5b → #fee838` | Slow = dim grey, fast = bright yellow. Normalised to the lap's own min–max; the legend prints both in km/h. |
+| **Time vs reference** | Diverging, centred on zero | `#2dd4bf` (gain) → `#52525b` (0) → `#f87171` (loss), opacity grows with magnitude | Same encoding as the delta chart. Legend prints ±max in seconds. |
+
+Palette evaluation (luminance on the asphalt colour `#17171f`): the previous rainbow ramp had **non-monotonic luminance** (faster could look darker) and 2.1:1 minimum contrast; full-range viridis, magma and cividis start near-black (1.1–1.2:1); viridis ends in yellow-green next to the brand lime; magma passes through red/pink (brake/loss semantics). Truncated cividis keeps **monotonic luminance, ≥ 3.6:1 everywhere, no red/green**, and was designed for colour-vision deficiency. Colours on the line are quantised to 32 steps for rendering; the legend values are exact. Corner markers are neutral; selection uses the accent. Speed is never conveyed by colour alone: the keyboard position text and the charts give the value in km/h.
+
 `lib/ui/chartTheme.ts` holds the same values for SVG (presentation attributes cannot resolve CSS variables reliably).
 
 ---
@@ -207,6 +216,10 @@ Sections open with `Chapter` — a lime two-digit index, a 32 px rule and a mono
 
 The hero signature (`HeroTrace`) draws the built-in sample lap's real speed, throttle and brake channels, parsed on the server and labelled "Built-in sample lap". Never replace it with invented data.
 
+### Track map interaction
+
+One tab stop (`role="group"` with instructions). ← / → move along the lap (Shift ×10), Home / End, ↑ / ↓ jump to the previous / next corner, Enter opens the corner in the analysis panel, Esc clears. The position text (distance, % of lap, speed, throttle, brake, corner) is shown in the legend panel and announced through a live region — the text alternative to colour. Unrecognised tracks use corners detected in the lap, never another circuit's names.
+
 ### Tooltip
 
 `data-tip="…"` on icon-only or abbreviated controls (always together with `aria-label`). CSS-only, 300 ms show delay, appears on hover and keyboard focus; `data-tip-side="left"` near the right edge.
@@ -231,8 +244,27 @@ Sidebar groups: **Analyse** (Telemetry, Dashboard, Sessions) · **Learn** (Acade
 
 ## 8. Charts
 
-- **Every recorded sample is represented.** Laps are aligned on a 600-point distance grid (for cursor and reference alignment), and each grid point carries the min and max of all raw samples in its distance bin (`lib/telemetry/display.ts`). The trace is drawn through those extremes in recorded order; when points outnumber pixels, columns merge bins by min-of-min / max-of-max. No spline smoothing, no stride decimation, no overshoot. Guarded by `npm run test:charts`.
-- Interpolated grid values are still what the cursor readout shows (value *at* that distance); the envelope only affects the drawn line.
+### Data provenance (Phase III)
+
+| Kind | Where | Shown as |
+|---|---|---|
+| **Raw recorded telemetry** | parsed rows, each at its recorded lap distance | the trace, whenever the view holds ≤ 2 samples per pixel column ("Recorded samples") |
+| **Display aggregation** | `visibleSeries()` M4: first, min, max, last of each pixel column, in recorded order at recorded distance | the trace when samples outnumber pixels ("Aggregated" + explanation) — no value or position is invented |
+| **Interpolated telemetry** | `valueAt()`: linear between the two neighbouring samples | cursor readouts (chart, HUD, track map, live region), labelled as interpolated |
+| **Analytical data** | analyser outputs (cumulative time delta on its published grid, findings, scores) | drawn as published, never re-smoothed |
+
+Laps are aligned by fraction of their own lap distance — the analyser's convention for the time delta. Y scales are fixed from the whole lap so they do not jump while zooming.
+
+### Exploration
+
+- One **view** (visible lap-fraction window) and one **cursor** are shared by the main chart, per-channel charts, delta chart, cursor HUD and track map.
+- **Pointer:** drag across the chart to zoom into that range (≥ 8 px); click/move sets the cursor. **Ctrl/⌘ + wheel** zooms at the pointer, **Shift + wheel** (or horizontal wheel) pans; a plain wheel always scrolls the page. Touch: horizontal drag selects, vertical scrolling is preserved (`touch-action: pan-y`).
+- **Keyboard (chart focused):** ← / → cursor (Shift ×5), Home / End, + / − zoom at the cursor, [ / ] pan half a view, 0 full lap, Esc clears the cursor.
+- **Toolbar:** zoom out, zoom in, pan left/right (named buttons with tooltips), the visible range in km and % of lap, "Show full lap", and the data-source indicator.
+- **Overview strip** (when zoomed): full-lap speed with the visible window; drag the window or click to centre it. Not a tab stop — the toolbar and keys cover it.
+- **Track map:** dims the lap outside the visible range.
+
+- Traces follow the provenance table above. Every recorded sample's value appears in the full-lap trace (as an extreme, first or last of its pixel column), and every sample is drawn individually once the view is narrow enough. The exact sequence *between* the four kept samples of a dense column is not drawn — zoom in to see it. Guarded by `npm run test:charts` (spikes, throttle changes, multiple extrema per column, ordering, zoomed fidelity, reference alignment, units, cursor interpolation, unchanged analyser output).
 - Axes in physical units from the analyser's `rawData` (never re-scale normalised data with a guessed constant).
 - SVG `viewBox` tracks the rendered width (`useElementWidth`) so text is real CSS pixels on any screen.
 - Grid lines `#1f1f24`, axis text `#8c8c96` at 10 px mono, alternating lane fills.

@@ -47,12 +47,12 @@ function BodyText({ text, className }: { text: string; className?: string }) {
         // Bold: **text** → <strong>
         const parts = para.split(/(\*\*[^*]+\*\*)/).map((part, j) => {
           if (part.startsWith("**") && part.endsWith("**")) {
-            return <strong key={j} className="text-zinc-200 font-semibold">{copy(part.slice(2, -2))}</strong>;
+            return <strong key={j} className="font-semibold text-zinc-50">{copy(part.slice(2, -2))}</strong>;
           }
           return <span key={j}>{copy(part)}</span>;
         });
         return (
-          <p key={i} className="text-sm text-zinc-400 leading-relaxed">
+          <p key={i} className="max-w-[68ch] text-[15px] leading-7 text-zinc-300 sm:text-base">
             {copy(parts)}
           </p>
         );
@@ -91,25 +91,25 @@ function HookStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
     <div className="flex flex-col h-full">
       <div className="flex-1 flex flex-col items-center justify-center px-8 py-10 text-center">
         <Reveal>
-          <div className="w-20 h-20 rounded-2xl bg-lime-400/10 border border-lime-400/20 flex items-center justify-center mx-auto mb-8 text-lime-400">
+          <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 text-lime-400">
             <LessonTypeGlyph type={lesson.type} size={36} />
           </div>
         </Reveal>
 
         <Reveal delay={120} className="mb-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-700 text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-700 apex-label">
             <Zap size={10} className="text-lime-400" />
             {copy(lesson.type === "theory" ? "Теория" : lesson.type === "exercise" ? "Упражнение" : "Задание")}
             {copy(" · ~")}{copy(lesson.durationMin)} {copy(" мин")}</div>
         </Reveal>
 
         <Reveal delay={240}>
-          <h2 className="text-3xl font-bold text-zinc-100 mb-6 leading-tight">{copy(lesson.title)}</h2>
+          <h2 className="mb-6 font-display text-3xl font-semibold leading-tight tracking-tight text-zinc-50 text-balance sm:text-4xl">{copy(lesson.title)}</h2>
         </Reveal>
 
         <Reveal delay={380}>
-          <div className="max-w-lg mx-auto rounded-2xl border border-lime-400/20 bg-lime-400/5 px-8 py-6">
-            <p className="text-lg text-zinc-200 leading-relaxed font-medium italic">
+          <div className="mx-auto max-w-lg border-l-2 border-lime-400 py-1 pl-5 text-left">
+            <p className="text-lg font-medium leading-relaxed text-zinc-100">
               {copy("“")}{copy(lesson.hook)}{copy("”")}</p>
           </div>
         </Reveal>
@@ -117,7 +117,7 @@ function HookStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
 
       <Reveal delay={540} className="p-6 flex justify-center">
         <button onClick={onNext}
-          className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-semibold transition-all hover:scale-105">
+          className="flex items-center gap-2 px-8 py-3.5 rounded-lg bg-lime-400 hover:bg-lime-300 active:translate-y-px text-zinc-950 font-semibold transition-colors">
           {copy("Начать урок ")}<ChevronRight size={18} />
         </button>
       </Reveal>
@@ -134,10 +134,10 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
     <div className="flex flex-col gap-4 px-6 py-5 overflow-y-auto">
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-400/10 border border-blue-400/20 w-fit">
-          <BookOpen size={12} className="text-blue-400" />
-          <span className="text-xs font-mono text-blue-400 uppercase tracking-[0.06em]">{copy("ui.385")}</span>
+          <BookOpen size={12} className="text-sky-300" aria-hidden="true" />
+          <span className="apex-label !text-sky-300">{copy("ui.385")}</span>
         </div>
-        <h3 className="text-xl font-bold text-zinc-100 mt-2 leading-snug">{copy(lesson.title)}</h3>
+        <h3 className="mt-2 font-display text-2xl font-semibold leading-snug tracking-tight text-zinc-50">{copy(lesson.title)}</h3>
       </Reveal>
 
       {/* Tab switcher */}
@@ -172,7 +172,7 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
                 <div className="w-6 h-6 rounded-full bg-lime-400/15 border border-lime-400/25 flex items-center justify-center shrink-0 mt-0.5">
                   <span className="text-xs font-bold text-lime-400 font-mono">{copy(i + 1)}</span>
                 </div>
-                <p className="text-sm text-zinc-300 leading-relaxed">{copy(pt)}</p>
+                <p className="text-[15px] leading-7 text-zinc-300">{copy(pt)}</p>
               </div>
             </Reveal>
           ))}
@@ -182,7 +182,7 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       {/* Diagram */}
       {lesson.visual && (
         <Reveal delay={200}>
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-1.5">{copy(lesson.visual.title)}</p>
+          <p className="apex-label mb-1.5">{copy(lesson.visual.title)}</p>
           <ConceptDiagram type={getDiagramType(lesson, "concept") as any} className="h-44" animated />
           <p className="text-xs text-zinc-500 mt-2 text-center">{copy(lesson.visual.caption)}</p>
         </Reveal>
@@ -190,7 +190,7 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
 
       <Reveal delay={350}>
         <button onClick={onNext}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium transition-all border border-zinc-700">
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition-colors border border-zinc-700">
           {copy("Понятно, к ошибкам ")}<ChevronRight size={16} />
         </button>
       </Reveal>
@@ -206,13 +206,13 @@ function MistakeStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-400/10 border border-red-400/20 w-fit">
           <AlertTriangle size={12} className="text-red-400" />
-          <span className="text-xs font-mono text-red-400 uppercase tracking-[0.06em]">{copy("ui.389")}</span>
+          <span className="apex-label !text-red-300">{copy("ui.389")}</span>
         </div>
       </Reveal>
 
       <Reveal delay={80}>
         <div className="rounded-2xl border border-red-400/25 bg-red-400/5 px-5 py-4">
-          <p className="text-sm text-zinc-200 leading-relaxed">{copy(lesson.mistake)}</p>
+          <p className="text-[15px] leading-7 text-zinc-100">{copy(lesson.mistake)}</p>
         </div>
       </Reveal>
 
@@ -223,7 +223,7 @@ function MistakeStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
 
       <Reveal delay={280}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-2">
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.391")}</p>
+          <p className="apex-label">{copy("ui.391")}</p>
           {[
             "Машина уходит к внешнему краю раньше апекса",
             "Газ приходится держать закрытым дольше",
@@ -239,7 +239,7 @@ function MistakeStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
 
       <Reveal delay={400}>
         <button onClick={onNext}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium transition-all border border-zinc-700">
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition-colors border border-zinc-700">
           {copy("Как исправить? ")}<ChevronRight size={16} />
         </button>
       </Reveal>
@@ -255,18 +255,18 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-lime-400/10 border border-lime-400/20 w-fit">
           <CheckCircle2 size={12} className="text-lime-400" />
-          <span className="text-xs font-mono text-lime-400 uppercase tracking-[0.06em]">{copy("ui.396")}</span>
+          <span className="apex-label !text-lime-400">{copy("ui.396")}</span>
         </div>
       </Reveal>
 
       <Reveal delay={80}>
         <div className="rounded-2xl border border-lime-400/25 bg-lime-400/5 px-5 py-4">
-          <p className="text-sm text-zinc-200 leading-relaxed">{copy(lesson.fix)}</p>
+          <p className="text-[15px] leading-7 text-zinc-100">{copy(lesson.fix)}</p>
         </div>
       </Reveal>
 
       <Reveal delay={160}>
-        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-2">{copy("ui.397")}</p>
+        <p className="apex-label mb-2">{copy("ui.397")}</p>
         <BeforeAfterSlider beforeLabel="Ошибка" afterLabel="Исправлено" beforeCost="−0.3с" afterGain="+0.3с" className="h-44">
           <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-40 rounded-none border-0" animated={false} />
           <ConceptDiagram type={getDiagramType(lesson, "fix") as any} className="h-40 rounded-none border-0" animated={false} />
@@ -276,7 +276,7 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
       {/* Step-by-step fix */}
       <Reveal delay={280}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-2.5">
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.401")}</p>
+          <p className="apex-label">{copy("ui.401")}</p>
           {lesson.keyPoints.slice(0, 3).map((pt, i) => (
             <div key={i} className="flex items-start gap-3">
               <div className="w-5 h-5 rounded-full bg-lime-400/15 border border-lime-400/25 flex items-center justify-center shrink-0 mt-0.5">
@@ -290,7 +290,7 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
 
       <Reveal delay={400}>
         <button onClick={onNext}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-lime-400/15 hover:bg-lime-400/25 text-lime-400 font-semibold transition-all border border-lime-400/30">
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-lime-400 hover:bg-lime-300 text-zinc-950 font-semibold transition-colors">
           {copy("Покажи в телеметрии ")}<ChevronRight size={16} />
         </button>
       </Reveal>
@@ -313,8 +313,8 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
     <div className="flex flex-col gap-4 px-6 py-5 overflow-y-auto">
       <Reveal>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-400/10 border border-blue-400/20 w-fit">
-          <BarChart2 size={12} className="text-blue-400" />
-          <span className="text-xs font-mono text-blue-400 uppercase tracking-[0.06em]">{copy("ui.410")}</span>
+          <BarChart2 size={12} className="text-sky-300" aria-hidden="true" />
+          <span className="apex-label !text-sky-300">{copy("ui.410")}</span>
         </div>
       </Reveal>
 
@@ -325,7 +325,7 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
 
       <Reveal delay={200}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-3">{copy("ui.412")}</p>
+          <p className="apex-label mb-3">{copy("ui.412")}</p>
           <div className="flex items-start gap-3 mb-3">
             <div className="w-2 h-2 rounded-full bg-lime-400 shrink-0 mt-1.5" />
             <div>
@@ -334,22 +334,22 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
             </div>
           </div>
           <div className="h-px bg-zinc-800 mb-3" />
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-1">{copy("ui.413")}</p>
-          <p className="text-sm text-zinc-300 leading-relaxed">{copy(lesson.practicalTask)}</p>
+          <p className="apex-label mb-1">{copy("ui.413")}</p>
+          <p className="text-[15px] leading-7 text-zinc-300">{copy(lesson.practicalTask)}</p>
         </div>
       </Reveal>
 
       <Reveal delay={350}>
         <div className="rounded-xl border border-yellow-400/20 bg-yellow-400/5 p-4 flex items-start gap-3">
           <span className="text-lg shrink-0">💡</span>
-          <p className="text-sm text-zinc-300 leading-relaxed">
+          <p className="text-[15px] leading-7 text-zinc-300">
             {copy("Загрузи круг в раздел ")}<span className="text-yellow-400 font-medium">{copy("ui.202")}</span> {copy(" — там увидишь эту ошибку на своих реальных данных.")}</p>
         </div>
       </Reveal>
 
       <Reveal delay={470}>
         <button onClick={onNext}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium transition-all border border-zinc-700">
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition-colors border border-zinc-700">
           {copy("К практике ")}<ChevronRight size={16} />
         </button>
       </Reveal>
@@ -378,7 +378,7 @@ function DrillStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
               <div className="w-7 h-7 rounded-full bg-orange-400/20 border border-orange-400/30 flex items-center justify-center shrink-0 mt-0.5">
                 <span className="text-xs font-bold text-orange-400 font-mono">{copy(i + 1)}</span>
               </div>
-              <p className="text-sm text-zinc-200 leading-relaxed pt-1">{copy(step.replace(/^\d+[.):\s]+/, ""))}</p>
+              <p className="text-[15px] leading-7 text-zinc-100 pt-1">{copy(step.replace(/^\d+[.):\s]+/, ""))}</p>
             </div>
           ))}
         </div>
@@ -386,8 +386,8 @@ function DrillStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
 
       <Reveal delay={200}>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-2">{copy("ui.418")}</p>
-          <p className="text-sm text-zinc-300 leading-relaxed">{copy(lesson.practicalTask)}</p>
+          <p className="apex-label mb-2">{copy("ui.418")}</p>
+          <p className="text-[15px] leading-7 text-zinc-300">{copy(lesson.practicalTask)}</p>
         </div>
       </Reveal>
 
@@ -478,7 +478,7 @@ function QuizStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
                 {copy(isCorrect ? "Правильно!" : "Не совсем — но теперь понятно:")}
               </span>
             </div>
-            <p className="text-sm text-zinc-300 leading-relaxed">{copy(quiz.explanation)}</p>
+            <p className="text-[15px] leading-7 text-zinc-300">{copy(quiz.explanation)}</p>
           </div>
           <button onClick={onNext}
             className="w-full mt-3 flex items-center justify-center gap-2 py-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-semibold transition-all">
@@ -518,7 +518,7 @@ function DoneStage({ lesson, onNext, isLast }: LessonStageProps) {
 
       <Reveal delay={550}>
         <div className="mt-7 max-w-sm mx-auto rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-left">
-          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-3">{copy("ui.429")}</p>
+          <p className="apex-label mb-3">{copy("ui.429")}</p>
           <ul className="space-y-2">
             {lesson.keyPoints.slice(0, 4).map((pt, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
@@ -531,7 +531,7 @@ function DoneStage({ lesson, onNext, isLast }: LessonStageProps) {
 
       <Reveal delay={750} className="mt-7">
         <button onClick={onNext}
-          className="flex items-center gap-2 px-7 py-3.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-zinc-950 font-semibold transition-all hover:scale-105">
+          className="flex items-center gap-2 px-7 py-3.5 rounded-lg bg-lime-400 hover:bg-lime-300 active:translate-y-px text-zinc-950 font-semibold transition-colors">
           {copy(isLast ? "К модулям 🎓" : "Следующий урок →")}
         </button>
       </Reveal>

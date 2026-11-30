@@ -51,7 +51,7 @@ export function HeroTrace({ trace }: { trace: SampleTrace }) {
         <path d={line(trace.speed, ySpeed)} fill="none" stroke={CHANNEL_COLOR.speed} strokeWidth={1.5} strokeLinejoin="round" />
         <path d={line(trace.throttle, v => yIn(v, inTop))} fill="none" stroke={CHANNEL_COLOR.throttle} strokeWidth={1.25} strokeLinejoin="round" strokeOpacity={0.9} />
         <path d={line(trace.brake, v => yIn(v, inTop))} fill="none" stroke={CHANNEL_COLOR.brake} strokeWidth={1.25} strokeLinejoin="round" strokeOpacity={0.9} />
-        <text x={W - 8} y={padT + 10} textAnchor="end" fontSize={10} fill={CHART.axis} fontFamily={CHART.font} stroke={CHART.bg} strokeWidth={3} paintOrder="stroke">{sMax} {copy("ui.024")}</text>
+        <text x={W - 8} y={padT - 4} textAnchor="end" fontSize={10} fill={CHART.axis} fontFamily={CHART.font} stroke={CHART.bg} strokeWidth={3} paintOrder="stroke">{sMax} {copy("ui.024")}</text>
       </svg>
     </figure>
   );
