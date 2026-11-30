@@ -389,16 +389,17 @@ export function LiveTrackMap({
   },[track,trackPath,speedRuns,refTraj,gapRibbon,circuit,cornerMarkers,vb,selectedSegmentId,segmentAnalyses,totalDist,n,tw,twNorm,ID,onCornerClick,useOfficial]);
 
   const zoomedRange=view&&view.end-view.start<0.999?view:null;
+  const rangeStart=zoomedRange?.start, rangeEnd=zoomedRange?.end;
   const dimPath=useMemo(()=>{
-    if(!zoomedRange)return "";
+    if(rangeStart===undefined||rangeEnd===undefined)return "";
     let d="",lx=NaN,ly=NaN;
     for(const sg of trajSegs){
-      if(sg.f>=zoomedRange.start&&sg.f<=zoomedRange.end)continue;
+      if(sg.f>=rangeStart&&sg.f<=rangeEnd)continue;
       if(sg.x1!==lx||sg.y1!==ly)d+=`M${sg.x1.toFixed(1)} ${sg.y1.toFixed(1)}`;
       d+=`L${sg.x2.toFixed(1)} ${sg.y2.toFixed(1)}`;lx=sg.x2;ly=sg.y2;
     }
     return d;
-  },[trajSegs,zoomedRange?.start,zoomedRange?.end]);
+  },[trajSegs,rangeStart,rangeEnd]);
   const corners=useMemo(()=>[...cornerMarkers].sort((a,b)=>a.lapFrac-b.lapFrac),[cornerMarkers]);
   const cornerAt=(f:number)=>corners.reduce<typeof corners[number]|null>((best,c)=>!best||Math.abs(c.lapFrac-f)<Math.abs(best.lapFrac-f)?c:best,null);
   const onMapKey=(e:React.KeyboardEvent<HTMLDivElement>)=>{

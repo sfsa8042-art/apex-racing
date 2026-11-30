@@ -118,5 +118,48 @@ Legend: `[x]` done and verified in the browser · `[~]` partially done (see note
 - [x] axe: 0 violations across 52 states (9 routes + dialogs, EN/RU, desktop/mobile)
 - [x] Interleaved performance measurement: baseline vs Phase I vs Phase II
 - [x] Three-way screenshot comparison in `docs/screenshots/{baseline,phase1,phase2}`
-- [ ] Firefox / WebKit — **not performed** (engines not installed; installing is not permitted in this environment)
-- [ ] Screen-reader testing — **not performed**
+- [ ] Firefox / WebKit — **not performed** (engines not installed; installing is not permitted in this environment) — harness and CI matrix added in Phase III
+- [ ] Screen-reader testing — **not performed** — manual checklist added in Phase III
+
+---
+
+# Phase III — Final polish & release readiness
+
+Baseline `c089635`; all 13 earlier commits verified intact before starting.
+
+## Telemetry fidelity
+- [x] Raw / interpolated / aggregated / analytical data separated (`lib/telemetry/display.ts`, design-system §8)
+- [x] M4 aggregation at recorded distance and order; recorded samples when ≤ 2 per pixel
+- [x] Cursor values interpolated by distance everywhere (chart, HUD, map, live regions)
+- [x] `test:charts`: brake spikes, throttle changes, multiple extrema per column, ordering, zoomed fidelity, reference alignment, units, cursor source, unchanged analyser output
+
+## Chart exploration
+- [x] Drag-to-select zoom, Ctrl/⌘+wheel zoom, Shift+wheel pan, overview navigator, reset
+- [x] Keyboard (+ − [ ] 0, arrows) and named toolbar buttons; touch selection with vertical scroll preserved
+- [x] One view and cursor shared by all charts, HUD and map; km axis; visible-range text; data-source indicator
+
+## Track map
+- [x] Perceptual sequential speed scale (truncated cividis) with numeric legend; palette evaluation documented
+- [x] Diverging time-vs-reference ribbon with numeric legend (where the map draws the reference)
+- [x] Keyboard model (one tab stop), position text, live region; unknown tracks use detected corners
+- [ ] Reference line / delta ribbon on official-outline tracks — not available (pre-existing; documented)
+
+## Performance
+- [x] Profiled with source maps (`APEX_SOURCEMAPS=1`, off by default) before changing code
+- [x] Sample-lap longest task 259 → 131 ms (baseline 201); 9k-row lap 183 → 189 ms (baseline 454); interleaved, median of 5, 4× CPU — lab data, not field INP
+
+## Polish
+- [x] Academy reading experience; emoji removed from lesson controls; hero trace label
+- [x] Sector ordering defect (in-place sort in `lib/coach/voice.ts`) fixed
+- [x] Generic copy templates removed from the pattern translator
+
+## Validation
+- [x] Two consecutive clean production builds; typecheck; lint (0 errors, 5 pre-existing warnings)
+- [x] `test:i18n`, `test:charts`, upload-lifecycle
+- [x] Browser journeys in repo (`npm run test:e2e`): 36/36 on Chromium; Phase I/II scratch suites 16/16 and 13/13
+- [x] axe: 0 violations across 60 states
+- [x] Responsive sweep: 110 captures, 0 overflow, 0 console errors
+- [x] Visual review package `docs/visual-review/` (70 screens/states + 11 phase comparisons, index)
+- [x] Cross-browser harness + CI matrix (`docs/testing/cross-browser.md`), screen-reader checklist
+- [ ] Firefox / WebKit runs — **not performed** here (engines unavailable)
+- [ ] Screen-reader pass — **not performed** (software unavailable)

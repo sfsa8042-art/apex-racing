@@ -124,3 +124,23 @@ Reviewed the Phase I implementation in the rendered product (Chromium, productio
 | II.13 | P2 | Hero text entrance animated from opacity 0, excluding the headline from LCP. | LCP element trace | Text visible on first paint |
 | II.14 | P2 | Horizontally scrollable tables not keyboard-focusable on mobile. | axe `scrollable-region-focusable` | Focusable labelled regions |
 | II.15 | P3 | "Top-0 improvement focus", zero deltas printed as "−0.000", Russian "4 машин". | real-data screenshots | Fixed |
+
+---
+
+# Phase III — Targeted review before release (2026-11-30)
+
+Baseline for this phase: `c089635` (end of Phase II). Reviewed with a 100 Hz, 9,000-row test lap and a two-lap comparison (reference present), not only the built-in sample.
+
+| # | Sev | Finding | Evidence | Resolution |
+|---|---|---|---|---|
+| III.1 | P1 | Phase II envelope drew each bin's min/max **at the bin centre** and connected max→min across bins: true distances were snapped to a grid and transitions could be drawn that never occurred; zooming could never show raw samples. | code review of `display.ts` / `envelopePath` | M4 (first/min/max/last per pixel column) at recorded distance and order; every recorded sample once ≤ 2 samples per pixel; 9-case `test:charts` |
+| III.2 | P1 | **Cursor HUD and track map read values by sample index**, the charts by lap distance — at the same cursor the HUD showed a different place on track (e.g. 209 vs 195 km/h on the sample). | side-by-side readouts | All readouts interpolate by recorded distance (`valueAt`); verified equal at every corner jump |
+| III.3 | P1 | **Sectors shown out of order** with a reference lap: `lib/coach/voice.ts` sorted `result.sectors` **in place** while picking the best sector, mutating analyser output for every consumer. | lap-comparison capture showed S2, S3, S1 | Sort a copy (no value changes); metric bar orders by index |
+| III.4 | P1 | Rainbow speed scale on the map: luminance not monotonic (faster could look darker), 2.1:1 minimum contrast, red/green semantics collide with brake/loss and brand. | luminance measurement | Truncated cividis (monotonic, ≥ 3.6:1) with numeric km/h legend; diverging delta ribbon |
+| III.5 | P1 | Unrecognised tracks fell back to **Monza's corner list** (names like "Lesmo 2" in keyboard navigation). | map keyboard status | Corners detected in the lap are used when the track is unknown |
+| III.6 | P1 | Track map not keyboard-operable; information conveyed by colour only. | keyboard test | One tab stop, lap/corner navigation, position text + live region |
+| III.7 | P1 | No zoom/selection on charts; distance axis in % only. | — | Synchronised zoom/select/pan, km axis, overview, keyboard/buttons |
+| III.8 | P2 | Generic UI templates (`At {0}`, `С {0}`, `{0} – {1}`) leaked into the pattern translator and rewrote unrelated sentences beginning with "На …"/"С …". | equivalence harness over 13,486 inputs | Plain labels with values appended in code |
+| III.9 | P2 | Sample-lap longest task 259 ms (Phase II) vs 201 ms baseline: map path rebuilt 6+ times and one `<line>` per track point; translation misses. A new chart pipeline then raised the 9k-row task to 273 ms (three hidden per-channel charts rendering). | source-mapped CPU profiles | Cached paths, colour-run batching, literal prefilter, lazily mounted channel charts → 131 ms / 189 ms |
+| III.10 | P2 | Academy lesson stage: 14 px dim body text, decorative labels, emoji tab labels, hover scaling. | lesson captures | Reading measure and size, system labels, icons |
+| III.11 | P3 | Test fixtures used in Phase II reviews oscillated throttle every sample (rendered as solid blocks); test reference laps persisted in the local reference store between runs. | lap-comparison capture | Fixture rebuilt from a speed-profile model; store cleaned before captures (sandbox-only data) |
