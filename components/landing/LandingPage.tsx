@@ -123,6 +123,8 @@ function Workspace() {
         <figure>
           <div className="relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 shadow-raised">
             <picture>
+              {/* Phones get a legible detail crop (map + charts) instead of the whole workspace at 1/4 scale */}
+              <source media="(max-width: 767px)" type="image/webp" srcSet="/images/product/workspace-detail-960.webp 960w" sizes="100vw" />
               <source type="image/webp" srcSet="/images/product/workspace-1600.webp 1600w, /images/product/workspace-960.webp 960w" sizes="(min-width: 1400px) 1312px, 100vw" />
               <img src="/images/product/workspace-1600.jpg" width={1600} height={1000} loading="lazy" decoding="async"
                 alt={copy("ds.l.ws.caption")} className="block h-auto w-full" />

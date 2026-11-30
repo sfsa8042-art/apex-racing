@@ -381,7 +381,10 @@ export function LiveTrackMap({
           const deltaS=seg&&seg.refSegment?(seg.deltaMs/1000):null;
           const [cx2,cy2]=[vb.x+vb.w/2,vb.y+vb.h/2];
           const ddx=lx-cx2,ddy=ly-cy2,ddl=Math.sqrt(ddx*ddx+ddy*ddy)||1;
-          const [ox,oy]=[ddx/ddl*18*upx,ddy/ddl*18*upx];
+          const [ox0,oy0]=[ddx/ddl*18*upx,ddy/ddl*18*upx];
+          // Keep the label (and the selected corner's delta badge) inside the visible box.
+          const mx=34*upx,my=14*upx;
+          const ox=Math.min(vb.x+vb.w-mx,Math.max(vb.x+mx,lx+ox0))-lx, oy=Math.min(vb.y+vb.h-my*2.4,Math.max(vb.y+my,ly+oy0))-ly;
           return (<g key={cm.id}
             filter={isSelected?`url(#${ID}-sm)`:undefined}
             style={{cursor:onCornerClick&&seg?"pointer":"default"}}

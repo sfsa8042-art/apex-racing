@@ -526,8 +526,8 @@ export default function TelemetryPage() {
             {isSample && <span className="hidden truncate text-xs text-zinc-400 xl:inline">{copy("ds.sample.note")}</span>}
           </div>
           <div className="flex-1" />
-          <Button variant="ghost" size="sm" onClick={reset}>
-            <RefreshCw size={13} aria-hidden="true" /> {copy(" Сброс")}
+          <Button variant="ghost" size="sm" onClick={reset} aria-label={copy(" Сброс").trim()} className="px-2 sm:px-3">
+            <RefreshCw size={13} aria-hidden="true" /> <span className="hidden sm:inline">{copy(" Сброс")}</span>
           </Button>
           <Button variant="secondary" size="sm" onClick={() => newLapInput.current?.click()}>
             <Upload size={13} aria-hidden="true" /> {copy("ds.newLap")}
