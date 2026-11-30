@@ -3,6 +3,7 @@
 import { ArrowUpRight, Code2 } from "lucide-react";
 import { useCopy } from "@/context/LanguageContext";
 import { Reveal } from "@/components/landing/Reveal";
+import { Chapter } from "@/components/landing/Chapter";
 
 /** Project background, methodology and open-source implementation. No external validation is claimed. */
 export function ProjectStory() {
@@ -12,7 +13,7 @@ export function ProjectStory() {
       <div className="apex-container">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div>
-            <p className="apex-eyebrow">{copy("landing.behind")}</p>
+            <Chapter index={6} label="ds.l.ch.project" />
             <h2 id="project-title" className="apex-section-title max-w-xl">{copy("landing.engineering")}</h2>
             <p className="apex-intro">{copy("landing.problem")}</p>
           </div>

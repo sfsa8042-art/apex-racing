@@ -80,7 +80,7 @@ export function CoachingPlanPanel({ plan }: { plan: CoachingPlan }) {
           </div>
           <div>
             <p className="text-sm font-semibold text-zinc-100">{copy("ui.441")}</p>
-            <p className="text-xs text-zinc-400">{copy("ui.442")}{copy(plan.priorities.length)} {copy(" фокус на улучшение")}</p>
+            {plan.priorities.length > 0 && <p className="text-xs text-zinc-400">{copy("ui.442")}{copy(plan.priorities.length)} {copy(" фокус на улучшение")}</p>}
           </div>
         </div>
 

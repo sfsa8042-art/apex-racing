@@ -41,7 +41,7 @@ export function Navbar() {
         <LanguageSwitch compact />
         <div className="hidden sm:block"><DownloadButtonNavbar /></div>
         <div className="mx-1 hidden h-5 w-px bg-zinc-800 sm:block" aria-hidden="true" />
-        <Link href="/profile" aria-label={copy("ds.openProfile")}
+        <Link href="/profile" aria-label={copy("ds.openProfile")} data-tip={copy("ds.openProfile")} data-tip-side="left"
           className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-zinc-800">
           {profile ? (
             <span className="flex h-7 w-7 items-center justify-center rounded-md text-2xs font-bold"

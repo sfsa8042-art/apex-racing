@@ -2097,7 +2097,7 @@
   "ds.l.ws.kicker": "Analysis workspace",
   "ds.l.ws.title": "Every channel, aligned by distance.",
   "ds.l.ws.body": "Speed, throttle, brake and time delta share one synchronised cursor with the track map. Measured values, derived scores and interpretations are labelled separately, so you always know what the data says and what is an opinion.",
-  "ds.l.ws.p1": "Exact traces — every sample is drawn, nothing smoothed",
+  "ds.l.ws.p1": "Every recorded sample represented — nothing smoothed",
   "ds.l.ws.p2": "Reference laps from the community or your personal best",
   "ds.l.ws.p3": "Diagnostic mode when no reference is available",
   "ds.l.ws.caption": "The APEX workspace with the built-in sample lap.",
@@ -2164,5 +2164,16 @@
   "ds.pf.confirmYes": "Delete profile",
   "ds.pf.cancel": "Cancel",
   "ds.pf.edit": "Edit profile",
-  "ds.db.vsPrevNote": "Same track only"
+  "ds.db.vsPrevNote": "Same track only",
+  "ds.l.trace.label": "Built-in sample lap",
+  "ds.l.trace.speed": "Speed, km/h",
+  "ds.l.trace.brake": "Brake",
+  "ds.l.trace.throttle": "Throttle",
+  "ds.l.trace.alt": "Speed, throttle and brake traces of the built-in sample lap, plotted over time.",
+  "ds.l.ch.platform": "Platform",
+  "ds.l.ch.workspace": "Workspace",
+  "ds.l.ch.process": "Process",
+  "ds.l.ch.academy": "Academy",
+  "ds.l.ch.desktop": "Desktop",
+  "ds.l.ch.project": "Project"
 }

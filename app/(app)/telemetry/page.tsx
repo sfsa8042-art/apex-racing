@@ -387,7 +387,7 @@ function InsightCard({ ins, selected, onSelect, rank, panelId }: {
 // ── MAIN PAGE ─────────────────────────────────────────────────────────────────
 function Metric({ label, children, className, title }: { label: string; children: React.ReactNode; className?: string; title?: string }) {
   return (
-    <div className={cn("min-w-0 px-4 py-2.5", className)} title={title}>
+    <div className={cn("shrink-0 px-3.5 py-2.5", className)} title={title}>
       <p className="apex-label mb-1 whitespace-nowrap">{label}</p>
       <div className="whitespace-nowrap">{children}</div>
     </div>
@@ -490,7 +490,8 @@ export default function TelemetryPage() {
             <span className="hidden text-zinc-400 sm:inline">{copy("ui.202")}</span>
             <span className="hidden text-zinc-600 sm:inline" aria-hidden="true">/</span>
             <span className="truncate font-mono text-[13px] text-zinc-100" title={filename ?? undefined}>{filename}</span>
-            {isSample && <Badge variant="info" className="ml-1" >{copy("ds.sample.badge")}</Badge>}
+            {isSample && <Badge variant="info" className="ml-1">{copy("ds.sample.badge")}</Badge>}
+            {isSample && <span className="hidden truncate text-xs text-zinc-400 xl:inline">{copy("ds.sample.note")}</span>}
           </div>
           <div className="flex-1" />
           <Button variant="ghost" size="sm" onClick={reset}>
@@ -517,7 +518,7 @@ export default function TelemetryPage() {
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
 
           {isSample && (
-            <p className="border-b border-info/20 bg-info/[0.06] px-4 py-2 text-xs text-sky-200">{copy("ds.sample.note")}</p>
+            <p className="border-b border-info/20 bg-info/[0.06] px-4 py-2 text-xs text-sky-200 xl:hidden">{copy("ds.sample.note")}</p>
           )}
 
           {/* ── METRICS BAR ──────────────────────────────────────────────────── */}
@@ -533,14 +534,14 @@ export default function TelemetryPage() {
             <div className="flex shrink-0 items-stretch divide-x divide-zinc-800/70 border-r border-line">
               <Metric label={copy("ds.m.lap")}>
                 <span className="apex-value text-xl">{lapTimeStr}</span>
+                {analysisResult.hasReference && (
+                  <span className="mt-0.5 block font-mono text-2xs text-zinc-500">
+                    {copy(analysisResult.referenceSource === "personal" ? "Ваш лучший" : "Эталон")} {refTimeStr}
+                  </span>
+                )}
               </Metric>
               {analysisResult.hasReference ? (
-                <>
-                  <Metric label={copy(analysisResult.referenceSource === "personal" ? "Ваш лучший" : "Эталон")}>
-                    <span className="apex-value text-base text-zinc-400">{refTimeStr}</span>
-                  </Metric>
-                  <Metric label={copy("ds.m.gap")}><Signed ms={gapMs} size="text-lg" /></Metric>
-                </>
+                <Metric label={copy("ds.m.gap")}><Signed ms={gapMs} size="text-lg" /></Metric>
               ) : (
                 <div className="flex items-center px-4">
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 px-2 py-1 text-xs text-zinc-400">
@@ -557,8 +558,8 @@ export default function TelemetryPage() {
                   <Metric key={s.sectorIdx} label={`${copy("ui.209")}${s.sectorIdx+1}`}>
                     <span className="apex-value text-sm">{(s.userTimeMs/1000).toFixed(3)}</span>
                     {analysisResult.hasReference && (
-                      <span className={cn("ml-1.5 font-mono text-xs tabular-nums", s.deltaMs>0 ? "text-red-300" : "text-teal-300")}>
-                        {s.deltaMs>0?"+":"−"}{Math.abs(s.deltaMs/1000).toFixed(3)}
+                      <span className={cn("ml-1.5 font-mono text-xs tabular-nums", s.deltaMs>0 ? "text-red-300" : s.deltaMs<0 ? "text-teal-300" : "text-zinc-500")}>
+                        {s.deltaMs>0?"+":s.deltaMs<0?"−":"±"}{Math.abs(s.deltaMs/1000).toFixed(3)}
                       </span>
                     )}
                   </Metric>
@@ -567,20 +568,20 @@ export default function TelemetryPage() {
             )}
 
             {/* Scores — derived */}
-            <div className="secondary-metric flex shrink-0 items-center gap-3 border-r border-line px-4 py-2" role="group" aria-label={copy("ds.m.scores")}>
-              <ScoreRing value={analysisResult.overallScore} label={copy("ui.028")} size={44}/>
+            <div className="secondary-metric flex shrink-0 items-center gap-2.5 border-r border-line px-3.5 py-2" role="group" aria-label={copy("ds.m.scores")}>
+              <ScoreRing value={analysisResult.overallScore} label={copy("ui.028")} size={40}/>
               {analysisResult.subScores && (
                 <>
-                  <ScoreRing value={analysisResult.subScores.braking}     label={copy("ui.210")} size={34}/>
-                  <ScoreRing value={analysisResult.subScores.throttle}    label={copy("ui.191")} size={34}/>
-                  <ScoreRing value={analysisResult.subScores.lines}       label={copy("ui.211")} size={34}/>
-                  <ScoreRing value={analysisResult.subScores.consistency} label={copy("ui.212")} size={34}/>
+                  <ScoreRing value={analysisResult.subScores.braking}     label={copy("ui.210")} size={32}/>
+                  <ScoreRing value={analysisResult.subScores.throttle}    label={copy("ui.191")} size={32}/>
+                  <ScoreRing value={analysisResult.subScores.lines}       label={copy("ui.211")} size={32}/>
+                  <ScoreRing value={analysisResult.subScores.consistency} label={copy("ui.212")} size={32}/>
                 </>
               )}
             </div>
 
             {/* Channel stats — measured */}
-            <div className="secondary-metric flex min-w-0 flex-1 items-stretch">
+            <div className="secondary-metric flex shrink-0 grow items-stretch">
               {parsedLap && (
                 <>
                   <Metric label={copy("ds.m.maxSpeed")}><span className="apex-value text-sm">{Math.round(parsedLap.channelStats.maxSpeed)}<span className="apex-unit">{copy("ui.024")}</span></span></Metric>

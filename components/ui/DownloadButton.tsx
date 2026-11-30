@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { Download, Monitor, Loader2, ChevronDown, ExternalLink, Shield, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/ui/Brand";
+import { Chapter } from "@/components/landing/Chapter";
 
 // All downloads go through our own API route — no CORS issues, no placeholder to forget
 const DOWNLOAD_EXE  = "/api/download?format=exe";
@@ -135,7 +136,7 @@ export function DownloadSection() {
       <div className="apex-container">
         <div className="grid items-start gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
-            <p className="apex-eyebrow">{copy("ui.575")}</p>
+            <Chapter index={5} label="ds.l.ch.desktop" />
             <h2 id="desktop-title" className="apex-section-title">
               {copy("ui.576")}{" "}{copy("ui.577")}
             </h2>

@@ -6,7 +6,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
   "inline-flex select-none items-center justify-center whitespace-nowrap font-medium " +
-  "transition-[background-color,border-color,color,box-shadow] duration-fast ease-standard " +
+  "transition-[background-color,border-color,color,box-shadow,transform] duration-fast ease-standard active:translate-y-px " +
   "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
 

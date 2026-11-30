@@ -206,7 +206,7 @@ function ImmersiveLessonView({
     <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col">
       {/* Top bar */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-line bg-zinc-950 shrink-0">
-        <button aria-label={copy("internal.backAcademy")} onClick={onBack}
+        <button type="button" aria-label={copy("internal.backAcademy")} data-tip={copy("internal.backAcademy")} onClick={onBack}
           className="w-10 h-10 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-zinc-100 transition-colors">
           <X size={18} aria-hidden="true"/>
         </button>
