@@ -35,28 +35,43 @@ type Ch = { id: string; label: string; color: string; unit: string;
   data: number[]; refData: number[]; min: number; max: number; };
 type RightTab = "plan"|"corner"|"segments"|"insights";
 
-// ── Score ring: status hue on the arc only; the number stays neutral ─────────
-function scoreTone(v: number) { return v >= 85 ? "#34d399" : v >= 70 ? "#fbbf24" : "#f87171"; }
+// ── Scores: a calibrated scale, not a gauge. Number neutral; status hue only on the short bar.
+function scoreTone(v: number) { return v >= 85 ? "bg-success" : v >= 70 ? "bg-warning" : "bg-danger"; }
 
-function ScoreRing({ value, label, size = 52 }: { value: number; label: string; size?: number }) {
+function ScoreCell({ value, label, primary = false }: { value: number; label: string; primary?: boolean }) {
   const copy = useCopy();
-  const stroke = size >= 44 ? 4 : 3;
-  const r = (size - stroke * 2) / 2;
-  const circ = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(100, value));
+  const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className="flex flex-col items-center gap-1" title={`${copy(label)}: ${v}/100`}>
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }} aria-hidden="true">
-          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#242429" strokeWidth={stroke} />
-          <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={scoreTone(v)} strokeWidth={stroke}
-            strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} strokeLinecap="round"
-            style={{ transition: "stroke-dashoffset 0.6s cubic-bezier(0.22,1,0.36,1)" }} />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center font-mono font-semibold tabular-nums text-zinc-100" style={{ fontSize: Math.max(11, size * 0.27) }}>{v}</span>
-      </div>
-      <span className="max-w-[64px] truncate text-2xs text-zinc-400">{copy(label)}</span>
+    <div className={cn("flex min-w-0 flex-col justify-center", primary ? "pr-4" : "px-2")} title={`${copy(label)}: ${v}/100`}>
+      <span className="apex-label truncate">{copy(label)}</span>
+      <span className={cn("apex-value mt-1", primary ? "text-xl" : "text-sm")}>{v}{primary && <span className="apex-unit">/100</span>}</span>
+      <span aria-hidden="true" className={cn("mt-1.5 block h-[3px] overflow-hidden rounded-full bg-zinc-800", primary ? "w-14" : "w-10")}>
+        <span className={cn("block h-full rounded-full", scoreTone(v))} style={{ width: `${v}%` }} />
+      </span>
     </div>
+  );
+}
+
+// ── Splitter between the visuals and the analysis panel ──────────────────────
+const PANEL_MIN = 320, PANEL_MAX = 600;
+function PanelSplitter({ width, onChange, label }: { width: number; onChange: (w: number) => void; label: string }) {
+  const [dragging, setDragging] = useState(false);
+  const start = useRef<{ x: number; w: number } | null>(null);
+  return (
+    <div role="separator" aria-orientation="vertical" aria-label={label} aria-valuemin={PANEL_MIN} aria-valuemax={PANEL_MAX} aria-valuenow={width}
+      tabIndex={0} data-dragging={dragging || undefined} className="apex-splitter telemetry-splitter"
+      onPointerDown={e => { start.current = { x: e.clientX, w: width }; e.currentTarget.setPointerCapture(e.pointerId); setDragging(true); }}
+      onPointerMove={e => { if (start.current) onChange(start.current.w - (e.clientX - start.current.x)); }}
+      onPointerUp={() => { start.current = null; setDragging(false); }}
+      onPointerCancel={() => { start.current = null; setDragging(false); }}
+      onDoubleClick={() => onChange(400)}
+      onKeyDown={e => {
+        const step = e.shiftKey ? 64 : 16;
+        if (e.key === "ArrowLeft") { e.preventDefault(); onChange(width + step); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); onChange(width - step); }
+        else if (e.key === "Home") { e.preventDefault(); onChange(PANEL_MAX); }
+        else if (e.key === "End") { e.preventDefault(); onChange(PANEL_MIN); }
+      }} />
   );
 }
 
@@ -445,6 +460,11 @@ export default function TelemetryPage() {
     }
   }, [analysisResult, selectedCorner]);
 
+  // Analysis panel width: adjustable (drag or arrow keys), remembered per viewer.
+  const [panelW, setPanelWState] = useState(400);
+  useEffect(() => { try { const v = Number(localStorage.getItem("apex_panel_w")); if (v >= PANEL_MIN && v <= PANEL_MAX) setPanelWState(v); } catch {} }, []);
+  const setPanelW = (w: number) => { const v = Math.round(Math.max(PANEL_MIN, Math.min(PANEL_MAX, w))); setPanelWState(v); try { localStorage.setItem("apex_panel_w", String(v)); } catch {} };
+
   const toggleCh = (id: string) =>
     setVisibleCh(p => p.includes(id) ? p.length>1?p.filter(c=>c!==id):p : [...p,id]);
 
@@ -563,7 +583,7 @@ export default function TelemetryPage() {
                   <Metric key={s.sectorIdx} label={`${copy("ui.209")}${s.sectorIdx+1}`}>
                     <span className="apex-value text-sm">{(s.userTimeMs/1000).toFixed(3)}</span>
                     {analysisResult.hasReference && (
-                      <span className={cn("ml-1.5 font-mono text-xs tabular-nums", s.deltaMs>0 ? "text-red-300" : s.deltaMs<0 ? "text-teal-300" : "text-zinc-500")}>
+                      <span className={cn("mt-1 block font-mono text-2xs tabular-nums", s.deltaMs>0 ? "text-red-300" : s.deltaMs<0 ? "text-teal-300" : "text-zinc-500")}>
                         {s.deltaMs>0?"+":s.deltaMs<0?"−":"±"}{Math.abs(s.deltaMs/1000).toFixed(3)}
                       </span>
                     )}
@@ -573,15 +593,15 @@ export default function TelemetryPage() {
             )}
 
             {/* Scores — derived */}
-            <div className="secondary-metric flex shrink-0 items-center gap-2.5 border-r border-line px-3.5 py-2" role="group" aria-label={copy("ds.m.scores")}>
-              <ScoreRing value={analysisResult.overallScore} label={copy("ui.028")} size={40}/>
+            <div className="secondary-metric flex shrink-0 items-stretch border-r border-line px-4 py-2.5" role="group" aria-label={copy("ds.m.scores")}>
+              <ScoreCell value={analysisResult.overallScore} label={copy("ui.028")} primary />
               {analysisResult.subScores && (
-                <>
-                  <ScoreRing value={analysisResult.subScores.braking}     label={copy("ui.210")} size={32}/>
-                  <ScoreRing value={analysisResult.subScores.throttle}    label={copy("ui.191")} size={32}/>
-                  <ScoreRing value={analysisResult.subScores.lines}       label={copy("ui.211")} size={32}/>
-                  <ScoreRing value={analysisResult.subScores.consistency} label={copy("ui.212")} size={32}/>
-                </>
+                <div className="flex items-stretch border-l border-zinc-800/70 pl-1.5">
+                  <ScoreCell value={analysisResult.subScores.braking}     label={copy("ui.210")} />
+                  <ScoreCell value={analysisResult.subScores.throttle}    label={copy("ui.191")} />
+                  <ScoreCell value={analysisResult.subScores.lines}       label={copy("ui.211")} />
+                  <ScoreCell value={analysisResult.subScores.consistency} label={copy("ui.212")} />
+                </div>
               )}
             </div>
 
@@ -620,7 +640,7 @@ export default function TelemetryPage() {
           <div className="telemetry-panels flex-1 min-h-0 flex overflow-hidden">
 
             {/* LEFT: Map + Charts */}
-            <div className="telemetry-visuals flex-1 min-w-0 flex flex-col overflow-y-auto border-r border-line">
+            <div className="telemetry-visuals flex-1 min-w-0 flex flex-col overflow-y-auto">
               {/* Overlaid (not inserted) so scrubbing never shifts the chart under the pointer */}
               <div className="sticky top-0 z-20 h-0 shrink-0">
                 {cursorProg !== null && (
@@ -630,7 +650,7 @@ export default function TelemetryPage() {
                 )}
               </div>
 
-              <div className="telemetry-map shrink-0 border-b border-line" style={{ height: 280 }}>
+              <div className="telemetry-map shrink-0 border-b border-line" style={{ height: "clamp(260px, 32vh, 400px)" }}>
                 <LiveTrackMap
                   trackId={detectedTrackId}
                   trackName={detectedTrackName}
@@ -653,19 +673,6 @@ export default function TelemetryPage() {
               </div>
 
               <div className="telemetry-charts min-w-0">
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-4 py-2" role="group" aria-label={copy("ds.ch.channels")}>
-                  <span className="apex-label mr-1.5 hidden sm:inline">{copy("ds.ch.channels")}</span>
-                  {channels.map(ch => {
-                    const on = visibleCh.includes(ch.id);
-                    return (
-                      <button key={ch.id} type="button" aria-pressed={on} onClick={() => toggleCh(ch.id)} className="apex-chip">
-                        <span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: on ? channelColor(ch.id) : "transparent", border: `1px solid ${channelColor(ch.id)}` }}/>
-                        {copy(`ds.chart.${ch.id}`)}
-                      </button>
-                    );
-                  })}
-                </div>
-
                 <TelemetryChart
                   user={parsedLap?.rows ?? []}
                   reference={analysisResult.hasReference ? refLap?.rows : null}
@@ -678,6 +685,19 @@ export default function TelemetryPage() {
                   onCursorChange={setCursorProgThrottled}
                   showReference={analysisResult.hasReference}
                   controls
+                  toolbarStart={
+                    <div className="flex flex-wrap items-center gap-1" role="group" aria-label={copy("ds.ch.channels")}>
+                      {channels.map(ch => {
+                        const on = visibleCh.includes(ch.id);
+                        return (
+                          <button key={ch.id} type="button" aria-pressed={on} onClick={() => toggleCh(ch.id)} className="apex-channel">
+                            <span aria-hidden="true" className="h-[3px] w-3 rounded-full" style={{ background: channelColor(ch.id), opacity: on ? 1 : 0.35 }}/>
+                            {copy(`ds.chart.${ch.id}`)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  }
                   className="w-full shrink-0"/>
 
                 {analysisResult.hasReference && (
@@ -712,8 +732,10 @@ export default function TelemetryPage() {
               </div>
             </div>
 
+            <PanelSplitter width={panelW} onChange={setPanelW} label={copy("ds.ws.resize")} />
+
             {/* RIGHT: Analysis panel */}
-            <div className="telemetry-analysis w-[380px] xl:w-[420px] shrink-0 flex flex-col bg-zinc-950 overflow-hidden">
+            <div className="telemetry-analysis shrink-0 flex flex-col bg-zinc-950 overflow-hidden" style={{ width: panelW }}>
 
               <div role="tablist" aria-label={copy("ds.tab.label")} onKeyDown={onTabKey} className="flex shrink-0 border-b border-line px-1">
                 {TABS.map(({ id, label }) => (

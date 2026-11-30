@@ -51,16 +51,16 @@ function PriorityCard({ priority }: { priority: CoachingPriority }) {
           {/* Step-by-step plan */}
           <details open={priority.rank === 1}>
             <summary className="cursor-pointer py-2 text-xs text-zinc-300">{copy("Action plan")}</summary>
-          <div className="space-y-1.5">
+          <ol className="divide-y divide-zinc-800/70 border-y border-zinc-800/70">
             {priority.steps.map((step, i) => (
-              <div key={i} className="flex items-start gap-2 px-2.5 py-1.5 rounded-md bg-zinc-950 border border-zinc-800">
-                <div className="w-4 h-4 rounded bg-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-2xs font-mono text-zinc-300">{copy(i+1)}</span>
+              <li key={i} className="flex items-start gap-3 py-2">
+                <div className="w-4 shrink-0 pt-px">
+                  <span className="font-mono text-2xs tabular-nums text-zinc-500">{String(i+1).padStart(2,"0")}</span>
                 </div>
-                <p className="text-xs text-zinc-300 leading-relaxed">{copy(step)}</p>
-              </div>
+                <p className="text-[13px] text-zinc-200 leading-relaxed">{copy(step)}</p>
+              </li>
             ))}
-          </div>
+          </ol>
           </details>
         </div>
       </div>

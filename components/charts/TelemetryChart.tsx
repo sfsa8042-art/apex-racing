@@ -50,6 +50,8 @@ interface TelemetryChartProps {
   showReference?: boolean;
   /** Show the range toolbar and overview navigator (main chart only). */
   controls?: boolean;
+  /** Extra controls rendered at the start of the toolbar row (e.g. channel toggles). */
+  toolbarStart?: React.ReactNode;
 }
 
 const PAD_L = 44, PAD_R = 12, PAD_T = 4, PAD_B = 24, LANE_GAP = 6;
@@ -106,7 +108,7 @@ function pathOf(s: VisibleSeries, toX: (f: number) => number, toY: (v: number) =
 
 function TelemetryChartImpl({
   user, reference, delta, visibleChannels, totalDistM, view, onViewChange, cursor, onCursorChange,
-  height, className, showReference = true, controls = false,
+  height, className, showReference = true, controls = false, toolbarStart,
 }: TelemetryChartProps) {
   const copy = useCopy();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -252,7 +254,7 @@ function TelemetryChartImpl({
   };
 
   const cx = cursor !== null && cursor >= view.start && cursor <= view.end ? toX(cursor) : null;
-  const fs = 10;
+  const fs = 11;
   const zoomed = span < 0.999;
 
   const readout = cursor !== null ? drawn.map(({ lane }) => {
@@ -265,8 +267,10 @@ function TelemetryChartImpl({
   return (
     <div ref={wrapRef} className={cn("relative select-none bg-zinc-950", className)}>
       {controls && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-2" role="group" aria-label={copy("ds.zoom.controls")}>
-          <div className="flex items-center gap-0.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-2">
+          {toolbarStart}
+          {toolbarStart && <span aria-hidden="true" className="hidden h-5 w-px bg-zinc-800 sm:block" />}
+          <div className="flex items-center gap-0.5" role="group" aria-label={copy("ds.zoom.controls")}>
             {[
               { label: "ds.zoom.out", icon: ZoomOut, on: () => onViewChange(zoomView(view, 2, cursor ?? undefined)), off: !zoomed },
               { label: "ds.zoom.in", icon: ZoomIn, on: () => onViewChange(zoomView(view, 0.5, cursor ?? undefined)), off: span <= MIN_SPAN + 1e-6 },
@@ -343,7 +347,7 @@ function TelemetryChartImpl({
                 );
               })}
               <g clipPath={`url(#${uid}-plot)`}>
-                {d.ref && <path d={d.ref} fill="none" stroke={CHART.ref} strokeWidth={1.25} strokeDasharray="5 3" strokeOpacity={0.9} strokeLinejoin="round" />}
+                {d.ref && <path d={d.ref} fill="none" stroke={CHART.ref} strokeWidth={1.5} strokeDasharray="6 3" strokeLinejoin="round" />}
                 {d.area && <path d={d.area} fill={`url(#${uid}-fill-${lane.id})`} />}
                 <path d={d.line} fill="none" stroke={color} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
               </g>
@@ -419,7 +423,7 @@ function TelemetryChartImpl({
         </span>
         {showReference && reference && (
           <span className="flex items-center gap-2 text-2xs text-zinc-400">
-            <svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke={CHART.ref} strokeWidth="1.5" strokeDasharray="5 3" /></svg>
+            <svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke={CHART.ref} strokeWidth="1.5" strokeDasharray="6 3" /></svg>
             {copy("ds.chart.reference")}
           </span>
         )}

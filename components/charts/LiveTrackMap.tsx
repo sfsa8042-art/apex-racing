@@ -267,6 +267,16 @@ export function LiveTrackMap({
   const ID=`ltm-${trackId}`;
 
   // ── rAF-throttled cursor: coalesce rapid mousemove into one update/frame ──
+  // Labels are sized in real CSS pixels: viewBox units per pixel for the rendered box (xMidYMid meet).
+  const boxRef=useRef<HTMLDivElement>(null);
+  const [box,setBox]=useState<{w:number;h:number}|null>(null);
+  useEffect(()=>{
+    const el=boxRef.current;if(!el)return;
+    const upd=()=>{const r=el.getBoundingClientRect();if(r.width>0&&r.height>0)setBox(b=>b&&Math.abs(b.w-r.width)<2&&Math.abs(b.h-r.height)<2?b:{w:r.width,h:r.height});};
+    upd();if(typeof ResizeObserver==="undefined")return;
+    const ro=new ResizeObserver(upd);ro.observe(el);return()=>ro.disconnect();
+  },[]);
+  const upx=box?1/Math.min(box.w/vb.w,box.h/vb.h):1.6;
   const [dispCursor,setDispCursor]=useState<number|null>(cursorProgress??null);
   const cursorRaf=useRef<number>(0);
   useEffect(()=>{
@@ -343,7 +353,7 @@ export function LiveTrackMap({
           const px=-dy/len*ext,py=dx/len*ext;
           return (<g>
             <line x1={x0-px} y1={y0-py} x2={x0+px} y2={y0+py} stroke="#fff" strokeWidth={2.2} opacity="0.45" strokeDasharray="3.5,3"/>
-            <text x={x0-px-9} y={y0-py+4} textAnchor="end" fill="#fff" fontSize={10} fontFamily="var(--font-mono), monospace" fontWeight="700" opacity="0.55">{copy("ui.507")}</text>
+            <text x={x0-px-6*upx} y={y0-py+4*upx} textAnchor="end" fill="#d4d4d8" fontSize={10*upx} fontFamily="var(--font-mono), monospace" fontWeight="600" letterSpacing="0.04em" stroke="#09090b" strokeWidth={3*upx} paintOrder="stroke">{copy("ui.507")}</text>
           </g>);})()}
 
         {/* Sector markers */}
@@ -353,8 +363,8 @@ export function LiveTrackMap({
           const ang=Math.atan2(ny2-sy,nx2-sx)+Math.PI/2,ext=tw*0.62;
           return (<g key={`sm${sm.sectorIdx}`}>
             <line x1={sx+Math.cos(ang)*ext} y1={sy+Math.sin(ang)*ext} x2={sx-Math.cos(ang)*ext} y2={sy-Math.sin(ang)*ext} stroke="#d4d4d8" strokeWidth={2} opacity="0.55" strokeDasharray="3,2"/>
-            <circle cx={sx+Math.cos(ang)*(ext+14)} cy={sy+Math.sin(ang)*(ext+14)} r={10} fill="rgba(9,9,11,0.85)" stroke="rgba(212,212,216,0.5)" strokeWidth={0.9}/>
-            <text x={sx+Math.cos(ang)*(ext+14)} y={sy+Math.sin(ang)*(ext+14)+3.5} textAnchor="middle" fill="#d4d4d8" fontSize={9} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy("ui.209")}{copy(sm.sectorIdx+1)}</text>
+            <circle cx={sx+Math.cos(ang)*(ext+12*upx)} cy={sy+Math.sin(ang)*(ext+12*upx)} r={10*upx} fill="rgba(9,9,11,0.9)" stroke="rgba(212,212,216,0.5)" strokeWidth={upx}/>
+            <text x={sx+Math.cos(ang)*(ext+12*upx)} y={sy+Math.sin(ang)*(ext+12*upx)+3.5*upx} textAnchor="middle" fill="#d4d4d8" fontSize={9.5*upx} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy("ui.209")}{copy(sm.sectorIdx+1)}</text>
           </g>);})}
 
         {/* Corner labels (clickable). Highlight on SELECTION only (cursor highlight
@@ -367,26 +377,26 @@ export function LiveTrackMap({
             : segmentAnalyses?.find(sa=>Math.abs((sa.segment.startDist+sa.segment.endDist)/2/totalDist-cm.lapFrac)<0.08);
           const isSelected=!!seg&&selectedSegmentId===seg.segment.id;
           const col=isSelected?"#a3e635":(CORNER_CLR[cm.type]??"#a9a9b2");
-          const r=isSelected?15:11,fSize=isSelected?11:10;
+          const r=(isSelected?7:5)*upx,fSize=(isSelected?12:11)*upx;
           const deltaS=seg&&seg.refSegment?(seg.deltaMs/1000):null;
           const [cx2,cy2]=[vb.x+vb.w/2,vb.y+vb.h/2];
           const ddx=lx-cx2,ddy=ly-cy2,ddl=Math.sqrt(ddx*ddx+ddy*ddy)||1;
-          const [ox,oy]=[ddx/ddl*26,ddy/ddl*26];
+          const [ox,oy]=[ddx/ddl*18*upx,ddy/ddl*18*upx];
           return (<g key={cm.id}
             filter={isSelected?`url(#${ID}-sm)`:undefined}
             style={{cursor:onCornerClick&&seg?"pointer":"default"}}
             onClick={()=>{if(onCornerClick&&seg)onCornerClick(seg.segment.id);}}>
-            <circle cx={lx} cy={ly} r={22} fill="transparent" pointerEvents="all"/>
-            <circle cx={lx} cy={ly} r={r} fill={`${col}${isSelected?"26":"12"}`} stroke={col} strokeWidth={isSelected?1.8:0.9} opacity={isSelected?0.95:0.6}/>
-            <text x={lx+ox} y={ly+oy+fSize*0.4} textAnchor="middle" fill={isSelected?"#fff":col} fontSize={fSize} fontFamily="var(--font-mono), monospace" fontWeight="700" opacity={isSelected?1:0.85}>{copy(cm.label.split(" ")[0])}{copy(cm.label.match(/\d+/)?" "+cm.label.match(/\d+/)![0]:"")}</text>
+            <circle cx={lx} cy={ly} r={16*upx} fill="transparent" pointerEvents="all"/>
+            <circle cx={lx} cy={ly} r={r} fill={isSelected?`${col}33`:"#09090b"} stroke={col} strokeWidth={(isSelected?1.75:1.25)*upx} opacity={isSelected?1:0.85}/>
+            <text x={lx+ox} y={ly+oy+fSize*0.36} textAnchor="middle" fill={isSelected?"#fafafa":"#d4d4d8"} fontSize={fSize} fontFamily="var(--font-mono), monospace" fontWeight={isSelected?700:600} stroke="#09090b" strokeWidth={3.5*upx} strokeLinejoin="round" paintOrder="stroke">{cm.label.match(/\d+/)?`${copy("ds.map.turnShort")}${cm.label.match(/\d+/)![0]}`:copy(cm.label)}<title>{copy(cm.label)}</title></text>
             {deltaS!==null&&isSelected&&(<>
-              <rect x={lx+ox-22} y={ly+oy+fSize*1.1} width={44} height={13} rx={3} fill="rgba(5,5,14,0.9)" stroke={deltaS>0?"rgba(248,113,113,0.5)":"rgba(45,212,191,0.5)"} strokeWidth={0.7}/>
-              <text x={lx+ox} y={ly+oy+fSize*1.1+9.5} textAnchor="middle" fill={deltaS>0?"#f87171":"#2dd4bf"} fontSize={10} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy(deltaS>0?"+":"")}{copy(deltaS.toFixed(3))}{copy("ui.048")}</text>
+              <rect x={lx+ox-30*upx} y={ly+oy+fSize*0.75} width={60*upx} height={16*upx} rx={3*upx} fill="rgba(9,9,11,0.94)" stroke={deltaS>0?"rgba(248,113,113,0.5)":"rgba(45,212,191,0.5)"} strokeWidth={upx}/>
+              <text x={lx+ox} y={ly+oy+fSize*0.75+11.5*upx} textAnchor="middle" fill={deltaS>0?"#f87171":"#2dd4bf"} fontSize={10.5*upx} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy(deltaS>0?"+":"")}{copy(deltaS.toFixed(3))}{copy("ui.048")}</text>
             </>)}
           </g>);})}
       </g>
     );
-  },[track,trackPath,speedRuns,refTraj,gapRibbon,circuit,cornerMarkers,vb,selectedSegmentId,segmentAnalyses,totalDist,n,tw,twNorm,ID,onCornerClick,useOfficial]);
+  },[track,trackPath,speedRuns,refTraj,gapRibbon,circuit,cornerMarkers,vb,selectedSegmentId,segmentAnalyses,totalDist,n,tw,twNorm,ID,onCornerClick,useOfficial,upx]);
 
   const zoomedRange=view&&view.end-view.start<0.999?view:null;
   const rangeStart=zoomedRange?.start, rangeEnd=zoomedRange?.end;
@@ -438,7 +448,7 @@ export function LiveTrackMap({
   const miniVbStr=`${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
 
   return (
-    <div className={cn("relative overflow-hidden bg-zinc-950 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400",className)}
+    <div ref={boxRef} className={cn("relative overflow-hidden bg-zinc-950 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400",className)}
       tabIndex={0} role="group" aria-label={copy("ds.map.kbd")} aria-describedby={`${ID}-status`} onKeyDown={onMapKey}>
       <svg viewBox={vbStr} className="w-full h-full" style={{display:"block"}}>
         <defs>

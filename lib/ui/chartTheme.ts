@@ -21,7 +21,7 @@ export const CHART = {
   gridStrong: "#34343b",
   axis: "#8c8c96",       // 6.0:1 on bg — readable axis labels
   axisStrong: "#a9a9b2",
-  ref: "#8c8c96",        // reference lap: neutral grey, dashed
+  ref: "#a1a1aa",        // reference lap: neutral grey, dashed (7.6:1 on bg), still darker than the speed trace
   cursor: "#e4e4e7",
   loss: "#f87171",       // time lost (user slower) — always paired with "+" sign
   gain: "#2dd4bf",       // time gained — teal, separable from red for CVD

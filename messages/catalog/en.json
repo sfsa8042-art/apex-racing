@@ -1782,5 +1782,9 @@
   "ds.cr.changeHero": "Cropped to 16:9 and resized (1920–3840 px, WebP and JPEG). Displayed with dark gradients at the edges that meet text, and slightly reduced brightness.",
   "ds.cr.changeCatalog": "Cropped to 16:9, resized (640, 1200 and 1800 px) and encoded as WebP.",
   "ds.cr.all": "All photo credits",
-  "ds.l.trace.apex": "Apex — measured speed minimum"
+  "ds.l.trace.apex": "Apex — measured speed minimum",
+  "ds.nav.collapse": "Collapse sidebar",
+  "ds.nav.expand": "Expand sidebar",
+  "ds.ws.resize": "Resize analysis panel",
+  "ds.map.turnShort": "T"
 }

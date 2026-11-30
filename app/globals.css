@@ -57,7 +57,7 @@
   --ch-delta: 96 165 250;
   --ch-loss: 248 113 113;     /* time lost — warm + "+" sign + above zero */
   --ch-gain: 45 212 191;      /* time gained — teal (CVD-safe vs red) + "−" sign */
-  --ch-ref: 140 140 150;
+  --ch-ref: 161 161 170;
 
   /* ── Legacy names (still referenced by older modules) ── */
   --color-bg: rgb(var(--bg));
@@ -185,7 +185,8 @@ body {
   }
   .telemetry-panels { display: block; overflow: visible; flex: none; }
   .telemetry-visuals { width: 100%; overflow: visible; border-right: 0; }
-  .telemetry-analysis { display: none; width: 100%; overflow: visible; }
+  .telemetry-analysis { display: none; width: 100% !important; overflow: visible; }
+  .telemetry-splitter { display: none; }
   .telemetry-analysis > .flex-1 { overflow: visible; }
   .telemetry-workspace[data-view="analysis"] .telemetry-visuals,
   .telemetry-workspace[data-view="charts"] .telemetry-map,
@@ -336,6 +337,22 @@ body {
   .apex-chip:active { transform: translateY(0.5px); }
   .apex-chip[aria-pressed="true"] { background: rgb(var(--surface-3)); border-color: rgb(var(--line-strong)); color: rgb(var(--fg)); }
 
+  /* Channel toggle: borderless legend-as-control inside the chart toolbar. */
+  .apex-channel {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 30px; padding: 0 9px; border-radius: var(--radius-md);
+    font-size: 12px; font-weight: 500; color: rgb(var(--fg-muted));
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+  }
+  .apex-channel:hover { background: rgb(var(--surface-2)); color: rgb(var(--fg)); }
+  .apex-channel[aria-pressed="true"] { color: rgb(var(--fg)); }
+  .apex-channel[aria-pressed="false"] { text-decoration: line-through; text-decoration-color: rgb(var(--fg-muted) / 0.5); }
+
+  /* Panel splitter (vertical): a 1px rule with a wide invisible grab area. */
+  .apex-splitter { position: relative; width: 1px; flex-shrink: 0; background: rgb(var(--line)); cursor: col-resize; touch-action: none; outline: none; }
+  .apex-splitter::before { content: ""; position: absolute; inset: 0 -5px; }
+  .apex-splitter:hover, .apex-splitter[data-dragging], .apex-splitter:focus-visible { background: rgb(var(--accent-400) / 0.7); }
+
   .apex-divider { height: 1px; background: rgb(var(--line)); border: 0; }
 
   /* Tooltip for icon-only / abbreviated controls: data-tip="…" (also announced via aria-label). */
@@ -350,6 +367,8 @@ body {
   [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 300ms; }
   [data-tip][data-tip-side="left"]::after { left: auto; right: 0; transform: translate(0, -2px); }
   [data-tip][data-tip-side="left"]:hover::after, [data-tip][data-tip-side="left"]:focus-visible::after { transform: translate(0, 0); }
+  [data-tip][data-tip-side="right"]::after { left: calc(100% + 10px); top: 50%; transform: translate(-2px, -50%); }
+  [data-tip][data-tip-side="right"]:hover::after, [data-tip][data-tip-side="right"]:focus-visible::after { transform: translate(0, -50%); }
 }
 
 @layer utilities {

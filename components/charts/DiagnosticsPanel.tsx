@@ -25,7 +25,7 @@ const CAT_RU: Record<Diagnostic["category"], string> = {
 function StatChip({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "neutral" | "warn" | "good" }) {
   const copy = useCopy();
   return (
-    <div className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5">
+    <div className="flex-1 bg-zinc-950 px-3 py-2.5">
       <p className="apex-label mb-1">{copy(label)}</p>
       <p className="flex items-center gap-1.5">
         <span className="apex-value text-base">{copy(value)}</span>
@@ -56,7 +56,7 @@ export function DiagnosticsPanel({ report }: { report?: DiagnosticsReport }) {
             {copy(diagnostics.length === 0 ? "чисто" : `${diagnostics.length} замечаний`)}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-800 bg-zinc-800">
           <StatChip label={copy("ui.491")} value={`${report.coastingTotalS.toFixed(1)}с`} tone={report.coastingTotalS > 0.8 ? "warn" : "good"} />
           <StatChip label={copy("ui.493")} value={`${report.overlapTotalS.toFixed(1)}с`} tone={report.overlapTotalS > 0.5 ? "warn" : "good"} />
           <StatChip label={copy("ui.494")} value={`${report.brakeStabs}`} tone={report.brakeStabs > 0 ? "warn" : "good"} />
