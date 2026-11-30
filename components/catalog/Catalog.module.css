@@ -118,3 +118,13 @@
 
 .tab[aria-pressed=true]{background:rgb(var(--surface-3));color:rgb(var(--fg));box-shadow:inset 0 -2px rgb(var(--accent-400))}
 @media(max-width:767px){.page{padding-top:18px}.header{margin-bottom:16px}.eyebrow{font-size:10px;margin-bottom:8px}.intro{margin-top:8px;line-height:1.5}.layout{gap:16px}.heroHeading{padding:18px 18px 0}.heroDescription{font-size:14px;line-height:1.55}.stat{padding:12px}.tabs{flex-wrap:wrap}}
+
+/* Phase IV — editorial plate: the photograph leads the detail view, cropped wide. */
+.hero > .carPhoto:first-child,.hero > .trackGallery:first-child{margin-top:0;border-top:0}
+.hero > .carPhoto:first-child img,.hero > .trackGallery:first-child .trackGalleryMain img{aspect-ratio:2.25/1;width:100%;height:auto;max-height:440px;object-fit:cover;display:block}
+.hero > .carPhoto:first-child img{object-position:50% 58%}
+.heroHeading{padding-top:28px}
+.heroTitle{font-family:var(--font-display),var(--font-sans),sans-serif;font-size:clamp(30px,3.4vw,48px);letter-spacing:-.04em;line-height:1.05;font-weight:650;margin:10px 0 14px}
+.stat dd{font-size:26px}
+.choice[aria-pressed=true]{border-color:rgb(var(--line-strong));box-shadow:inset 3px 0 rgb(var(--accent-400))}
+@media(max-width:767px){.hero > .carPhoto:first-child img,.hero > .trackGallery:first-child .trackGalleryMain img{aspect-ratio:16/9}.stat dd{font-size:21px}}

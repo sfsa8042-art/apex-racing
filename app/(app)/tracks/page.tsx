@@ -20,6 +20,7 @@ function TrackDetail({ track }: { track: Track }) {
   const difficulty = { easy: c.easy, medium: c.moderate, hard: c.hard, expert: c.expert };
   return <article className={styles.detail} aria-label={track.name}>
     <div className={styles.hero}>
+      <TrackGallery trackId={track.id} />
       <div className={styles.heroHeading}>
         <div className={styles.meta}><CountryFlag code={track.countryCode}/>{copy(track.country)}<span aria-hidden="true">/</span><span>{c.difficulty}: {difficulty[track.difficulty]}</span></div>
         <h2 className={styles.heroTitle}>{track.name}</h2>
@@ -38,7 +39,6 @@ function TrackDetail({ track }: { track: Track }) {
       {track.sectors.map((s, i) => <button key={s.id} className={styles.tab} aria-pressed={sector === s.id} onClick={() => setSector(s.id)}><span style={{ color: sectorColors[i] }}>●</span> S{s.id}</button>)}
     </div>
       {sector && <p className="px-5 py-4 text-sm leading-relaxed text-zinc-300" aria-live="polite">{copy(track.sectors.find(s => s.id === sector)?.name)} · {copy(track.sectors.find(s => s.id === sector)?.description)}</p>}
-      <TrackGallery trackId={track.id} />
     </div>
     <section><h3 className={styles.sectionTitle}>{c.character}</h3><div className={styles.chips}>{track.keyCharacteristics.map(item => <span key={item} className={styles.chip}>{copy(item)}</span>)}</div></section>
     <section>

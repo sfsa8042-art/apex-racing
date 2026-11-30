@@ -25,12 +25,12 @@ function CarDetail({ car }: { car: Car }) {
   const drivetrain = car.drivetrain === "RWD" ? c.rearDrive : car.drivetrain === "FWD" ? c.frontDrive : c.allDrive;
   return <article className={styles.detail} aria-label={`${car.manufacturer} ${car.name}`}>
     <div className={styles.hero}>
+      <CarPhoto carId={car.id}/>
       <div className={styles.heroHeading}><div className={styles.meta}><span className="text-zinc-200 font-medium">{car.manufacturer}</span><span aria-hidden="true">/</span><span>{car.class}</span><span aria-hidden="true">/</span><span>{drivetrain}</span></div><h2 className={styles.heroTitle}>{car.name}</h2><p className={styles.heroDescription}>{copy(car.description)}</p></div>
       <dl className={`${styles.stats} ${styles.statsFour}`}>{[
         { label: c.power, value: car.powerHp, unit: c.hp }, { label: c.weight, value: car.weightKg, unit: c.kg },
         { label: c.speed, value: car.topSpeedKmh, unit: c.kmh }, { label: c.acceleration, value: car.acceleration0to100.toLocaleString(lang), unit: c.sec },
       ].map(stat => <div key={stat.label} className={styles.stat}><dt>{stat.label}</dt><dd>{stat.value}<small>{stat.unit}</small></dd></div>)}</dl>
-      <CarPhoto carId={car.id}/>
     </div>
     <p className={styles.notice}><Info size={16}/>{c.specNote}</p>
     <div className={styles.tabs} role="group" aria-label={c.car}>{(["overview", "setup", "trackSetup"] as const).map(item => <button key={item} className={styles.tab} aria-pressed={tab === item} onClick={() => setTab(item)}>{c[item]}</button>)}</div>
