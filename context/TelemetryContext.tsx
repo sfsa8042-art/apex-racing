@@ -7,7 +7,6 @@ import type {
 } from "@/types/extended";
 import { parseFile } from "@/lib/telemetry/parser";
 import { analyseLap, analyseLapHonest, buildChartChannels } from "@/lib/telemetry/analyzer";
-import { withEnvelopes } from "@/lib/telemetry/display";
 import { detectTrack } from "@/lib/tracks/detect";
 import { saveLapToHistory, getBestLapCsv, serializeLap } from "@/lib/storage/lapHistory";
 import { detectDriverProfile } from "@/lib/driver/profile";
@@ -19,7 +18,7 @@ import { updateGoalsFromAnalysis, getActiveGoals } from "@/lib/goals/store";
 import { computeLevelProgress, computeRank, awardLapXP } from "@/lib/ranking/system";
 import { updateDailyGoalFromAnalysis } from "@/lib/daily/goals";
 
-type ChartChannels = ReturnType<typeof withEnvelopes<ReturnType<typeof buildChartChannels>[number]>>;
+type ChartChannels = ReturnType<typeof buildChartChannels>;
 
 interface TelemetryContextValue {
   uploadState:    UploadState;
@@ -127,9 +126,8 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     const result   = analyseLapHonest(parsed, ref, refSource);
     await yieldToMain();
     if (ticket !== generation.current) return;
-    // Display only: 600 aligned points for cursor/reference, plus a per-point
-    // min/max envelope of the raw samples so short events are never dropped.
-    const channels = withEnvelopes(buildChartChannels(parsed, ref ?? parsed, 600), parsed.rows, ref ? ref.rows : null);
+    // Channel list for the workspace. Charts draw from the recorded rows (lib/telemetry/display).
+    const channels = buildChartChannels(parsed, ref ?? parsed);
     setChartCh(channels);
 
     const profile = detectDriverProfile(parsed, result.segmentAnalyses);
