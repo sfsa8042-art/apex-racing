@@ -14,7 +14,8 @@ import { useCopy } from "../../shared/i18n/react";
  *  Only the car + trail layer re-renders while scrubbing.
  */
 
-import { useMemo, useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState, useCallback } from "react";
+import { lapFractions, valueAt } from "@/lib/telemetry/display";
 import { getSmoothedLine, getCircuit } from "@/lib/tracks/geometry";
 import { deriveTrackPath } from "@/lib/telemetry/trackpath";
 import { getOfficialTrack } from "@/lib/tracks/officialPaths";
@@ -27,24 +28,38 @@ const MAX_SEG = 120;                       // cap trajectory segments
 function sv(v: Vec2): [number, number]   { return [v.x * W, (1 - v.y) * H]; }
 function sxy(x: number, y: number): [number, number] { return [x * W, (1 - y) * H]; }
 
+/**
+ * Speed: sequential, perceptually ordered — upper range (0.44–1.0) of cividis
+ * (Nuñez, Anderton & Renslow 2018). Luminance increases monotonically with speed,
+ * ≥ 3.6:1 against the asphalt, no red/green (reserved for brake/loss and the brand).
+ */
+const SPEED_STOPS: [number, number, number][] = [
+  [0x70,0x71,0x73],[0x8a,0x87,0x79],[0xa6,0x9d,0x75],[0xc4,0xb5,0x6c],[0xe4,0xcf,0x5b],[0xfe,0xe8,0x38],
+];
+export const SPEED_GRADIENT = `linear-gradient(90deg,${SPEED_STOPS.map(c=>`rgb(${c.join(",")})`).join(",")})`;
 function spdClr(t: number): string {
-  t = Math.max(0, Math.min(1, t));
-  const ST: [number, [number,number,number]][] = [
-    [0.00,[20,50,200]],[0.24,[10,145,240]],[0.50,[40,210,65]],
-    [0.67,[225,220,15]],[0.83,[255,105,0]],[1.00,[255,22,22]],
-  ];
-  for (let i=0;i<ST.length-1;i++){const [t0,c0]=ST[i],[t1,c1]=ST[i+1];
-    if(t>=t0&&t<=t1){const f=(t-t0)/(t1-t0);
-      return `rgb(${c0.map((v,j)=>Math.round(v+(c1[j]-v)*f)).join(",")})`;}}
-  return "rgb(255,22,22)";
+  t = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+  const p = t * (SPEED_STOPS.length - 1), i = Math.min(SPEED_STOPS.length - 2, Math.floor(p)), f = p - i;
+  const a = SPEED_STOPS[i], b = SPEED_STOPS[i + 1];
+  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(",")})`;
 }
-function deltaClr(ds:number):string{
-  if(ds>0.15)return "rgba(248,113,113,0.5)";
-  if(ds>0.05)return "rgba(251,146,60,0.38)";
-  if(ds<-0.05)return "rgba(163,230,53,0.42)";
-  return "rgba(255,255,255,0.08)";
+/** Time vs reference: diverging around zero — loss red, neutral grey, gain teal (as in the delta chart). */
+export const DELTA_GRADIENT = "linear-gradient(90deg,#2dd4bf,#52525b,#f87171)";
+function deltaClr(ds: number, maxAbs: number): string {
+  const t = Math.max(-1, Math.min(1, maxAbs > 0 ? ds / maxAbs : 0));
+  const mix = (a: number[], b: number[], f: number) => a.map((v, j) => Math.round(v + (b[j] - v) * f));
+  const neutral = [82, 82, 91], loss = [248, 113, 113], gain = [45, 212, 191];
+  const c = t >= 0 ? mix(neutral, loss, t) : mix(neutral, gain, -t);
+  return `rgba(${c.join(",")},${(0.22 + 0.4 * Math.abs(t)).toFixed(2)})`;
 }
-const CORNER_CLR:Record<string,string>={hairpin:"#f87171",chicane:"#fb923c",slow:"#fbbf24",medium:"#a3e635",fast:"#34d399"};
+/** Row at a lap fraction, by recorded distance (same source as the charts). */
+function rowAtFrac<T extends { lapDist?: number }>(rows: T[], x: number[], f: number): T | undefined {
+  let lo = 0, hi = x.length - 1;
+  if (hi < 0) return undefined;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (x[m] < f) lo = m + 1; else hi = m; }
+  return rows[lo];
+}
+const CORNER_CLR:Record<string,string>={};  // corners are neutral; type is given in text, selection uses the accent
 
 function mkPath(pts:Vec2[],skip=1,close=false):string{
   if(pts.length<2)return "";
@@ -102,11 +117,15 @@ interface LiveTrackMapProps{
   trackId:string;trackName?:string;trackKnown?:boolean;userRows:TelemetryRow[];refRows?:TelemetryRow[];
   cursorProgress?:number|null;segmentAnalyses?:SegmentAnalysis[];delta?:DeltaResult;
   onCornerClick?:(segmentId:string)=>void;selectedSegmentId?:string|null;className?:string;
+  /** Keyboard / pointer navigation along the lap (lap fraction), shared with the charts. */
+  onCursorChange?:(f:number|null)=>void;
+  /** Visible chart range; highlighted on the map when zoomed. */
+  view?:{start:number;end:number};
 }
 
 export function LiveTrackMap({
   trackId,trackName,trackKnown=true,userRows,refRows,cursorProgress,segmentAnalyses,delta,
-  onCornerClick,selectedSegmentId,className,
+  onCornerClick,selectedSegmentId,className,onCursorChange,view,
 }:LiveTrackMapProps){
   const copy = useCopy();
   // Track shape: derived from THIS lap's telemetry (works for any track/sim,
@@ -131,7 +150,10 @@ export function LiveTrackMap({
   const maxOffset=(useOfficial||usingDerived)?0:twNorm*0.9;
 
   const totalDist=userRows.at(-1)?.lapDist??0;
-  const maxSpd=useMemo(()=>userRows.reduce((m,r)=>Math.max(m,r.speed),100),[userRows]);
+  const maxSpd=useMemo(()=>userRows.reduce((m,r)=>Math.max(m,r.speed),1),[userRows]);
+  const minSpd=useMemo(()=>userRows.reduce((m,r)=>Math.min(m,r.speed),Infinity),[userRows]);
+  const spdT=useCallback((v:number)=>(v-minSpd)/Math.max(1,maxSpd-minSpd),[minSpd,maxSpd]);
+  const userX=useMemo(()=>lapFractions(userRows),[userRows]);
 
   // Speed at each point of the official outline: bin the lap's samples by their
   // in-lap position ((lapDist mod trackLength)/trackLength) so multi-lap files
@@ -167,17 +189,18 @@ export function LiveTrackMap({
       return userTraj.map((pt,i)=>{
         const nxt=userTraj[(i+1)%userTraj.length];
         const [x1,y1]=sv(pt),[x2,y2]=sv(nxt);
-        return {x1,y1,x2,y2,c:spdClr(officialSpd[i]/maxSpd)};
+        return {x1,y1,x2,y2,c:spdClr(spdT(officialSpd[i])),f:i/userTraj.length};
       });
     }
     return userTraj.slice(0,-1).map((pt,i)=>{
       const frac=i/userTraj.length;
-      const row=userRows[Math.min(Math.round(frac*userRows.length),userRows.length-1)];
+      const row=usingDerived ? userRows[Math.min(Math.round(frac*userRows.length),userRows.length-1)] : rowAtFrac(userRows,userX,frac)!;
       const [x1,y1]=sv(pt),[x2,y2]=sv(userTraj[i+1]);
-      return {x1,y1,x2,y2,c:spdClr(row.speed/maxSpd)};
+      return {x1,y1,x2,y2,c:spdClr(spdT(row.speed)),f:frac};
     });
-  },[userTraj,userRows,maxSpd,useOfficial,officialSpd]);
+  },[userTraj,userRows,useOfficial,officialSpd,spdT,usingDerived,userX]);
 
+  const deltaMaxAbs=useMemo(()=>(delta?.cumulativeDeltaS??[]).reduce((m,v)=>Math.max(m,Math.abs(v)),0),[delta]);
   const gapRibbon=useMemo(()=>{
     if(!userTraj.length||!refTraj.length)return [];
     const minLen=Math.min(userTraj.length,refTraj.length);
@@ -190,10 +213,10 @@ export function LiveTrackMap({
       const d=`M ${pts.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(" L ")} Z`;
       const midIdx=Math.round(((start+end)/2/minLen)*((delta?.cumulativeDeltaS.length??1)));
       const ds=delta?.cumulativeDeltaS[Math.min(midIdx,(delta?.cumulativeDeltaS.length??1)-1)]??0;
-      result.push({path:d,color:deltaClr(ds)});
+      result.push({path:d,color:deltaClr(ds,deltaMaxAbs)});
     }
     return result;
-  },[userTraj,refTraj,delta]);
+  },[userTraj,refTraj,delta,deltaMaxAbs]);
 
   // ViewBox — full track always (no zoom)
   const vb=useMemo<VB>(()=>{
@@ -214,7 +237,8 @@ export function LiveTrackMap({
         segId:sa.segment.id as string|undefined,
       }));
     }
-    if(usingDerived){
+    // Unrecognised track: use corners detected in this lap, never another circuit's names.
+    if(usingDerived||!trackKnown){
       return (segmentAnalyses??[]).filter(sa=>sa.segment.type==="corner").map(sa=>({
         id:sa.segment.id, label:sa.segment.label, type:"medium",
         lapFrac:((sa.segment.startDist+sa.segment.endDist)/2)/(totalDist||1),
@@ -224,7 +248,7 @@ export function LiveTrackMap({
     return (circuit?.corners??[]).map(c=>({
       id:c.id, label:c.label, type:c.type as string, lapFrac:c.lapFrac, segId:undefined as string|undefined,
     }));
-  },[useOfficial,official,usingDerived,segmentAnalyses,circuit,totalDist]);
+  },[useOfficial,official,usingDerived,segmentAnalyses,circuit,totalDist,trackKnown]);
 
   const ID=`ltm-${trackId}`;
 
@@ -242,16 +266,15 @@ export function LiveTrackMap({
     if(dispCursor==null||!n)return null;
     const idx=Math.min(Math.round(dispCursor*n),n-1);
     const [nx,ny]=trackNormal(track,idx);
-    const ri=Math.min(Math.round(dispCursor*userRows.length),userRows.length-1);
-    const row=userRows[ri];
+    const row=rowAtFrac(userRows,userX,dispCursor);
     const steer=Math.max(-1,Math.min(1,(row?.steerAngle??0)/220));
     const carPt={x:track[idx].x+nx*(-steer*maxOffset),y:track[idx].y+ny*(-steer*maxOffset)};
     const nxt=track[(idx+3)%n];
     const dx=nxt.x-track[idx].x,dy=nxt.y-track[idx].y,len=Math.sqrt(dx*dx+dy*dy)||1;
     const headAngle=Math.atan2(-(dy/len),dx/len)*180/Math.PI;
     return {pt:carPt,idx,headAngle,speed:row?.speed??0,throttle:row?.throttle??0,
-      brake:row?.brake??0,gear:row?.gear??1,latG:row?.lateralG??0,spdFrac:(row?.speed??0)/maxSpd};
-  },[dispCursor,track,userRows,n,maxSpd,maxOffset]);
+      brake:row?.brake??0,gear:row?.gear??1,latG:row?.lateralG??0,spdFrac:spdT(row?.speed??minSpd)};
+  },[dispCursor,track,userRows,n,maxOffset,userX,spdT,minSpd]);
 
   // Trail
   const [trail,setTrail]=useState<{p:Vec2,c:string}[]>([]);
@@ -315,9 +338,9 @@ export function LiveTrackMap({
           const [sx,sy]=sv(pt),[nx2,ny2]=sv(track[(idx+1)%n]);
           const ang=Math.atan2(ny2-sy,nx2-sx)+Math.PI/2,ext=tw*0.62;
           return (<g key={`sm${sm.sectorIdx}`}>
-            <line x1={sx+Math.cos(ang)*ext} y1={sy+Math.sin(ang)*ext} x2={sx-Math.cos(ang)*ext} y2={sy-Math.sin(ang)*ext} stroke="#facc15" strokeWidth={2.2} opacity="0.6" strokeDasharray="3,2"/>
-            <circle cx={sx+Math.cos(ang)*(ext+14)} cy={sy+Math.sin(ang)*(ext+14)} r={10} fill="rgba(250,204,21,0.12)" stroke="rgba(250,204,21,0.45)" strokeWidth={0.9}/>
-            <text x={sx+Math.cos(ang)*(ext+14)} y={sy+Math.sin(ang)*(ext+14)+3.5} textAnchor="middle" fill="#facc15" fontSize={9} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy("ui.209")}{copy(sm.sectorIdx+1)}</text>
+            <line x1={sx+Math.cos(ang)*ext} y1={sy+Math.sin(ang)*ext} x2={sx-Math.cos(ang)*ext} y2={sy-Math.sin(ang)*ext} stroke="#d4d4d8" strokeWidth={2} opacity="0.55" strokeDasharray="3,2"/>
+            <circle cx={sx+Math.cos(ang)*(ext+14)} cy={sy+Math.sin(ang)*(ext+14)} r={10} fill="rgba(9,9,11,0.85)" stroke="rgba(212,212,216,0.5)" strokeWidth={0.9}/>
+            <text x={sx+Math.cos(ang)*(ext+14)} y={sy+Math.sin(ang)*(ext+14)+3.5} textAnchor="middle" fill="#d4d4d8" fontSize={9} fontFamily="var(--font-mono), monospace" fontWeight="700">{copy("ui.209")}{copy(sm.sectorIdx+1)}</text>
           </g>);})}
 
         {/* Corner labels (clickable). Highlight on SELECTION only (cursor highlight
@@ -329,7 +352,7 @@ export function LiveTrackMap({
             ? segmentAnalyses?.find(sa=>sa.segment.id===cm.segId)
             : segmentAnalyses?.find(sa=>Math.abs((sa.segment.startDist+sa.segment.endDist)/2/totalDist-cm.lapFrac)<0.08);
           const isSelected=!!seg&&selectedSegmentId===seg.segment.id;
-          const col=isSelected?"#a3e635":(CORNER_CLR[cm.type]??"#a3e635");
+          const col=isSelected?"#a3e635":(CORNER_CLR[cm.type]??"#a9a9b2");
           const r=isSelected?15:11,fSize=isSelected?11:10;
           const deltaS=seg&&seg.refSegment?(seg.deltaMs/1000):null;
           const [cx2,cy2]=[vb.x+vb.w/2,vb.y+vb.h/2];
@@ -351,12 +374,47 @@ export function LiveTrackMap({
     );
   },[track,trajSegs,refTraj,gapRibbon,circuit,cornerMarkers,vb,selectedSegmentId,segmentAnalyses,totalDist,n,tw,twNorm,ID,onCornerClick,useOfficial]);
 
+  const zoomedRange=view&&view.end-view.start<0.999?view:null;
+  const corners=useMemo(()=>[...cornerMarkers].sort((a,b)=>a.lapFrac-b.lapFrac),[cornerMarkers]);
+  const cornerAt=(f:number)=>corners.reduce<typeof corners[number]|null>((best,c)=>!best||Math.abs(c.lapFrac-f)<Math.abs(best.lapFrac-f)?c:best,null);
+  const onMapKey=(e:React.KeyboardEvent<HTMLDivElement>)=>{
+    if(!onCursorChange)return;
+    const cur=cursorProgress??0, step=e.shiftKey?0.05:0.005;
+    const segOf=(cm:typeof corners[number])=>cm.segId?cm.segId:segmentAnalyses?.find(sa=>Math.abs((sa.segment.startDist+sa.segment.endDist)/2/(totalDist||1)-cm.lapFrac)<0.08)?.segment.id;
+    let handled=true;
+    if(e.key==="ArrowRight")onCursorChange(Math.min(1,cur+step));
+    else if(e.key==="ArrowLeft")onCursorChange(Math.max(0,cur-step));
+    else if(e.key==="Home")onCursorChange(0);
+    else if(e.key==="End")onCursorChange(1);
+    else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      if(!corners.length){handled=false;}
+      else{
+        const next=e.key==="ArrowDown"?corners.find(c=>c.lapFrac>cur+1e-4)??corners[0]:[...corners].reverse().find(c=>c.lapFrac<cur-1e-4)??corners[corners.length-1];
+        onCursorChange(next.lapFrac);
+      }
+    }
+    else if(e.key==="Enter"){const c=cursorProgress!=null?cornerAt(cursorProgress):null;const sid=c?segOf(c):undefined;if(sid&&onCornerClick)onCornerClick(sid);else handled=false;}
+    else if(e.key==="Escape")onCursorChange(null);
+    else handled=false;
+    if(handled)e.preventDefault();
+  };
+  // Same source as the charts and HUD: interpolated between recorded samples by lap distance.
+  const at=(k:"speed"|"throttle"|"brake")=>cursorProgress!=null?valueAt(userX,userRows.map(r=>r[k]),cursorProgress)?.value??0:0;
+  const statusText=cursorData&&cursorProgress!=null?[
+    copy("ds.map.pos").replace("{0}",totalDist>0?(totalDist*cursorProgress>=1000?`${(totalDist*cursorProgress/1000).toFixed(2)}${copy(" км")}`:`${Math.round(totalDist*cursorProgress)}${copy(" м")}`):"").replace("{1}",(cursorProgress*100).toFixed(1)),
+    `${Math.round(at("speed"))} ${copy("ui.024")}`,
+    `${copy("ds.chart.throttle")} ${Math.round(at("throttle"))}%`,
+    `${copy("ds.chart.brake")} ${Math.round(at("brake"))}%`,
+    (()=>{const c=cornerAt(cursorProgress);return c&&Math.abs(c.lapFrac-cursorProgress)<0.03?copy(c.label):"";})(),
+  ].filter(Boolean).join(" · "):"";
+
   if(!track.length)return null;
   const vbStr=`${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;
   const miniVbStr=`${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
 
   return (
-    <div className={cn("relative overflow-hidden bg-zinc-950 select-none",className)}>
+    <div className={cn("relative overflow-hidden bg-zinc-950 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400",className)}
+      tabIndex={0} role="group" aria-label={copy("ds.map.kbd")} aria-describedby={`${ID}-status`} onKeyDown={onMapKey}>
       <svg viewBox={vbStr} className="w-full h-full" style={{display:"block"}}>
         <defs>
           <filter id={`${ID}-car`} x="-200%" y="-200%" width="500%" height="500%">
@@ -371,6 +429,10 @@ export function LiveTrackMap({
 
         {/* Memoized static content — reused as same element tree on cursor moves */}
         {copy(staticLayer)}
+
+        {/* Visible chart range: dim the rest of the lap */}
+        {zoomedRange&&trajSegs.filter(sg=>sg.f!==undefined&&(sg.f<zoomedRange.start||sg.f>zoomedRange.end)).map((sg,i)=>(
+          <line key={`dim${i}`} x1={sg.x1} y1={sg.y1} x2={sg.x2} y2={sg.y2} stroke="#09090b" strokeWidth={4} strokeLinecap="round" opacity="0.72"/>))}
 
         {/* Trail (dynamic) */}
         {cursorData&&trail.slice(0,-1).map(({p,c},i)=>{const [tx,ty]=sv(p);
@@ -449,9 +511,27 @@ export function LiveTrackMap({
           <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#a9a9b2" strokeWidth="1.5" strokeDasharray="5,3"/></svg>
           <span className="text-2xs text-zinc-400">{copy("ds.chart.reference")}</span></div>)}
       </div>
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2">
-        <span aria-hidden="true" className="h-1.5 w-20 rounded-full" style={{background:"linear-gradient(90deg,#143cc8,#0a96f0,#28d248,#dcd814,#ff6e00,#ff1616)"}}/>
-        <span className="text-2xs text-zinc-400">{copy("ds.map.speedScale")}</span>
+      <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1.5 rounded-md bg-zinc-950/75 px-2 py-1.5">
+        <div className="flex items-center gap-2 text-2xs text-zinc-400">
+          <span className="w-[86px] shrink-0">{copy("ds.map.speed")}</span>
+          <span className="font-mono tabular-nums text-zinc-300">{Number.isFinite(minSpd)?Math.round(minSpd):"—"}</span>
+          <span aria-hidden="true" className="h-1.5 w-20 rounded-full" style={{background:SPEED_GRADIENT}}/>
+          <span className="font-mono tabular-nums text-zinc-300">{Math.round(maxSpd)}</span>
+          <span>{copy("ui.024")}</span>
+        </div>
+        {gapRibbon.length>0&&deltaMaxAbs>0&&(
+          <div className="flex items-center gap-2 text-2xs text-zinc-400">
+            <span className="w-[86px] shrink-0">{copy("ds.map.delta")}</span>
+            <span className="font-mono tabular-nums text-teal-300">−{deltaMaxAbs.toFixed(2)}</span>
+            <span aria-hidden="true" className="h-1.5 w-20 rounded-full" style={{background:DELTA_GRADIENT}}/>
+            <span className="font-mono tabular-nums text-red-300">+{deltaMaxAbs.toFixed(2)}</span>
+            <span>{copy("ui.106")}</span>
+          </div>
+        )}
+        {zoomedRange&&<div className="text-2xs text-zinc-500">{copy("ds.map.inRange")}</div>}
+        <p id={`${ID}-status`} className={cn("max-w-[min(520px,70vw)] font-mono text-2xs",statusText?"border-t border-zinc-800 pt-1.5 text-zinc-200":"sr-only")} aria-live="polite">
+          {statusText||copy("ds.map.hint")}
+        </p>
       </div>
     </div>
   );
