@@ -42,8 +42,8 @@ function ScoreCell({ value, label, primary = false }: { value: number; label: st
   const copy = useCopy();
   const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className={cn("flex min-w-0 flex-col justify-center", primary ? "pr-4" : "px-2")} title={`${copy(label)}: ${v}/100`}>
-      <span className="apex-label truncate">{copy(label)}</span>
+    <div className={cn("flex min-w-0 flex-col justify-center", primary ? "pr-3" : "px-1.5")} title={`${copy(label)}: ${v}/100`}>
+      <span className={primary ? "apex-label truncate" : "truncate text-2xs text-zinc-400"}>{copy(label)}</span>
       <span className={cn("apex-value mt-1", primary ? "text-xl" : "text-sm")}>{v}{primary && <span className="apex-unit">/100</span>}</span>
       <span aria-hidden="true" className={cn("mt-1.5 block h-[3px] overflow-hidden rounded-full bg-zinc-800", primary ? "w-14" : "w-10")}>
         <span className={cn("block h-full rounded-full", scoreTone(v))} style={{ width: `${v}%` }} />
@@ -409,7 +409,7 @@ function InsightCard({ ins, selected, onSelect, rank, panelId }: {
 // ── MAIN PAGE ─────────────────────────────────────────────────────────────────
 function Metric({ label, children, className, title }: { label: string; children: React.ReactNode; className?: string; title?: string }) {
   return (
-    <div className={cn("shrink-0 px-3.5 py-2.5", className)} title={title}>
+    <div className={cn("shrink-0 px-2.5 py-2.5 xl:px-3", className)} title={title}>
       <p className="apex-label mb-1 whitespace-nowrap">{label}</p>
       <div className="whitespace-nowrap">{children}</div>
     </div>
@@ -554,7 +554,7 @@ export default function TelemetryPage() {
           )}
 
           {/* ── METRICS BAR ──────────────────────────────────────────────────── */}
-          <div className={cn(metricsExpanded && "metrics-expanded", "telemetry-metrics flex shrink-0 items-stretch overflow-x-auto border-b border-line bg-zinc-950")}>
+          <div className={cn(metricsExpanded && "metrics-expanded", "telemetry-metrics flex shrink-0 flex-wrap items-stretch border-b border-line bg-zinc-950")}>
 
             <button type="button" aria-expanded={metricsExpanded} onClick={() => setMetricsExpanded(v => !v)}
               className="order-last flex min-h-11 items-center gap-1 px-4 text-xs font-medium text-zinc-300 md:hidden">
@@ -600,10 +600,10 @@ export default function TelemetryPage() {
             )}
 
             {/* Scores — derived */}
-            <div className="secondary-metric flex shrink-0 items-stretch border-r border-line px-4 py-2.5" role="group" aria-label={copy("ds.m.scores")}>
+            <div className="secondary-metric flex shrink-0 items-stretch border-r border-line px-3 py-2.5" role="group" aria-label={copy("ds.m.scores")}>
               <ScoreCell value={analysisResult.overallScore} label={copy("ui.028")} primary />
               {analysisResult.subScores && (
-                <div className="flex items-stretch border-l border-zinc-800/70 pl-1.5">
+                <div className="flex items-stretch border-l border-zinc-800/70 pl-1">
                   <ScoreCell value={analysisResult.subScores.braking}     label={copy("ui.210")} />
                   <ScoreCell value={analysisResult.subScores.throttle}    label={copy("ui.191")} />
                   <ScoreCell value={analysisResult.subScores.lines}       label={copy("ui.211")} />
@@ -622,15 +622,9 @@ export default function TelemetryPage() {
                 </>
               )}
               {analysisResult.optimalLap.potentialGainMs>0 && (
-                <div className="ml-auto flex shrink-0 items-center px-4">
-                  <div className="flex items-center gap-2.5 rounded-lg border border-lime-400/20 bg-lime-400/[0.05] px-3 py-1.5">
-                    <Zap size={14} className="text-lime-400" aria-hidden="true"/>
-                    <div>
-                      <p className="apex-label">{copy("ui.163")}</p>
-                      <p className="apex-value text-sm text-lime-300">−{(analysisResult.optimalLap.potentialGainMs/1000).toFixed(3)}<span className="apex-unit">{copy("ui.106")}</span></p>
-                    </div>
-                  </div>
-                </div>
+                <Metric label={copy("ui.163")} className="ml-auto border-l border-line">
+                  <span className="apex-value inline-flex items-center gap-1.5 text-sm text-lime-300"><Zap size={13} className="text-lime-400" aria-hidden="true"/>−{(analysisResult.optimalLap.potentialGainMs/1000).toFixed(3)}<span className="apex-unit">{copy("ui.106")}</span></span>
+                </Metric>
               )}
             </div>
           </div>
