@@ -1817,5 +1817,15 @@
   "ds.db.pg.needTitle": "Progress appears after two laps on the same circuit",
   "ds.db.pg.needBody": "APEX only compares laps it can match: the same circuit, recognised from the file name, and the same car when the file names one. Laps on other or unrecognised tracks are kept in your history but not compared.",
   "ds.db.pg.needCount": "In this browser: {0} laps, {1} on a recognised circuit",
-  "ds.ac.roadmap": "Learning roadmap"
+  "ds.ac.roadmap": "Learning roadmap",
+  "ds.up.choose": "Choose a file",
+  "ds.up.example": "example · required columns in white",
+  "ds.ss.flow": "How files reach Saved uploads",
+  "ds.ss.flowSim": "Simulator folder",
+  "ds.ss.flowSaved": "Saved uploads",
+  "ds.ss.flowAnalysis": "Analysis",
+  "ds.pf.usesTitle": "What the profile is for",
+  "ds.pf.use1": "Your name in the navigation instead of “Create a profile”.",
+  "ds.pf.use2": "A personal token for connecting APEX Desktop, under Desktop connection.",
+  "ds.pf.use3": "Everything stays in this browser. Delete the profile at any time."
 }

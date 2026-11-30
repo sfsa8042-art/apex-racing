@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Activity, Clock, CheckCircle, AlertCircle, Loader,
   Monitor, Globe, ChevronRight, RefreshCw, Gauge,
-  TrendingDown, Upload, Zap,
+  TrendingDown, Upload, Zap, Layers,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -266,24 +266,35 @@ export default function SessionsPage() {
           {[0, 1, 2].map(i => <div key={i} className="h-[104px] animate-pulse rounded-xl border border-line bg-surface-1" style={{ animationDelay: `${i * 120}ms` }} />)}
         </div>
       ) : failed && sessions.length === 0 ? null : sessions.length === 0 ? (
-        <section className="rounded-xl border border-line bg-surface-1 p-6 sm:p-8" aria-labelledby="ss-empty">
-          <div className="flex items-start gap-3">
-            <Activity size={18} className="mt-1 shrink-0 text-zinc-500" aria-hidden="true" />
+        <section aria-labelledby="ss-empty">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
             <div>
-              <h2 id="ss-empty" className="apex-subsection-title">{copy("No saved uploads yet")}</h2>
-              <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-zinc-400">{copy("ui.138")}</p>
+              <h2 id="ss-empty" className="apex-section-title">{copy("No saved uploads yet")}</h2>
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-400">{copy("ui.138")}</p>
             </div>
+            {/* How files arrive here — the two real paths into Saved uploads */}
+            <ol aria-label={copy("ds.ss.flow")} className="grid grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)_24px_minmax(0,1fr)] items-center font-mono text-[11px] text-zinc-400">
+              {[["ds.ss.flowSim", Monitor], ["ds.ss.flowSaved", Layers], ["ds.ss.flowAnalysis", Activity]].map(([k, Icon], i) => {
+                const I = Icon as typeof Monitor;
+                return [
+                  i > 0 && <li key={`a${i}`} aria-hidden="true" className="h-px bg-zinc-700" />,
+                  <li key={k as string} className={cn("flex flex-col items-center gap-2 rounded-lg border px-2 py-4 text-center", i === 1 ? "border-zinc-600 bg-surface-1 text-zinc-100" : "border-zinc-800")}>
+                    <I size={16} aria-hidden="true" className={i === 1 ? "text-zinc-100" : "text-zinc-500"} />{copy(k as string)}
+                  </li>,
+                ];
+              })}
+            </ol>
           </div>
-          <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-zinc-800/80 sm:grid-cols-2">
-            <div className="bg-zinc-950 p-5">
-              <p className="flex items-center gap-2 text-sm font-medium text-zinc-100"><Monitor size={15} className="text-zinc-400" aria-hidden="true" />{copy("ds.ss.optDesktop")}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{copy("ds.ss.optDesktopBody")}</p>
+          <div className="mt-10 grid gap-x-10 border-t border-line sm:grid-cols-2">
+            <div className="py-6">
+              <p className="flex items-center gap-2 text-[15px] font-medium text-zinc-100"><Monitor size={15} className="text-zinc-400" aria-hidden="true" />{copy("ds.ss.optDesktop")}</p>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-zinc-400">{copy("ds.ss.optDesktopBody")}</p>
               <Link href="/download" className={buttonVariants({ size: "sm", variant: "outline", className: "mt-4" })}>{copy("ds.ss.getDesktop")}</Link>
             </div>
-            <div className="bg-zinc-950 p-5">
-              <p className="flex items-center gap-2 text-sm font-medium text-zinc-100"><Upload size={15} className="text-zinc-400" aria-hidden="true" />{copy("ds.ss.optManual")}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{copy("ds.ss.optManualBody")}</p>
-              <Link href="/telemetry" className={buttonVariants({ size: "sm", className: "mt-4" })}>{copy("ui.140")}</Link>
+            <div className="border-t border-line py-6 sm:border-t-0">
+              <p className="flex items-center gap-2 text-[15px] font-medium text-zinc-100"><Upload size={15} className="text-zinc-400" aria-hidden="true" />{copy("ds.ss.optManual")}</p>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-zinc-400">{copy("ds.ss.optManualBody")}</p>
+              <Link href="/telemetry" className={buttonVariants({ size: "sm", variant: "outline", className: "mt-4" })}>{copy("ui.140")}</Link>
             </div>
           </div>
         </section>

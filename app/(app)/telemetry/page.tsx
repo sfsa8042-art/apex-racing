@@ -8,7 +8,7 @@ import {
   Activity, TrendingDown, TrendingUp,
   Cpu, ArrowRight, CheckCircle2, Gauge, ChevronDown, Loader2, FlaskConical, GraduationCap,
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { channelColor } from "@/lib/ui/chartTheme";
 import { TelemetryChart, FULL_VIEW, type ChartView }  from "@/components/charts/TelemetryChart";
@@ -216,18 +216,25 @@ function IdleState({ onFile, onSample, error, onDismissError }: { onFile:(f:File
             onDragLeave={e => { e.preventDefault(); depth.current = Math.max(0, depth.current - 1); if (!depth.current) setDragging(false); }}
             onDrop={handleDrop}
             className={cn(
-              "group mt-8 flex w-full flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-12 text-center transition-colors sm:py-14",
+              "group mt-8 flex w-full flex-col items-center gap-4 rounded-xl border border-dashed px-6 py-10 text-center transition-colors sm:py-12",
               dragging ? "border-lime-400 bg-lime-400/[0.05]" : "border-zinc-700 bg-surface-1 hover:border-zinc-600 hover:bg-surface-2",
             )}>
-            <span className={cn("flex h-12 w-12 items-center justify-center rounded-lg border transition-colors",
+            <span className={cn("flex h-11 w-11 items-center justify-center rounded-lg border transition-colors",
               dragging ? "border-lime-400/50 text-lime-400" : "border-zinc-700 bg-zinc-900 text-zinc-300 group-hover:text-zinc-100")}>
-              <Upload size={20} aria-hidden="true" />
+              <Upload size={19} aria-hidden="true" />
             </span>
-            <span>
-              <span className="block text-base font-semibold text-zinc-100">{copy(dragging ? "ds.up.release" : "ds.up.drop")}</span>
-              <span className="mt-1 block text-sm text-zinc-400">{copy("ds.up.browse")}</span>
-            </span>
+            <span className="block text-lg font-semibold tracking-tight text-zinc-50">{copy(dragging ? "ds.up.release" : "ds.up.drop")}</span>
+            {/* Visual primary action: the whole zone is the button */}
+            <span aria-hidden="true" className={buttonVariants({ size: "lg", className: "pointer-events-none" })}>{copy("ds.up.choose")}</span>
             <span className="font-mono text-2xs text-zinc-500">{copy("ds.up.formats")}</span>
+            {/* Expected shape of a file: one header row, one row per sample */}
+            <span aria-hidden="true" className="mt-2 w-full max-w-md overflow-hidden rounded-md border border-zinc-800 bg-zinc-950 text-left font-mono text-[11px] leading-5">
+              <span className="flex items-center justify-between border-b border-zinc-800 px-3 py-1 text-2xs text-zinc-500"><span>lap_01.csv</span><span>{copy("ds.up.example")}</span></span>
+              <span className="grid grid-cols-5 px-3 pt-1.5 text-zinc-100">{["time", "speed", "throttle", "brake", "gear"].map((h, i) => <span key={h} className={i === 4 ? "text-zinc-500" : undefined}>{h}</span>)}</span>
+              {[["0.00", "212.4", "100", "0", "5"], ["0.02", "212.9", "100", "0", "5"], ["0.04", "213.3", "96", "0", "5"]].map((r, j) => (
+                <span key={j} className="grid grid-cols-5 px-3 tabular-nums text-zinc-400 last:pb-1.5">{r.map((v, i) => <span key={i} className={i === 4 ? "text-zinc-600" : undefined}>{v}</span>)}</span>
+              ))}
+            </span>
           </button>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">

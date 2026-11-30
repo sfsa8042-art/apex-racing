@@ -371,9 +371,13 @@ export default function ProfilePage() {
         <PageHeader section={copy("ds.nav.learn")} title={copy("ui.104")} description={copy("ui.105")} />
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0 max-w-2xl"><ProfileForm existing={null} onSave={handleSave}/></div>
-          <aside className="h-fit rounded-xl border border-line p-5 text-sm leading-relaxed text-zinc-400">
-            <p className="apex-label mb-2">{copy("ds.pf.title")}</p>
-            {copy("ds.pf.local")}
+          <aside className="h-fit border-t border-line pt-5 text-sm leading-relaxed text-zinc-400 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
+            <p className="apex-label mb-3">{copy("ds.pf.usesTitle")}</p>
+            <ul className="space-y-3">
+              {["ds.pf.use1", "ds.pf.use2", "ds.pf.use3"].map((k, i) => (
+                <li key={k} className="grid grid-cols-[20px_minmax(0,1fr)] gap-2"><span className="font-mono text-2xs text-zinc-500">{String(i + 1).padStart(2, "0")}</span><span>{copy(k)}</span></li>
+              ))}
+            </ul>
           </aside>
         </div>
       </AppPage>
