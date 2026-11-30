@@ -429,6 +429,8 @@ export default function TelemetryPage() {
   const [cursorProg, setCursorProg] = useState<number|null>(null);
   // Visible lap-fraction window shared by every chart and the track map.
   const [view, setView] = useState<ChartView>(FULL_VIEW);
+  // Per-channel charts mount only while their disclosure is open.
+  const [channelsOpen, setChannelsOpen] = useState(false);
   useEffect(() => { setView(FULL_VIEW); setCursorProg(null); }, [parsedLap]);
   // rAF-throttled cursor setter — coalesces 60+/sec pointer events into 1 update/frame
   const setCursorProgThrottled = useRafThrottle(setCursorProg);
@@ -690,12 +692,12 @@ export default function TelemetryPage() {
                 )}
 
                 {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").length > 0 && (
-                  <details className="group border-t border-line">
+                  <details className="group border-t border-line" onToggle={e => setChannelsOpen((e.currentTarget as HTMLDetailsElement).open)}>
                     <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm text-zinc-300 hover:text-zinc-50">
                       <ChevronDown size={14} aria-hidden="true" className="-rotate-90 transition-transform group-open:rotate-0" />
                       {copy("ds.ch.individual")}
                     </summary>
-                    <div className="grid grid-cols-1 gap-px bg-zinc-800/60 sm:grid-cols-2">
+                    {channelsOpen && <div className="grid grid-cols-1 gap-px bg-zinc-800/60 sm:grid-cols-2">
                       {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").map(ch => (
                         <div key={ch.id} className="bg-zinc-950">
                           <TelemetryChart user={parsedLap?.rows ?? []} reference={analysisResult.hasReference ? refLap?.rows : null}
@@ -704,7 +706,7 @@ export default function TelemetryPage() {
                             showReference={analysisResult.hasReference} height={120} />
                         </div>
                       ))}
-                    </div>
+                    </div>}
                   </details>
                 )}
               </div>

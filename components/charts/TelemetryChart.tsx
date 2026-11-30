@@ -80,7 +80,11 @@ function useSeries(user: TelemetryRow[], reference: TelemetryRow[] | null | unde
   return useMemo(() => {
     const ux = lapFractions(user);
     const rx = reference ? lapFractions(reference) : [];
-    const pick = (rows: TelemetryRow[], k: "speed" | "throttle" | "brake" | "gear") => rows.map(r => r[k] as number);
+    const pick = (rows: TelemetryRow[], k: "speed" | "throttle" | "brake" | "gear") => {
+      const out = new Array<number>(rows.length);
+      for (let i = 0; i < rows.length; i++) out[i] = rows[i][k] as number;
+      return out;
+    };
     const out: Partial<Record<ChannelId, { x: number[]; v: number[]; rx?: number[]; rv?: number[] }>> = {};
     for (const k of ["speed", "throttle", "brake", "gear"] as const) {
       out[k] = { x: ux, v: pick(user, k), rx: reference ? rx : undefined, rv: reference ? pick(reference, k) : undefined };
@@ -90,15 +94,14 @@ function useSeries(user: TelemetryRow[], reference: TelemetryRow[] | null | unde
   }, [user, reference, delta]);
 }
 
+const r1 = (n: number) => Math.round(n * 10) / 10;
 function pathOf(s: VisibleSeries, toX: (f: number) => number, toY: (v: number) => number, step = false) {
-  let d = "";
-  s.points.forEach((p, k) => {
-    const X = toX(p.x).toFixed(1), Y = toY(p.v).toFixed(1);
-    if (k === 0) d += `M${X} ${Y}`;
-    else if (step) d += `H${X}V${Y}`;
-    else d += `L${X} ${Y}`;
-  });
-  return d;
+  const pts = s.points, parts = new Array<string>(pts.length);
+  for (let k = 0; k < pts.length; k++) {
+    const X = r1(toX(pts[k].x)), Y = r1(toY(pts[k].v));
+    parts[k] = k === 0 ? `M${X} ${Y}` : step ? `H${X}V${Y}` : `L${X} ${Y}`;
+  }
+  return parts.join("");
 }
 
 function TelemetryChartImpl({
@@ -130,9 +133,14 @@ function TelemetryChartImpl({
       const s = series[id]!;
       const h = Math.max(36, Math.round(natural[i] * scale));
       const meta = META[id];
-      const pool = [...s.v, ...(s.rv ?? [])].filter(Number.isFinite);
-      let lo = meta.fixedMin ?? Math.min(...pool);
-      let hi = meta.fixedMax ?? Math.max(...pool);
+      let lo = meta.fixedMin ?? Infinity, hi = meta.fixedMax ?? -Infinity;
+      if (meta.fixedMin === undefined || meta.fixedMax === undefined) {
+        for (const arr of [s.v, s.rv ?? []]) for (const v of arr) {
+          if (!Number.isFinite(v)) continue;
+          if (meta.fixedMin === undefined && v < lo) lo = v;
+          if (meta.fixedMax === undefined && v > hi) hi = v;
+        }
+      }
       if (id === "delta") { const r = Math.max(Math.abs(lo), Math.abs(hi), 0.05); lo = -r; hi = r; }
       if (id === "speed") hi = Math.ceil(hi / 50) * 50 || 50;
       if (lo === hi) { lo -= 1; hi += 1; }
