@@ -120,7 +120,7 @@ function DesktopUploads({ onFile }: { onFile:(f:File)=>void }) {
         <button type="button" aria-expanded={expanded} onClick={() => setExpanded(v=>!v)}
           className="flex w-full items-center gap-1.5 border-t border-line px-4 py-2 text-xs text-zinc-400 transition-colors hover:text-zinc-100">
           <ChevronDown size={13} aria-hidden="true" className={cn("transition-transform", expanded && "rotate-180")} />
-          {expanded ? copy("ds.up.desktopLess") : copy("ds.up.desktopMore").replace("{0}", String(sessions.length - 1))}
+          {expanded ? copy("ds.up.desktopLess") : `${copy("ds.up.desktopMore")}: ${sessions.length - 1}`}
         </button>
       )}
       {expanded && (

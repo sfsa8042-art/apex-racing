@@ -273,7 +273,7 @@ function TelemetryChartImpl({
           </div>
           <span className="font-mono text-xs tabular-nums text-zinc-300" aria-live="polite">
             {zoomed && totalDistM > 0
-              ? <>{copy("ds.zoom.range").replace("{0}", fmtDist(view.start * totalDistM, copy)).replace("{1}", fmtDist(view.end * totalDistM, copy))}<span className="ml-2 text-zinc-500">{copy("ds.zoom.ofLap").replace("{0}", (span * 100).toFixed(1))}</span></>
+              ? <>{`${fmtDist(view.start * totalDistM, copy)} – ${fmtDist(view.end * totalDistM, copy)}`}<span className="ml-2 text-zinc-500">{copy("ds.zoom.ofLap").replace("{0}", (span * 100).toFixed(1))}</span></>
               : <>{copy("ds.zoom.full")}{totalDistM > 0 && <span className="ml-2 text-zinc-500">{fmtDist(totalDistM, copy)}</span>}</>}
           </span>
           {zoomed && (
@@ -399,7 +399,7 @@ function TelemetryChartImpl({
         )}
       </svg>
       <p className="sr-only" aria-live="polite">
-        {cursor !== null ? `${copy("ds.chart.atDist").replace("{0}", totalDistM > 0 ? fmtDist(cursor * totalDistM, copy) : `${(cursor * 100).toFixed(0)}%`)}: ${readout} (${copy("ds.chart.interp")})` : ""}
+        {cursor !== null ? `${copy("ds.chart.atDist")} ${totalDistM > 0 ? fmtDist(cursor * totalDistM, copy) : `${(cursor * 100).toFixed(0)}%`}: ${readout} (${copy("ds.chart.interp")})` : ""}
       </p>
 
       {controls && <Overview series={series.speed} view={view} onViewChange={onViewChange} cursor={cursor} padL={PAD_L} padR={PAD_R} width={W} />}

@@ -393,7 +393,7 @@ export default function ProfilePage() {
           <PageHeader
             section={copy("ds.nav.learn")}
             title={<span className="flex items-center gap-4"><Avatar profile={profile} size="lg"/><span className="min-w-0 truncate">{profile.name}</span></span>}
-            description={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="rounded border border-zinc-700 px-1.5 py-0.5 text-xs text-zinc-200">{copy(profile.simulator)}</span><span className="text-sm">{copy("ds.pf.since").replace("{0}", new Date(profile.createdAt).toLocaleDateString(locales[displayLang], { month: "long", year: "numeric" }))}</span>{profile.email && <span className="font-mono text-xs">{profile.email}</span>}</span>}
+            description={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="rounded border border-zinc-700 px-1.5 py-0.5 text-xs text-zinc-200">{copy(profile.simulator)}</span><span className="text-sm">{copy("ds.pf.since")}: {new Date(profile.createdAt).toLocaleDateString(locales[displayLang], { month: "long", year: "numeric" })}</span>{profile.email && <span className="font-mono text-xs">{profile.email}</span>}</span>}
             actions={<Button variant="outline" size="md" onClick={() => setEditing(true)}><Edit3 size={14} aria-hidden="true"/>{copy("ds.pf.edit")}</Button>}
           />
           {profile.bio && <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-zinc-300">{profile.bio}</p>}

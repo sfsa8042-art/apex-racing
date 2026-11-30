@@ -6,7 +6,7 @@ import baseRu from "../../messages/ru.json";
 import type { Lang } from "./locale";
 
 type Entry = { source: string; en: string; ru: string };
-type Pattern = Entry & { regex: RegExp; slots: string[]; specificity: number };
+type Pattern = Entry & { regex: RegExp; slots: string[]; specificity: number; lit: string };
 const normalise = (s: string) => s.replace(/&nbsp;/g," ").replace(/\s+/g, " ").trim();
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const exact: Record<Lang, Map<string, string>> = { en: new Map(), ru: new Map() };
@@ -51,8 +51,11 @@ function addEntry(entry: Entry) {
         slots.push(match[1]); pos = match.index! + match[0].length;
       }
       body += escape(key.slice(pos));
+      // Longest literal fragment (trimmed: one trailing space may be optional in the regex).
+      // A key that does not contain it cannot match, so the regex is skipped (pure speed-up).
+      const lit = key.split(/\{\d+\}/).map(p => p.trim()).reduce((a, b) => (b.length > a.length ? b : a), "");
       patterns[lang].push({ ...entry, regex: new RegExp(`^${body}$`, "u"), slots,
-        specificity: key.replace(/\{\d+\}/g, "").length });
+        specificity: key.replace(/\{\d+\}/g, "").length, lit });
     }
   }
 }
@@ -114,6 +117,7 @@ function translateUncached(value: string, lang: Lang, depth = 0): string {
   if (direct !== undefined) return (value.match(/^ +/)?.[0] ?? "") + direct + (value.match(/ +$/)?.[0] ?? "");
   if (value.includes("\n")) return value.split("\n").map(line => translateText(line,lang,depth+1)).join("\n");
   for (const pattern of patterns[lang]) {
+    if (pattern.lit && !key.includes(pattern.lit)) continue;
     const match = pattern.regex.exec(key);
     if (!match) continue;
     const params: Record<string,string> = {};

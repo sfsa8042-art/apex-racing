@@ -182,6 +182,9 @@ export function LiveTrackMap({
   const userTraj=useMemo(()=> (useOfficial||usingDerived) ? track : synthTraj(userRows,track,totalDist,maxOffset),[useOfficial,usingDerived,track,userRows,totalDist,maxOffset]);
   const refTraj=useMemo(()=> (!useOfficial&&refRows)?synthTraj(refRows,track,totalDist,twNorm*0.72):[],[useOfficial,refRows,track,totalDist,twNorm]);
 
+  const trackPath=useMemo(()=>mkPath(track,1,true),[track]);
+  const miniPath=useMemo(()=>mkPath(track,2,true),[track]);
+
   const trajSegs=useMemo(()=>{
     if(!userTraj.length||!userRows.length)return [];
     if(useOfficial&&officialSpd){
@@ -189,17 +192,28 @@ export function LiveTrackMap({
       return userTraj.map((pt,i)=>{
         const nxt=userTraj[(i+1)%userTraj.length];
         const [x1,y1]=sv(pt),[x2,y2]=sv(nxt);
-        return {x1,y1,x2,y2,c:spdClr(spdT(officialSpd[i])),f:i/userTraj.length};
+        return {x1,y1,x2,y2,c:spdClr(spdT(officialSpd[i])),t:spdT(officialSpd[i]),f:i/userTraj.length};
       });
     }
     return userTraj.slice(0,-1).map((pt,i)=>{
       const frac=i/userTraj.length;
       const row=usingDerived ? userRows[Math.min(Math.round(frac*userRows.length),userRows.length-1)] : rowAtFrac(userRows,userX,frac)!;
       const [x1,y1]=sv(pt),[x2,y2]=sv(userTraj[i+1]);
-      return {x1,y1,x2,y2,c:spdClr(spdT(row.speed)),f:frac};
+      return {x1,y1,x2,y2,c:spdClr(spdT(row.speed)),t:spdT(row.speed),f:frac};
     });
   },[userTraj,userRows,useOfficial,officialSpd,spdT,usingDerived,userX]);
 
+  // Speed line as runs of consecutive segments sharing one of 32 colour steps (far fewer DOM nodes,
+  // visually identical at map scale; the legend reports the exact km/h range).
+  const speedRuns=useMemo(()=>{
+    const runs:{d:string;c:string}[]=[];let cur:{d:string;c:string}|null=null;let lastX=NaN,lastY=NaN;
+    for(const sg of trajSegs){
+      const t=Math.round(sg.t*31)/31;const c=spdClr(t);
+      if(!cur||cur.c!==c||sg.x1!==lastX||sg.y1!==lastY){cur={d:`M${sg.x1.toFixed(1)} ${sg.y1.toFixed(1)}`,c};runs.push(cur);}
+      cur.d+=`L${sg.x2.toFixed(1)} ${sg.y2.toFixed(1)}`;lastX=sg.x2;lastY=sg.y2;
+    }
+    return runs;
+  },[trajSegs]);
   const deltaMaxAbs=useMemo(()=>(delta?.cumulativeDeltaS??[]).reduce((m,v)=>Math.max(m,Math.abs(v)),0),[delta]);
   const gapRibbon=useMemo(()=>{
     if(!userTraj.length||!refTraj.length)return [];
@@ -290,9 +304,9 @@ export function LiveTrackMap({
         {/* Background */}
         <rect width={W} height={H} fill={`url(#${ID}-bg)`}/>
         {/* Grass */}
-        <path d={mkPath(track,1,true)} fill="none" stroke="#0e0e12" strokeWidth={tw*3.5} strokeLinejoin="round" strokeLinecap="round"/>
+        <path d={trackPath} fill="none" stroke="#0e0e12" strokeWidth={tw*3.5} strokeLinejoin="round" strokeLinecap="round"/>
         {/* Shadow */}
-        <path d={mkPath(track,1,true)} fill="none" stroke="rgba(0,0,0,0.8)" strokeWidth={tw+18} strokeLinejoin="round" strokeLinecap="round"/>
+        <path d={trackPath} fill="none" stroke="rgba(0,0,0,0.8)" strokeWidth={tw+18} strokeLinejoin="round" strokeLinecap="round"/>
         {/* Kerbs at brake zones */}
         {circuit?.corners?.filter(c=>c.brakeZone).map((corner,ci)=>{
           const cIdx=Math.round(corner.lapFrac*n),span=Math.round(0.04*n),kw=twNorm*0.72;
@@ -307,9 +321,9 @@ export function LiveTrackMap({
             </g>);});
         })}
         {/* Edge / asphalt / rubber */}
-        <path d={mkPath(track,1,true)} fill="none" stroke="#252535" strokeWidth={tw+5} strokeLinejoin="round" strokeLinecap="round"/>
-        <path d={mkPath(track,1,true)} fill="none" stroke="#17171f" strokeWidth={tw} strokeLinejoin="round" strokeLinecap="round"/>
-        <path d={mkPath(track,1,true)} fill="none" stroke="#0f0f16" strokeWidth={tw*0.28} strokeLinejoin="round" strokeLinecap="round" opacity="0.7"/>
+        <path d={trackPath} fill="none" stroke="#252535" strokeWidth={tw+5} strokeLinejoin="round" strokeLinecap="round"/>
+        <path d={trackPath} fill="none" stroke="#17171f" strokeWidth={tw} strokeLinejoin="round" strokeLinecap="round"/>
+        <path d={trackPath} fill="none" stroke="#0f0f16" strokeWidth={tw*0.28} strokeLinejoin="round" strokeLinecap="round" opacity="0.7"/>
 
         {/* Gap ribbon */}
         {gapRibbon.map((seg,i)=>(<path key={`gr${i}`} d={seg.path} fill={seg.color} stroke="none"/>))}
@@ -320,7 +334,7 @@ export function LiveTrackMap({
         </>)}
 
         {/* User line (glow + main) */}
-        {trajSegs.map((s,i)=>(<line key={`ul${i}`} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.c} strokeWidth={3.2} strokeLinecap="round" opacity="0.95"/>))}
+        {speedRuns.map((r,i)=>(<path key={`ul${i}`} d={r.d} stroke={r.c} fill="none" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" opacity="0.95"/>))}
 
         {/* Start/finish (skip for official outlines — outline start ≠ real S/F) */}
         {!useOfficial&&track.length>2&&(()=>{
@@ -372,9 +386,19 @@ export function LiveTrackMap({
           </g>);})}
       </g>
     );
-  },[track,trajSegs,refTraj,gapRibbon,circuit,cornerMarkers,vb,selectedSegmentId,segmentAnalyses,totalDist,n,tw,twNorm,ID,onCornerClick,useOfficial]);
+  },[track,trackPath,speedRuns,refTraj,gapRibbon,circuit,cornerMarkers,vb,selectedSegmentId,segmentAnalyses,totalDist,n,tw,twNorm,ID,onCornerClick,useOfficial]);
 
   const zoomedRange=view&&view.end-view.start<0.999?view:null;
+  const dimPath=useMemo(()=>{
+    if(!zoomedRange)return "";
+    let d="",lx=NaN,ly=NaN;
+    for(const sg of trajSegs){
+      if(sg.f>=zoomedRange.start&&sg.f<=zoomedRange.end)continue;
+      if(sg.x1!==lx||sg.y1!==ly)d+=`M${sg.x1.toFixed(1)} ${sg.y1.toFixed(1)}`;
+      d+=`L${sg.x2.toFixed(1)} ${sg.y2.toFixed(1)}`;lx=sg.x2;ly=sg.y2;
+    }
+    return d;
+  },[trajSegs,zoomedRange?.start,zoomedRange?.end]);
   const corners=useMemo(()=>[...cornerMarkers].sort((a,b)=>a.lapFrac-b.lapFrac),[cornerMarkers]);
   const cornerAt=(f:number)=>corners.reduce<typeof corners[number]|null>((best,c)=>!best||Math.abs(c.lapFrac-f)<Math.abs(best.lapFrac-f)?c:best,null);
   const onMapKey=(e:React.KeyboardEvent<HTMLDivElement>)=>{
@@ -431,8 +455,7 @@ export function LiveTrackMap({
         {copy(staticLayer)}
 
         {/* Visible chart range: dim the rest of the lap */}
-        {zoomedRange&&trajSegs.filter(sg=>sg.f!==undefined&&(sg.f<zoomedRange.start||sg.f>zoomedRange.end)).map((sg,i)=>(
-          <line key={`dim${i}`} x1={sg.x1} y1={sg.y1} x2={sg.x2} y2={sg.y2} stroke="#09090b" strokeWidth={4} strokeLinecap="round" opacity="0.72"/>))}
+        {zoomedRange&&dimPath&&<path d={dimPath} stroke="#09090b" fill="none" strokeWidth={4} strokeLinecap="round" opacity="0.72"/>}
 
         {/* Trail (dynamic) */}
         {cursorData&&trail.slice(0,-1).map(({p,c},i)=>{const [tx,ty]=sv(p);
@@ -481,8 +504,8 @@ export function LiveTrackMap({
       {/* Mini-map (static-ish; cheap) */}
       <div className="absolute bottom-8 right-3 w-24 h-16 pointer-events-none">
         <svg viewBox={miniVbStr} className="w-full h-full opacity-60">
-          <path d={mkPath(track,2,true)} fill="none" stroke="#333348" strokeWidth={tw*1.2} strokeLinejoin="round" strokeLinecap="round"/>
-          <path d={mkPath(track,2,true)} fill="none" stroke="#1e1e2a" strokeWidth={tw} strokeLinejoin="round" strokeLinecap="round"/>
+          <path d={miniPath} fill="none" stroke="#333348" strokeWidth={tw*1.2} strokeLinejoin="round" strokeLinecap="round"/>
+          <path d={miniPath} fill="none" stroke="#1e1e2a" strokeWidth={tw} strokeLinejoin="round" strokeLinecap="round"/>
           {cursorData&&(()=>{const [mx,my]=sv(cursorData.pt);return <circle cx={mx} cy={my} r={tw*0.9} fill="#a3e635"/>;})()}
         </svg>
       </div>
