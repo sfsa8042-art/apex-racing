@@ -9,12 +9,19 @@ const resolve = Module._resolveFilename;
 Module._resolveFilename = function(name,...args) { return resolve.call(this,name.startsWith('@/') ? path.join(root,name.slice(2)) : name,...args); };
 require.extensions['.ts'] = (mod,file) => mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,file);
 const {translateText} = require('../shared/i18n/translate.ts');
+require('../shared/i18n/academy.ts'); // Academy lesson copy is a separate, route-loaded catalog
 const {preferredLanguage} = require('../shared/i18n/locale.ts');
-const sources = require('../messages/catalog/sources.json');
-const en = require('../messages/catalog/en.json');
-const ru = require('../messages/catalog/ru.json');
-assert.deepEqual(Object.keys(en).sort(),Object.keys(ru).sort());
-assert.deepEqual(Object.keys(en).sort(),Object.keys(sources).sort());
+// Each catalog file set must be internally consistent; checks below run over their union.
+for (const dir of ['../messages/catalog/', '../messages/catalog/academy/']) {
+  const [s, e, r] = ['sources', 'en', 'ru'].map(n => require(dir + n + '.json'));
+  assert.deepEqual(Object.keys(e).sort(), Object.keys(r).sort(), dir);
+  assert.deepEqual(Object.keys(e).sort(), Object.keys(s).sort(), dir);
+}
+const coreKeys = Object.keys(require('../messages/catalog/en.json'));
+assert.ok(!coreKeys.some(k => k in require('../messages/catalog/academy/en.json')), 'A key must live in exactly one catalog');
+const sources = { ...require('../messages/catalog/sources.json'), ...require('../messages/catalog/academy/sources.json') };
+const en = { ...require('../messages/catalog/en.json'), ...require('../messages/catalog/academy/en.json') };
+const ru = { ...require('../messages/catalog/ru.json'), ...require('../messages/catalog/academy/ru.json') };
 function keys(obj,prefix=''){return Object.entries(obj).flatMap(([k,v])=>typeof v==='object'?keys(v,prefix+k+'.'):[prefix+k]).sort()}
 assert.deepEqual(keys(require('../messages/en.json')),keys(require('../messages/ru.json')));
 const {catalogCopy} = require('../lib/catalog/copy.ts');

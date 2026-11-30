@@ -1,4 +1,5 @@
 "use client";
+import "@/shared/i18n/academy";
 import { useCopy } from "../../../shared/i18n/react";
 
 import { useState, useEffect, useCallback } from "react";
