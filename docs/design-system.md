@@ -12,6 +12,9 @@ Source of truth:
 | Chart colours for SVG | `lib/ui/chartTheme.ts` (mirrors `--ch-*`) |
 | React primitives | `components/ui/{Button,Badge,Card,StatCard,Brand}.tsx` |
 | Behaviour hooks | `lib/hooks/useDialog.ts`, `lib/hooks/useElementWidth.ts` |
+| Page structure (app) | `components/layout/PageHeader.tsx` (`PageHeader`, `AppPage`, `SectionHeading`) |
+| Landing language | `components/landing/Chapter.tsx`, `components/landing/HeroTrace.tsx` |
+| Chart display data | `lib/telemetry/display.ts` (raw-sample envelopes; display only) |
 
 ---
 
@@ -159,7 +162,7 @@ Focus: 2 px lime outline, 2 px offset (`:focus-visible` globally; `focus-visible
 | `--ease-standard` | `cubic-bezier(0.2,0,0,1)` | Default |
 | `--ease-emphasized` | `cubic-bezier(0.22,1,0.36,1)` | Entrances |
 
-No overshoot/bounce springs, no perpetual decorative animation (pulses removed from status dots), no scroll hijacking. Landing reveals are one-shot, below the fold only, and content is visible without JavaScript. `prefers-reduced-motion: reduce` collapses all animation and transition durations globally.
+No overshoot/bounce springs, no perpetual decorative animation (pulses removed from status dots), no scroll hijacking. Landing reveals are one-shot, below the fold only, and content is visible without JavaScript. Hero copy is never animated from opacity 0 (it must be the first-paint LCP element). Buttons and chips press by 1 px (`active:translate-y-px`). `prefers-reduced-motion: reduce` collapses all animation and transition durations globally.
 
 ---
 
@@ -182,12 +185,31 @@ Small 4 px-radius label, sentence case. `default · accent · success · warning
 ### Segmented control & tabs
 
 - `.apex-segmented` with `aria-pressed` buttons — view switches and filters.
-- `.apex-tab` with `role="tab"` / `aria-selected` — panel tabs; full-width 2 px accent underline; arrow-key navigation.
+- `.apex-tab` with `role="tab"` / `aria-selected` — panel tabs; 2 px accent underline that grows in (`scaleX`, 240 ms emphasized); arrow-key navigation.
 - `.apex-chip` with `aria-pressed` — channel toggles, corner selectors.
 
 ### Dialog
 
 `useDialog(open, onClose)` + `role="dialog" aria-modal="true" aria-labelledby`. Provides initial focus (`data-autofocus`), Tab trap, Escape, scroll lock and focus return.
+
+### Application page structure
+
+Every application page uses `AppPage` (max 1152 px, or 1440 px `wide` for catalogs) and `PageHeader`:
+
+- **Section label** — mono `.apex-label` naming where the page lives (Analyse / Learn / Reference). Lime caps eyebrows are reserved for public pages.
+- **Title** — `.apex-page-title`; **description** — one sentence on purpose and data scope.
+- **Actions** — right-aligned; at most one primary.
+- Content starts 32 px below the header rule. Grouped metrics use the 1 px-gap grid (`gap-px bg-zinc-800/80` with cells on `bg-surface-*`) instead of separate cards.
+
+### Landing chapters
+
+Sections open with `Chapter` — a lime two-digit index, a 32 px rule and a mono caps label ("01 — Platform"). It is the landing page's engineering-document voice; don't use it inside the app.
+
+The hero signature (`HeroTrace`) draws the built-in sample lap's real speed, throttle and brake channels, parsed on the server and labelled "Built-in sample lap". Never replace it with invented data.
+
+### Tooltip
+
+`data-tip="…"` on icon-only or abbreviated controls (always together with `aria-label`). CSS-only, 300 ms show delay, appears on hover and keyboard focus; `data-tip-side="left"` near the right edge.
 
 ### Navigation
 
@@ -209,15 +231,20 @@ Sidebar groups: **Analyse** (Telemetry, Dashboard, Sessions) · **Learn** (Acade
 
 ## 8. Charts
 
-- Draw every sample with straight segments. When samples exceed horizontal pixels, keep per-pixel min and max (peaks survive). **No spline smoothing, no fixed-stride decimation.**
+- **Every recorded sample is represented.** Laps are aligned on a 600-point distance grid (for cursor and reference alignment), and each grid point carries the min and max of all raw samples in its distance bin (`lib/telemetry/display.ts`). The trace is drawn through those extremes in recorded order; when points outnumber pixels, columns merge bins by min-of-min / max-of-max. No spline smoothing, no stride decimation, no overshoot. Guarded by `npm run test:charts`.
+- Interpolated grid values are still what the cursor readout shows (value *at* that distance); the envelope only affects the drawn line.
 - Axes in physical units from the analyser's `rawData` (never re-scale normalised data with a guessed constant).
 - SVG `viewBox` tracks the rendered width (`useElementWidth`) so text is real CSS pixels on any screen.
 - Grid lines `#1f1f24`, axis text `#8c8c96` at 10 px mono, alternating lane fills.
 - Reference: neutral grey dashed; hidden when there is no real reference (diagnostic mode).
 - Cursor: neutral white line, per-lane value badge with reference value, position pill on the x-axis; keyboard scrubbing (←/→, Shift for ×5, Home/End, Esc) with an `aria-live` readout.
 - Synchronised overlays (cursor HUD) are overlaid, never inserted, so scrubbing never shifts layout.
+- Lap time leads the metric bar; the reference time sits beneath it in muted mono, and the signed gap follows. Zero deltas are written `±0.000` in neutral ink.
 - Track map: speed colour scale labelled "slow → fast"; unrecognised tracks show "Unknown track · schematic outline", never a real circuit name.
 
 ## 9. Localisation
+
+Academy lesson copy is a separate catalog loaded only by the Academy route (`shared/i18n/academy.ts`); see `docs/localisation.md`.
+
 
 All new copy lives in `messages/catalog/{sources,en,ru}.json` under `ds.*` keys and renders via `useCopy()`. Russian strings run 10–35 % longer — prefer layouts that wrap (no fixed widths on text), count-first labels (`Уроков: 4`) to avoid inflection, and avoid truncating values.

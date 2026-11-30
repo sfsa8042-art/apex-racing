@@ -1,140 +1,185 @@
 # APEX Racing — Design Overhaul Report
 
-Branch `claude/apex-racing-design-overhaul-3kyyma` · baseline `2fd603a` · not deployed.
+Branch `claude/apex-racing-design-overhaul-3kyyma` · baseline `2fd603a` · Phase I `56cfdce` · Phase II: this branch's head. Nothing was deployed.
 
-Companion documents: [`design-audit.md`](design-audit.md) (findings and priorities) · [`design-system.md`](design-system.md) (tokens, components, rules) · [`design-overhaul-plan.md`](design-overhaul-plan.md) (checklist) · [`screenshots/`](screenshots/) (before/after).
+Companion documents: [`design-audit.md`](design-audit.md) (Phase I audit + Phase II critical review) · [`design-system.md`](design-system.md) · [`design-overhaul-plan.md`](design-overhaul-plan.md) · [`screenshots/`](screenshots/) (`baseline/`, `phase1/`, `phase2/`, identical file names).
 
 ---
 
 ## 1. Summary
 
-APEX already had a solid technical core and a recognisable black/lime identity. Its interface problems were systemic rather than cosmetic: no token layer (hundreds of hard-coded colours), lime used for everything, sub-AA text contrast, 7–9 px labels, and — most importantly for a telemetry product — charts that could misrepresent data. The overhaul establishes one token source, restores accent discipline, makes the charts exact, rebuilds the analysis workspace and upload experience, and re-composes the public pages around authentic product material.
+**Phase I** built the token system and accent discipline. It made contrast and type accessible, rebuilt the analysis workspace and upload flow, and recomposed the public pages.
 
-Analytical code (`lib/telemetry`, `lib/patterns`, parsers, types, API routes) is byte-identical to baseline. The only change in the data path is the chart display resolution (`buildChartChannels(…, 600)` instead of the default 300 resampled points).
+**Phase II** started from an independent critical review of Phase I in the rendered product, run with realistic data (a 9,000-row lap) rather than only the 101-row sample. That review found:
 
-## 2. Correctness issues found and fixed
+- **One false claim:** Phase I said "every sample is drawn" in the charts.
+- **One fabricated statistic:** a simulated driver rank on the dashboard.
+- **Several issues that only appear with real data**, such as the metric bar clipping at 1440 px once a reference lap is loaded.
 
-These were discovered during the audit/implementation and are more than visual:
+Phase II fixed these, gave every secondary page a dedicated design pass, and created an ownable landing identity (a real telemetry trace and numbered chapters). It also cut first-load JS on every non-Academy route **below the original baseline**.
 
-| Issue | Impact | Fix |
-|---|---|---|
-| Speed lane re-scaled normalised data by a fixed 300 | Axis and cursor readout showed wrong km/h (e.g. 300 for a 270 km/h lap) | Chart reads physical `rawData` supplied by the analyser |
-| Δ lane plotted normalised 0–1 values as seconds | Delta axis/readout meaningless | Same — physical seconds from `rawData` |
-| Traces decimated to every 3rd point + Catmull-Rom spline | Short brake spikes could vanish; splines overshoot 0–100 % | Exact polylines; per-pixel min/max only when samples exceed pixels |
-| Diagnostic mode drew the user's own lap as "reference" | Implied a comparison that did not exist | Reference trace hidden when no real reference |
-| Unrecognised track rendered with Monza's official outline and labelled "MONZA 5.79 km" | Mislabelled every unknown-track lap, including the built-in sample | Official outlines only for recognised tracks; "Unknown track · schematic outline" label |
-| Track-map legend read "slow → braking"; reference line labelled "Optimal" | Legend did not match the encoding (speed / max speed); "optimal" overstated a reference lap | "Speed: slow → fast", "Reference" |
-| Every insight labelled "Line" | Segment insights have no `category`; lookup always fell back | Category derived from insight `type` |
-| Academy streak hard-coded to 3 days | Fabricated statistic shown to every visitor | Real driving streak from local lap history |
-| Cursor HUD inserted above charts on hover | Layout shift moved the chart under the pointer | HUD overlaid inside the chart column |
-| Landing sections `opacity:0` until observed | Invisible without JS / slow hydration / print | Visible by default; only below-fold blocks animate |
+The analytical engine is untouched. `lib/telemetry/{analyzer,parser,delta,diagnostics,segments,…}`, `lib/patterns`, the types and the API routes are identical to baseline. Two things in the data path changed, both display-only: chart resolution, and a raw-sample envelope used only for drawing.
 
-## 3. What changed, by area
+## 2. Phase II — investigated questions
 
-### Foundation
-- **Tokens** (`app/globals.css`): neutral graphite ramp, brand accent, semantic surfaces/text/lines, status colours distinct from the brand, telemetry channel colours, 4 px spacing scale, radius, motion and focus tokens. Tailwind (`tailwind.config.ts`) resolves every colour to a token; legacy `zinc-*`/`lime-*` utilities are aliases, so ~500 existing class usages adopted the system without rewrites.
-- **Contrast**: muted text 4.1:1 → 6.0:1; 78 text usages of zinc-600/700 (2.6:1 / 1.8:1) promoted.
-- **Type**: 11 px floor (43 instances of 7–9 px removed), restrained tracking, `.apex-display/page-title/section-title/subsection-title/eyebrow/intro/label/value/unit`, global tabular mono.
-- **Shape/motion**: radius scale tightened (cards 12–24 px → 10 px), overshoot springs and 10 s Ken Burns removed, global reduced-motion contract.
-- **Primitives**: `Button` with `buttonVariants` for links, `Badge` (sentence case), `Card`, `StatCard`, single `Brand` mark (replaced four ad-hoc "AP" tiles), `useDialog`, `useElementWidth`, `lib/ui/chartTheme.ts`.
+### 2.1 "Every sample is rendered" vs "300 → 600 points"
 
-### App shell
-Grouped sidebar (Analyse / Learn / Reference), uniform items with an accent rail for the active page (the glowing "Telemetry" pill is gone), quiet header with lap status, segmented language switch, profile link without nested `<button>`, skip link, focusable `main`.
+- **Finding:** the Phase I claim was **inaccurate**. `buildChartChannels` → `resampleByDistance` linearly interpolates each lap at N evenly spaced distances. The chart drew every *interpolated* point. On real exports (60–100 Hz → 6–10k rows) about 90 % of samples were never drawn, and a single-sample event between grid points disappeared at N = 300 **and** N = 600. Raising N only lowers the odds of losing an event; it doesn't guarantee anything.
+- **Fix (display only):** `lib/telemetry/display.ts` builds, for each of the 600 aligned points, the min and max of all raw samples whose distance falls in that point's bin. The chart draws through those extremes in recorded order, and merges bins per pixel by min-of-min / max-of-max. The cursor readout still shows the interpolated value at that distance.
+- **Evidence:** `npm run test:charts` checks four things:
+  1. The 600-point grid alone loses an 85 % single-sample brake spike. This documents the original issue.
+  2. With the envelope, the brake spike, a throttle lift and a speed dip all survive, and every one of 9,000 raw samples lies within its bin's envelope.
+  3. The envelope never exceeds recorded extremes.
+  4. `buildChartChannels` output is byte-identical with and without the envelope step.
 
-### Telemetry workspace
-Toolbar (breadcrumb, file, sample badge, Reset, New lap) · grouped metric bar with consistent label/value styles, neutral lap time, signed delta with arrow, measured vs derived labelling · status-tinted score arcs with neutral numbers · channel chips · exact telemetry chart with keyboard scrubbing and `aria-live` readout · delta chart with CVD-safe encoding · ARIA tabs (arrow keys) · findings as observation → evidence → what it means → try on your next lap → Academy deep link · overlaid cursor HUD · sample-data banner.
+  A browser check on the production build measures the spike as a 54 px vertical stroke in the live brake lane.
+- The landing copy now says "Every recorded sample represented — nothing smoothed".
 
-### Upload & onboarding
-Two-column screen: drop zone (keyboard-operable button, drag-depth tracking), clearly labelled sample action, latest desktop uploads with inline failure state; requirements panel (required/optional channels, minimum samples, alias matching), where to find files per simulator, and what happens next — including an accurate note that recognised-track laps may be contributed to the community reference pool. Errors map to specific guidance (missing channel / invalid JSON / too short / generic) with "Choose another file". Processing state is a determinate step list in a `role="status"` region.
+### 2.2 First-load JavaScript
 
-### Post-analysis summary
-Now a real modal dialog: `role="dialog"`, `aria-modal`, labelled title, initial focus on the primary action, Tab trap, Escape and backdrop close, scroll lock, focus return. Values neutral; issue priority shown by an edge marker, not tinted boxes; emoji replaced with an icon.
+- **Profiled:** the shared chunk with the i18n catalogs was **134 kB gzipped on every route**. 46 % of the catalog is Academy lesson text, which only `/academy` renders. Phase I/II's own copy additions were ~6–8 kB of it.
+- **Fix:** lesson bodies moved to `messages/catalog/academy/*` and are registered by `shared/i18n/academy.ts`, which only the Academy page imports. Module titles, module descriptions and lesson titles stay in core, because the landing page, insights and dashboard display them. The translator rebuilds its index deterministically and never mutates the imported JSON.
+- **Correctness:** every catalog string (source/en/ru, plus filled templates and keys) translated the same in both languages before and after the split: **13,460 translations, 0 differences**. `test:i18n` now checks parity per catalog and that each key lives in exactly one catalog. In the browser, a client-side navigation into Academy renders an English lesson with no untranslated Russian.
 
-### Academy
-Neutral module cards with a three-step level meter; accent only for the selected module and the next lesson; ARIA filter group; lesson list as an ordered list; real streak; `?module=` deep links.
+| First-load JS (kB) | Baseline | Phase I | **Phase II** |
+|---|---:|---:|---:|
+| `/` | 234 | 246 | **205** |
+| `/telemetry` | 292 | 308 | **266** |
+| `/dashboard` | 262 | 269 | **228** |
+| `/sessions` | 230 | 238 | **196** |
+| `/download` | 230 | 239 | **196** |
+| `/tracks` | 244 | 252 | **210** |
+| `/cars` | 238 | 245 | **204** |
+| `/profile` | 253 | 261 | **220** |
+| `/academy` | 258 | 266 | 270 |
 
-### Download
-Product presentation with what-it-does list, release card with distinct states (loading / no build / fetch failure / available), system requirements, timeline-style setup steps, compatibility table, web-workspace fallback. Fixed: redirect-based errors are now distinguished, and the unconsumed redirect body is cancelled.
+### 2.3 Sample-lap processing latency
 
-### Landing
-Hero with one headline hierarchy and a factual spec strip (simulators, formats, languages, access) · product showcase (existing sample-data demo, restyled, channel colours aligned with the workspace) · workspace section using a real screenshot of the product with the built-in sample · connected three-step workflow · Academy section built from the real module list (server component passes only a summary) · Desktop section · project background (no external validation claimed) · final CTA · four-column footer.
+- **Profiled before optimising** (CDP CPU profiles at 4× throttle, and stage timing in Node).
+  - On the sample lap, the largest self-time was `translateText` (114 ms): uncached regex matching against hundreds of templates on every render.
+  - On a 9k-row lap, parse ≈ analyse ≈ 25 ms each unthrottled. ×4 throttle plus cold JIT put ~340–420 ms into a single task.
+- **Fixes:**
+  - A bounded per-language memo for `translateText`. It's safe because the function is pure over static catalogs, and the memo is cleared whenever a catalog registers.
+  - Yields to the main thread between analysis stages, each followed by the existing cancellation check. The upload-lifecycle test still passes unchanged.
+- **Web Worker:** evaluated and not adopted. Worker bootstrap plus structured-clone of 9k rows would cost about as much as the computation it offloads.
 
-## 4. Validation
+## 3. Phase II — what changed
+
+- **Secondary pages.** Shared `PageHeader`/`AppPage`/`SectionHeading`.
+  - **Dashboard:** rebuilt around the latest analysis (measured vs derived metrics), recent laps, progress and the next step. The fabricated rank is removed, and lap-time change only compares laps on the same track.
+  - **Sessions:** header actions, a stats strip, a segmented filter, skeleton loading, an empty state that offers both upload paths, and the dead "Download" button fixed.
+  - **Tracks/Cars:** the catalog CSS module is now tokenised (no hard-coded palette, radii on the scale) and uses the shared header.
+  - **Profile:** an identity header, a note that data stays in this browser, a score trend in neutral ink, and a confirmation before delete.
+  - **Onboarding:** now an accessible dialog.
+- **Landing.**
+  - The hero signature draws the built-in sample lap's real speed/throttle/brake traces (parsed on the server, labelled as sample).
+  - A numbered chapter system (01 Platform → 06 Project) runs through all sections.
+  - The product screenshot is full-width.
+  - Hero copy is visible on first paint, so the headline is now the LCP element.
+- **Workspace.**
+  - The metric bar fits at 1440 px with a reference lap: the reference time sits under the lap time, and cells no longer shrink.
+  - Zero deltas are written as `±0.000`.
+  - The sample note sits inline in the toolbar on wide screens.
+  - The empty-plan subtitle ("Top-0") is fixed.
+- **Microinteractions.** A tab indicator that grows in, 1 px pressed states on buttons and chips, and CSS tooltips (hover and keyboard focus) on icon-only controls. All of it follows the reduced-motion contract.
+- **Accessibility.** The onboarding dialog, and scrollable tables that are now keyboard-focusable labelled regions.
+
+## 4. Validation (final production build, Chromium)
 
 | Check | Result |
 |---|---|
-| `npm run test:i18n` | Pass — 2,114 catalog entries (1,962 baseline + 152 new `ds.*`), all 29 lessons |
-| `scripts/test-upload-lifecycle.cjs` | Pass |
-| `tsc --noEmit` | Pass |
-| ESLint | Previously unconfigured (interactive prompt). Added `.eslintrc.json` (`next/core-web-vitals`): **0 errors**, 5 warnings — all in pre-existing files (`LiveTrackMap`, `TrackHeatmap`, `TrackRenderer`) |
 | `next build` | Pass |
-| Browser functional checks (Playwright, production build) | **16/16 pass**: missing-channel and invalid-JSON errors are specific; valid CSV upload opens the dialog; initial focus, Tab trap, Escape; user laps not flagged as sample; keyboard chart scrub announces values in physical units; speed axis in km/h; ARIA tab arrow keys; Academy deep link; mobile nav open/Escape; skip link first; language switch; no page errors |
-| Screenshot sweep | 10 routes/states × 7 viewports (EN) + 3 viewports (RU): no horizontal overflow, no console errors (see §7 for the sweep caveat) |
+| `tsc --noEmit` | Pass |
+| ESLint (`next/core-web-vitals`) | 0 errors; 5 warnings, all in pre-existing files untouched by the overhaul |
+| `npm run test:i18n` | Pass — 2,179 entries across both catalogs, all 29 lessons |
+| `npm run test:charts` | Pass (new) |
+| `scripts/test-upload-lifecycle.cjs` | Pass (unchanged test) |
+| Browser journeys, Phase I suite | 16/16 — upload errors, dialog focus/trap/Escape, keyboard chart scrub in physical units, ARIA tabs, Academy deep link, mobile nav, skip link, language switch, no page errors |
+| Browser journeys, Phase II suite | 13/13 — spike visible in live chart, dashboard after a real upload (client-side navigation), no rank shown, onboarding dialog + Escape, profile create, delete confirmation and cancel, Sessions empty-state links, tooltip on keyboard focus, Russian after switch, no page errors |
+| Screenshot sweep | 110 captures, 10 routes/states × 7 viewports EN + 3 RU: no horizontal overflow, no console errors |
+| Equivalence of translation output | 13,460 / 13,460 identical |
 
-### Accessibility (axe-core 4.10, WCAG 2.0/2.1/2.2 A+AA rules, 1440×900, EN)
+Two journey checks failed on their first run. Both were test-script errors (one waited too briefly; one checked the wrong route) and were corrected. No product change was needed for them.
 
-| State | Before | After |
-|---|---:|---:|
-| `/` | 0 | 0 |
-| `/telemetry` (upload) | 5 | 0 |
-| `/telemetry` (summary dialog open) | 14 | 0 |
-| `/telemetry` (analysis) | 6 | 0 |
-| `/academy` | 6 | 0 |
-| `/dashboard` | 7 | 0 |
-| `/sessions` | 5 | 0 |
-| `/download` | 0 | 0 |
-| **Total** | **43** | **0** |
+### Accessibility (axe-core 4.10, WCAG 2.0/2.1/2.2 A + AA rules)
 
-Before-violations were colour contrast, unnamed profile button/link, small target, and an unnamed progress bar. Automated checks cover a subset of WCAG; manual keyboard checks are listed above. Screen-reader testing with a real AT was not performed.
+| | Baseline | Phase I | **Phase II** |
+|---|---:|---:|---:|
+| States audited | 8 | 8 | **52** (9 routes + onboarding, summary dialog, analysis and dashboard-with-history states; EN/RU × 1440/390) |
+| Violations | 43 | 0 | **0** |
 
-### Performance (production build, Chromium, 4× CPU throttle, 10 Mbps / 40 ms, median of 3 per run)
+Phase II's wider sweep first found 4 violations, two keyboard-unreachable scrollable tables on mobile, each in EN and RU. Both were fixed before the final run.
 
-| Route | LCP before | LCP after (two runs) | CLS before → after |
-|---|---|---|---|
-| `/` | 516 ms | 540 / 628 ms | 0 → 0 |
-| `/telemetry` | 416 ms | 432 / 480 ms | 0.001 → 0 |
-| `/academy` | 472 ms | 464 / 520 ms | 0.001 → 0 |
+### Performance (interleaved baseline / Phase I / Phase II, 4× CPU, 10 Mbps / 40 ms, median of 5)
 
-LCP stays far below the 2.5 s target; run-to-run variance on this shared machine (~±15 %) is larger than the before/after difference, so no regression or improvement is claimed. CLS is 0 everywhere after the cursor-HUD fix.
+| Metric | Baseline | Phase I | **Phase II** |
+|---|---:|---:|---:|
+| LCP `/` | 524 ms | 564 ms | 552 ms |
+| LCP `/telemetry` | 428 ms | 448 ms | 444 ms |
+| LCP `/academy` | 432 ms | 484 ms | 484 ms |
+| LCP `/dashboard` | 428 ms | 428 ms | 428 ms |
+| CLS (all routes) | ≤ 0.001 | 0 | 0 |
+| 9k-row lap: longest main-thread task | 377 ms | 360 ms | **151 ms** |
+| 9k-row lap: slowest input event during processing | 96 ms | 104 ms | **56 ms** |
+| Sample lap: click event duration | 72 ms | 88 ms | **64 ms** |
+| Sample lap: longest task | 176 ms | 206 ms | 233 ms |
 
-Sample-lap interaction (click → next paint, Event Timing, 4× throttle): 344 ms before; 360 ms and 120 ms in the two after runs. This is dominated by the synchronous parse/analysis path (unchanged, out of scope) and **cannot be said to meet the 200 ms INP target reliably**. Local lab numbers are not field data.
-
-First-load JS: routes grew 7–16 kB (e.g. `/telemetry` 292 → 308 kB, `/` 234 → 246 kB). Most of the shared growth is the 152 new bilingual catalog entries, because the existing i18n design statically imports all catalogs into every route. The landing page avoids shipping Academy lesson text by summarising modules on the server. The product screenshot is lazy-loaded WebP (36–75 kB).
+- **LCP** is within run-to-run noise (about ±40 ms on this shared machine) and far below 2.5 s.
+- **Sample lap longest task:** it grew. It is now the React render of a richer workspace, not computation, and the interaction itself (64 ms) stays under 200 ms. These are lab numbers on one machine, not field data.
 
 ## 5. Screenshots
 
-`docs/screenshots/before/` and `docs/screenshots/after/` contain 22 matched pairs (JPEG, 960 px / 390 px wide, long pages cropped at 4200 px) for Home, Telemetry upload, Telemetry analysis (sample), Academy, Download and Dashboard at 1440×900 and 390×844 in English, and the same minus Dashboard in Russian. File names match across folders. The full raw sets (220 PNGs) were produced locally by the capture harness and are not committed.
+`docs/screenshots/{baseline,phase1,phase2}/` hold 34 matched states each, reduced to JPEG 960/390 px wide with long pages cropped at 3,600 px:
 
-## 6. Scorecard (self-assessed, evidence-based)
+- **Routes:** Home, Telemetry (upload and sample analysis), Dashboard, Sessions, Academy, Tracks, Cars, Profile, Download.
+- **Viewports:** 1440×900 and 390×844.
+- **Languages:** English and Russian (Russian omits Tracks/Cars/Profile).
 
-| Category | Max | Score | Evidence / remaining weakness |
-|---|---:|---:|---|
-| Visual quality & brand | 15 | 13 | Consistent dark system, accent discipline, real product imagery. Hero still relies on a third-party photo; Tracks/Cars/Profile not re-composed. |
-| Design-system consistency | 15 | 13 | One token source, aliased utilities, documented primitives. Many components still use inline utility markup rather than primitives; desktop app not aligned. |
-| Typography & hierarchy | 10 | 9 | 11 px floor, defined scale, tabular data. Some lesson-stage components keep legacy caps/mono styles. |
-| User experience | 15 | 13 | Upload onboarding, specific errors, findings hierarchy, deep links, honest labels. No chart zoom/brush; mobile workspace still long. |
-| Telemetry & data viz | 15 | 14 | Exact traces, physical units, CVD-safe delta, keyboard scrubbing. Track-map speed scale is still a rainbow ramp. |
-| Responsive | 10 | 9 | No overflow 1920–375 px, EN/RU. Mobile metric bar collapses but remains dense. |
-| Accessibility | 10 | 9 | axe 43 → 0, dialog/tabs/skip link/keyboard chart. No real screen-reader pass; SVG track map not keyboard-operable. |
-| Motion & interaction | 5 | 5 | Token-driven, no bounce, reduced-motion contract, no layout shift on scrub. |
-| Performance | 5 | 3 | LCP/CLS flat and well under targets; JS +7–16 kB; sample interaction > 200 ms under 4× throttle (pre-existing). |
-| **Total** | **100** | **88** | Below the 95 target — see §7. |
+Note that baseline and Phase I Dashboard captures have local history from earlier steps in the same capture context. The full raw sets (330 PNGs) were produced by the capture harness and are not committed.
 
-## 7. Limitations and not verified
+## 6. Scorecard (self-assessed against observable evidence)
 
-- **Not reaching 95/100.** The largest gaps are structural, not cosmetic: per-route catalog size, the synchronous analysis interaction, and pages that inherit the system but were not re-composed (Tracks, Cars, Profile, lesson stages).
-- **Desktop (Tauri) app** audited at source level only; its UI was not changed or built here (requires Rust/Tauri; separate Tailwind config). `shared/i18n` `LanguageSwitch` styling changed and uses only classes valid in both configs; `npm run build` in `desktop/` was not run.
-- **Hover/active states** reviewed in source and spot-checked; not exhaustively screenshotted. Real devices, Safari and Firefox were not tested (Chromium only).
-- **GitHub releases** are unreachable from this sandbox, so the Download page was verified only in its "no release / fetch failed" states. The available-download state was reviewed in code.
-- **Screenshot sweep caveat:** one intermediate sweep ran against a stale server process and produced false 400 errors; it was discarded and re-run against a clean server. The `/download` route also exposed a real regression in that sweep (unconsumed redirect body), which was fixed before the final run.
-- **Fonts**: Manrope / IBM Plex Sans / IBM Plex Mono retained (already good Cyrillic coverage); not replaced.
+| Category | Max | Phase I | **Phase II** | Evidence / remaining weakness |
+|---|---:|---:|---:|---|
+| Visual quality & brand | 15 | 13 | **14** | Ownable signature (real telemetry trace), chapter system, every page on one structure. Hero still relies on a licensed third-party photograph; lesson-stage components not re-composed. |
+| Design-system consistency | 15 | 13 | **14** | Shared page structure, tokenised catalog module, onboarding aligned. Much markup still uses inline utilities rather than primitives; desktop (Tauri) UI not aligned. |
+| Typography & hierarchy | 10 | 9 | **9** | 11 px floor, consistent label/value system, no clipping at 1440 px. Lesson-stage components keep some legacy caps/mono styling. |
+| User experience | 15 | 13 | **14** | Dashboard IA, two-path empty states, delete confirmation, deep links, honest comparisons. No chart zoom/brush; mobile workspace remains long. |
+| Telemetry & data viz | 15 | 14 | **14** | Raw-sample fidelity now proven by test and live check. Phase I's 14 was too high given the false claim (it would have been 12). Track-map speed scale is still a rainbow ramp; no zoom. |
+| Responsive | 10 | 9 | **9** | 0 overflow across 7 viewports EN + 3 RU, 10 routes/states. Mobile metric bar stays dense; Chromium only. |
+| Accessibility | 10 | 9 | **9** | axe 0 across 52 states; dialogs, tabs, keyboard chart, focusable scroll regions, tooltips on focus. No screen-reader pass; SVG track map not keyboard-operable. |
+| Motion & interaction | 5 | 5 | **5** | Token motion, grow-in tab indicator, pressed states, no layout shift, reduced-motion contract, first-paint hero copy. |
+| Performance | 5 | 3 | **4** | −34 to −45 kB first-load JS vs Phase I on every non-Academy route (below baseline); real-lap long task 377 → 151 ms; LCP/CLS flat. Sample render task 233 ms; i18n still ~82 kB gz on every route. |
+| **Total** | **100** | 88 | **92** | Below the 95 target — see §7. |
+
+## 7. Limitations and what could not be verified
+
+- **95/100 not reached.** The remaining points need work that can't be closed honestly here:
+  - cross-engine verification (see below);
+  - a real screen-reader pass;
+  - chart zoom/brush and a keyboard-operable track map;
+  - a perceptual speed colour scale (a deliberate product decision, since users may know the current colours);
+  - migrating the remaining inline markup to primitives and aligning the desktop app.
+- **Firefox and WebKit: not tested.** Only Chromium is installed in this environment, and installing other Playwright browsers is not permitted. No claim is made about Firefox/Safari rendering or behaviour.
+- **Screen readers: not tested.** Only automated (axe) and keyboard checks were performed.
+- **Desktop (Tauri) app:** not built or changed. `desktop/` shares `shared/i18n`, whose public API (`translateText`, `LanguageSwitch`, `useCopy`) is unchanged. The desktop UI does not render Academy lessons, so the catalog split doesn't affect it. `npm run build` in `desktop/` was not run.
+- **GitHub Releases** are unreachable from this sandbox, so the Download page was verified in its "no release / fetch failed" states only.
+- **The built-in sample lap is synthetic demo data.** It ships with the app and is labelled as sample everywhere it appears, including the hero.
+- `lib/ranking/system.ts` still contains the simulated-rank computation. It is no longer displayed anywhere, and removing it was out of scope (non-visual logic).
 - `lib/academy/content.ts.bak` remains in the repository (out of scope).
 
 ## 8. Recommended next steps
 
-1. Split message catalogs per route (or lazy-load the legacy source map) to recover ~10–40 kB per route.
-2. Move telemetry parsing/analysis to a Web Worker to bring the sample/upload interaction under 200 ms.
-3. Add chart zoom/brush with synchronised track-map highlighting.
-4. Replace the rainbow speed scale with a perceptually uniform sequential ramp (needs a decision, since users may know the current colours).
-5. Re-compose Tracks, Cars and Profile with the same primitives; align the Tauri UI with the token file.
-6. Add Playwright visual-regression tests from the capture harness used here.
+1. Test in Firefox and Safari/WebKit and with VoiceOver/NVDA; fix whatever they surface.
+2. Chart zoom/brush with synchronised track-map highlighting; keyboard-operable track map.
+3. A perceptually uniform sequential speed scale (needs a product decision).
+4. Split remaining large catalog namespaces (`extra`, `analysis`) by route the same way, if field data shows bundle size matters.
+5. Move remaining inline component markup onto primitives; align the Tauri UI with the token file.
+6. Turn the capture harness into Playwright visual-regression tests.
+
+## 9. Recovering the branch (if GitHub access is still unavailable)
+
+All work is committed locally on `claude/apex-racing-design-overhaul-3kyyma`. Pushing from this session was refused with HTTP 403 because Claude has no access to `sfsa8042-art/apex-racing`. To recover:
+
+1. Reconnect GitHub at https://claude.ai/connect-github and install the Claude GitHub App on the repository (or ask a repository owner to).
+2. Push the branch from a session that has access: `git push -u origin claude/apex-racing-design-overhaul-3kyyma`.

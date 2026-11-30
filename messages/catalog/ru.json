@@ -1625,7 +1625,7 @@
   "ds.ws.view": "Вид рабочей области",
   "ds.ws.overview": "Обзор",
   "ds.ws.charts": "Графики",
-  "ds.ws.map": "Карта трассы",
+  "ds.ws.map": "Карта",
   "ds.ws.analysis": "Анализ",
   "ds.map.schematic": "Схематичный контур — трасса не распознана по имени файла",
   "ds.map.fromTelemetry": "км · форма по телеметрии",

@@ -98,3 +98,29 @@ None found. Every route rendered without console errors or horizontal overflow a
 3. Token system and accent discipline (1.8, 2.1–2.3).
 4. Workspace hierarchy and upload onboarding (1.7, 2.5–2.8).
 5. Landing composition, Academy/Download polish, motion (1.6, 2.11–2.13).
+
+---
+
+# Phase II — Independent critical review (2026-11-30)
+
+Reviewed the Phase I implementation in the rendered product (Chromium, production build) as a Creative Director and against real data rather than only the 101-row sample.
+
+## Findings
+
+| # | Sev | Finding | Evidence | Resolution |
+|---|---|---|---|---|
+| II.1 | P0 | **Chart fidelity claim was false.** Phase I drew every *resampled* point, but `buildChartChannels` interpolates at N evenly spaced distances, so single-sample events between grid points vanish on 60–100 Hz exports (6–10k rows). The landing page repeated the claim. | `npm run test:charts` assertion 1: an 85 % single-sample brake spike is absent from the 600-point grid | Distance-binned min/max envelope of raw samples drawn by the chart (display only); fidelity test; live-DOM check shows a 54 px spike |
+| II.2 | P0 | **Fabricated ranking on Dashboard.** `computeRank` simulates a population ("≈4,800 drivers") and shows "Top N %", inverted. | `lib/ranking/system.ts` | Removed from all UI |
+| II.3 | P1 | Dashboard compared lap time with the previous lap **on any track**. | `dashboard/page.tsx` | Only same recognised track |
+| II.4 | P1 | Secondary pages each had their own header grammar (lime caps eyebrows, counters in boxes, centred cards). | screenshots | Shared `PageHeader`/`AppPage`/`SectionHeading` |
+| II.5 | P1 | Dead control: "Download" button in the Sessions desktop hint had no action. | source | Link to `/download` |
+| II.6 | P1 | Onboarding overlay (first visit to Profile) had no dialog semantics and still used the old "AP" tile. | axe + keyboard | `useDialog`, brand mark |
+| II.7 | P1 | Metric bar clipped/overlapped at 1440 px with a reference lap (9k-row file). | screenshot | Reference folded under lap time; non-shrinking cells |
+| II.8 | P1 | i18n catalogs ≈ 134 kB gz on every route; 46 % is Academy lesson text used only on `/academy`. | chunk analysis | Route-loaded Academy catalog (−45 kB on every other route) |
+| II.9 | P1 | `translateText` regex matching dominated workspace render time (114 ms self time at 4× CPU). | CPU profile | Bounded per-language memo |
+| II.10 | P2 | Hero was a generic "photo + headline" composition showing no telemetry; sections all shared one eyebrow/title/intro rhythm. | creative review | Real sample-lap trace as hero signature; numbered chapter system |
+| II.11 | P2 | Product screenshot squeezed to ~680 px, unreadable. | screenshot | Full-width showcase |
+| II.12 | P2 | Profile deletion was one irreversible click. | source | Confirmation step |
+| II.13 | P2 | Hero text entrance animated from opacity 0, excluding the headline from LCP. | LCP element trace | Text visible on first paint |
+| II.14 | P2 | Horizontally scrollable tables not keyboard-focusable on mobile. | axe `scrollable-region-focusable` | Focusable labelled regions |
+| II.15 | P3 | "Top-0 improvement focus", zero deltas printed as "−0.000", Russian "4 машин". | real-data screenshots | Fixed |
