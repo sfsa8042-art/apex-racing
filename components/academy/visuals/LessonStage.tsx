@@ -179,7 +179,7 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       {lesson.visual && (
         <Reveal delay={200}>
           <p className="apex-label mb-1.5">{copy(lesson.visual.title)}</p>
-          <ConceptDiagram type={getDiagramType(lesson, "concept") as any} className="h-44" animated />
+          <ConceptDiagram type={getDiagramType(lesson, "concept") as any} className="h-60" animated />
           <p className="text-xs text-zinc-500 mt-2 text-center">{copy(lesson.visual.caption)}</p>
         </Reveal>
       )}
@@ -213,7 +213,7 @@ function MistakeStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
       </Reveal>
 
       <Reveal delay={160}>
-        <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-40" animated />
+        <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-52" animated />
         <p className="text-xs text-zinc-500 text-center mt-1.5 font-mono">{copy("ui.390")}</p>
       </Reveal>
 
@@ -264,8 +264,8 @@ function FixStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext"
       <Reveal delay={160}>
         <p className="apex-label mb-2">{copy("ui.397")}</p>
         <BeforeAfterSlider beforeLabel="Ошибка" afterLabel="Исправлено" beforeCost="−0.3с" afterGain="+0.3с" className="h-44">
-          <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-40 rounded-none border-0" animated={false} />
-          <ConceptDiagram type={getDiagramType(lesson, "fix") as any} className="h-40 rounded-none border-0" animated={false} />
+          <ConceptDiagram type={getDiagramType(lesson, "mistake") as any} className="h-48 rounded-none border-0" animated={false} />
+          <ConceptDiagram type={getDiagramType(lesson, "fix") as any} className="h-48 rounded-none border-0" animated={false} />
         </BeforeAfterSlider>
       </Reveal>
 
@@ -315,7 +315,7 @@ function ProofStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNex
       </Reveal>
 
       <Reveal delay={80}>
-        <ConceptDiagram type="delta_explained" className="h-44" animated />
+        <ConceptDiagram type="delta_explained" className="h-56" animated />
         <p className="text-xs text-zinc-500 text-center mt-2">{copy("ui.411")}</p>
       </Reveal>
 

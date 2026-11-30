@@ -96,10 +96,54 @@ function ModuleCard({
 }
 
 // ─── LESSON LIST inside module ────────────────────────────────────────────────
+// ─── ROADMAP: every module in learning order, grouped by level ───────────────
+function Roadmap({ selectedId, progress, onSelect }: { selectedId: string; progress: AcademyProgress; onSelect: (m: ModuleContent) => void }) {
+  const copy = useCopy();
+  const tiers = (["beginner", "intermediate", "advanced"] as const)
+    .map(tier => ({ tier, mods: ACADEMY_MODULES.filter(m => m.tier === tier) }))
+    .filter(g => g.mods.length);
+  return (
+    <nav aria-label={copy("ds.ac.roadmap")} className="border-b border-line px-4 pb-5 pt-5 sm:px-8">
+      <p className="apex-label mb-3">{copy("ds.ac.roadmap")}</p>
+      <ol className="flex items-start gap-3 overflow-x-auto pb-1">
+        {tiers.map(({ tier, mods }, gi) => (
+          <li key={tier} className="flex min-w-0 shrink-0 flex-col">
+            <span className="mb-2 flex items-center gap-1.5 text-2xs text-zinc-400"><TierMeter tier={tier} />{copy(TIER_LABEL[tier])}</span>
+            <ol className="flex items-center">
+              {mods.map((m, i) => {
+                const done = getModuleCompletedCount(progress, m.id, m.lessons.length);
+                const frac = m.lessons.length ? done / m.lessons.length : 0;
+                const sel = m.id === selectedId;
+                return (
+                  <li key={m.id} className="flex items-center">
+                    {i > 0 && <span aria-hidden="true" className={cn("h-px w-3 sm:w-4", frac > 0 ? "bg-zinc-500" : "bg-zinc-800")} />}
+                    <button type="button" onClick={() => onSelect(m)} aria-current={sel ? "step" : undefined}
+                      aria-label={`${copy("ui.003")}${m.number} · ${copy(m.title)} · ${done}/${m.lessons.length}`} data-tip={copy(m.title)}
+                      className={cn("relative flex h-9 w-9 items-center justify-center rounded-full font-mono text-[11px] tabular-nums transition-colors",
+                        sel ? "text-zinc-50" : "text-zinc-400 hover:text-zinc-100")}>
+                      <svg aria-hidden="true" viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
+                        <circle cx="18" cy="18" r="15.5" fill={sel ? "#18181b" : "#09090b"} stroke={sel ? "#a3e635" : "#3f3f46"} strokeWidth={sel ? 1.75 : 1} />
+                        {frac > 0 && <circle cx="18" cy="18" r="15.5" fill="none" stroke={frac >= 1 ? "#d4d4d8" : "#a1a1aa"} strokeWidth="2.5"
+                          strokeDasharray={`${frac * 97.4} 97.4`} />}
+                      </svg>
+                      <span className="relative">{m.number}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            {gi < tiers.length - 1 && <span aria-hidden="true" className="sr-only">→</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 function LessonList({
-  module, progress, onStart,
+  module, progress, onStart, onSelectModule,
 }: {
-  module: ModuleContent; progress: AcademyProgress; onStart: (lesson: LessonContent) => void;
+  module: ModuleContent; progress: AcademyProgress; onStart: (lesson: LessonContent) => void; onSelectModule: (m: ModuleContent) => void;
 }) {
   const copy = useCopy();
   const col  = MCOL[module.color] ?? MCOL.zinc;
@@ -109,6 +153,7 @@ function LessonList({
 
   return (
     <div className="mx-auto w-full max-w-4xl flex flex-col lg:min-h-full">
+      <Roadmap selectedId={module.id} progress={progress} onSelect={onSelectModule} />
       {/* Module header */}
       <div className="px-4 pb-2 pt-6 sm:px-8 sm:pt-10">
         <div className="flex items-start gap-3 mb-4">
@@ -131,45 +176,43 @@ function LessonList({
       {nextLesson && <div className="flex flex-col gap-3 border-b border-line px-4 pb-6 pt-4 sm:flex-row sm:items-center sm:px-8"><Button size="lg" onClick={() => onStart(nextLesson)}>{copy(done === module.lessons.length ? "Review module" : done > 0 ? "Continue learning" : "Start learning")}<ChevronRight size={16} aria-hidden="true"/></Button><p className="text-sm text-zinc-400">{copy("Next lesson")}: <span className="text-zinc-200">{copy(nextLesson.title)}</span></p></div>}
       <h3 className="apex-label px-4 pb-2 pt-6 sm:px-8">{copy("ds.ac.lessonsIn")}</h3>
       {/* Lessons */}
-      <ol className="px-4 pb-10 sm:px-8 space-y-2">
+      <ol className="px-4 pb-10 sm:px-8">
         {module.lessons.map((lesson, i) => {
           const lessonDone = progress.completedLessons[module.id]?.includes(lesson.id) ?? false;
           const isNext = !lessonDone && (i === 0 || (progress.completedLessons[module.id]?.includes(module.lessons[i-1].id)));
+          const practice = lesson.type !== "theory";
+          const last = i === module.lessons.length - 1;
           return (
-            <li key={lesson.id}><button type="button" onClick={() => onStart(lesson)}
-              className={cn(
-                "w-full text-left rounded-xl border p-4 transition-colors group",
-                lessonDone ? "border-zinc-800 bg-transparent hover:bg-surface-1" : isNext
-                  ? "border-lime-400/30 bg-surface-1 hover:bg-surface-2"
-                  : "border-zinc-800 bg-surface-1 hover:border-zinc-700 hover:bg-surface-2",
-              )}>
-              <div className="flex items-center gap-3">
-                <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                  lessonDone ? "bg-emerald-400/10 text-emerald-300" : isNext ? "bg-lime-400/10 text-lime-400" : "bg-zinc-800 text-zinc-400")}>
-                  <LessonTypeGlyph type={lesson.type} done={lessonDone} size={15} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="apex-label">
-                      {copy(lesson.type === "theory" ? "ТЕОРИЯ" : lesson.type === "exercise" ? "УПРАЖНЕНИЕ" : "ЗАДАНИЕ")}
-                    </span>
-                    <span className="text-xs font-mono text-zinc-400">{copy(lesson.durationMin)} {copy(" мин")}</span>
+            <li key={lesson.id} className="relative grid grid-cols-[32px_minmax(0,1fr)] gap-4">
+              {/* Rail */}
+              <span aria-hidden="true" className="relative flex justify-center">
+                {!last && <span className="absolute bottom-0 top-9 w-px bg-zinc-800" />}
+                <span className={cn("relative mt-4 flex h-8 w-8 items-center justify-center font-mono text-[11px] tabular-nums",
+                  practice ? "rounded-md" : "rounded-full",
+                  lessonDone ? "bg-zinc-800 text-zinc-300" : isNext ? "border border-lime-400 bg-zinc-950 text-zinc-50" : "border border-zinc-700 bg-zinc-950 text-zinc-400")}>
+                  {lessonDone ? <CheckCircle size={14} /> : String(i + 1).padStart(2, "0")}
+                </span>
+              </span>
+              <button type="button" onClick={() => onStart(lesson)}
+                className={cn("group my-1 w-full rounded-lg px-4 py-3.5 text-left transition-colors",
+                  isNext ? "bg-surface-1 hover:bg-surface-2" : "hover:bg-surface-1")}>
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className={cn("inline-flex items-center gap-1.5", practice ? "rounded border border-zinc-600 px-1.5 py-px text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-200" : "apex-label")}>
+                        <LessonTypeGlyph type={lesson.type} done={false} size={12} />
+                        {copy(lesson.type === "theory" ? "ТЕОРИЯ" : lesson.type === "exercise" ? "УПРАЖНЕНИЕ" : "ЗАДАНИЕ")}
+                      </span>
+                      <span className="font-mono text-xs text-zinc-500">{copy(lesson.durationMin)} {copy(" мин")}</span>
+                      {isNext && <span className="font-mono text-2xs uppercase tracking-[0.06em] text-lime-400">{copy("Next lesson")}</span>}
+                    </div>
+                    <p className={cn("text-[15px] font-medium leading-snug", lessonDone ? "text-zinc-400" : "text-zinc-100")}>{copy(lesson.title)}</p>
+                    {isNext && !lessonDone && <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-zinc-400">{copy(lesson.hook)}</p>}
                   </div>
-                  <p className={cn("text-sm font-medium leading-snug",
-                    lessonDone ? "text-zinc-400" : "text-zinc-200")}>{copy(lesson.title)}</p>
-                  {isNext && !lessonDone && (
-                    <p className="text-[13px] text-zinc-400 mt-1 line-clamp-1">{copy(lesson.hook)}</p>
-                  )}
+                  <ChevronRight size={16} aria-hidden="true" className={cn("shrink-0 transition-transform group-hover:translate-x-0.5", isNext ? "text-zinc-200" : "text-zinc-600")} />
                 </div>
-                <div className="shrink-0">
-                  {lessonDone
-                    ? <CheckCircle size={16} className="text-emerald-300" aria-hidden="true"/>
-                    : isNext
-                    ? <ChevronRight size={16} className="text-lime-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true"/>
-                    : <ChevronRight size={16} className="text-zinc-600" aria-hidden="true"/>}
-                </div>
-              </div>
-            </button></li>
+              </button>
+            </li>
           );
         })}
       </ol>
@@ -369,6 +412,7 @@ export default function AcademyPage() {
             module={selectedMod}
             progress={progress}
             onStart={lesson => setActiveLessonState({ module: selectedMod, lesson })}
+            onSelectModule={setSelectedMod}
           />
         ) : (
           <EmptyState onPickModule={() => setSelectedMod(ACADEMY_MODULES[0])} progress={progress}/>

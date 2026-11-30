@@ -1816,5 +1816,6 @@
   "ds.db.pg.qualNoCar": "Only laps at {0} are compared. The files do not name a car, so different cars may be mixed.",
   "ds.db.pg.needTitle": "Progress appears after two laps on the same circuit",
   "ds.db.pg.needBody": "APEX only compares laps it can match: the same circuit, recognised from the file name, and the same car when the file names one. Laps on other or unrecognised tracks are kept in your history but not compared.",
-  "ds.db.pg.needCount": "In this browser: {0} laps, {1} on a recognised circuit"
+  "ds.db.pg.needCount": "In this browser: {0} laps, {1} on a recognised circuit",
+  "ds.ac.roadmap": "Learning roadmap"
 }
