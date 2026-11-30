@@ -60,6 +60,7 @@ export function ProgressBar({
           )}
           style={{ width: `${percent}%` }}
           role="progressbar"
+          aria-label={copy(label ?? "ds.progress")}
           aria-valuenow={Math.round(percent)}
           aria-valuemin={0}
           aria-valuemax={100}

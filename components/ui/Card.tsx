@@ -21,10 +21,10 @@ export function Card({ children, className, hoverable = false, accent = false, p
   return (
     <div
       className={cn(
-        "rounded-xl border border-zinc-800 bg-zinc-900",
+        "rounded-xl border border-line bg-surface-1",
         paddingClasses[padding],
-        hoverable && "cursor-pointer transition-all duration-150 hover:border-zinc-700 hover:bg-zinc-800/60",
-        accent && "border-lime-400/30",
+        hoverable && "cursor-pointer transition-colors hover:border-line-strong hover:bg-surface-2",
+        accent && "border-lime-400/25",
         className
       )}
     >
@@ -57,11 +57,9 @@ export function CardTitle({ children, className, label }: CardTitleProps) {
   return (
     <div className={className}>
       {label && (
-        <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-0.5">
-          {copy(label)}
-        </p>
+        <p className="apex-label mb-1">{copy(label)}</p>
       )}
-      <h3 className="text-sm font-medium text-zinc-100">{children}</h3>
+      <h3 className="text-sm font-semibold text-zinc-100">{children}</h3>
     </div>
   );
 }

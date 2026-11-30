@@ -37,9 +37,9 @@ const LEVEL_THRESHOLDS: Record<DriverLevel, number> = {
 const LEVELS: DriverLevel[] = ["Rookie", "Amateur", "Intermediate", "Advanced", "Pro", "Elite"];
 
 const LEVEL_COLORS: Record<DriverLevel, string> = {
-  Rookie:       "#6b7280",
-  Amateur:      "#3b82f6",
-  Intermediate: "#8b5cf6",
+  Rookie:       "#a9a9b2",
+  Amateur:      "#60a5fa",
+  Intermediate: "#a78bfa",
   Advanced:     "#f59e0b",
   Pro:          "#ef4444",
   Elite:        "#a3e635",

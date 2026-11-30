@@ -4,9 +4,10 @@ Telemetry coaching for sim racers.
 
 ## Design system (web)
 
-- Fonts: Manrope (display), IBM Plex Sans (body), IBM Plex Mono (data)
-- Accent: lime `#a3e635` on zinc-950; semantic red/amber only
-- Shared utilities: `.apex-eyebrow`, `.apex-page-title`, `.apex-intro`, `.apex-section-title`
+- Tokens: `app/globals.css` (colour, spacing, radius, motion, telemetry channels) → `tailwind.config.ts`
+- Fonts: Manrope (display), IBM Plex Sans (body), IBM Plex Mono (data, tabular)
+- Accent: APEX lime reserved for primary actions, active and selected states
+- Docs: [`docs/design-system.md`](docs/design-system.md) · audit: [`docs/design-audit.md`](docs/design-audit.md) · report: [`docs/design-overhaul-report.md`](docs/design-overhaul-report.md)
 
 ## Deploy to Netlify (5 minutes)
 

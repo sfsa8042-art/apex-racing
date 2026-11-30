@@ -39,7 +39,7 @@ export function TrackMap({ trackId = "monza", activeCorner, className, userLine 
   if (!layout) {
     return (
       <div className={cn("rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center", className)}>
-        <p className="text-xs text-zinc-600 font-mono">{copy("ui.530")}</p>
+        <p className="text-xs text-zinc-500 font-mono">{copy("ui.530")}</p>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export function TrackMap({ trackId = "monza", activeCorner, className, userLine 
   return (
     <div className={cn("relative rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden", className)}>
       <div className="absolute top-3 left-3 z-10">
-        <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-600">{copy("ui.531")}</p>
+        <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500">{copy("ui.531")}</p>
         <p className="text-xs font-medium text-zinc-400 mt-0.5">{copy(layout.name)}</p>
       </div>
 
@@ -130,11 +130,11 @@ export function TrackMap({ trackId = "monza", activeCorner, className, userLine 
 
       {/* Legend */}
       <div className="absolute bottom-3 right-3 flex flex-col gap-1">
-        <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 font-mono">
+        <div className="flex items-center gap-1.5 text-2xs text-zinc-500 font-mono">
           <div className="w-5 h-1 rounded" style={{ background: SECTOR_COLORS[0] }} />{copy("ui.533")}</div>
-        <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 font-mono">
+        <div className="flex items-center gap-1.5 text-2xs text-zinc-500 font-mono">
           <div className="w-5 h-1 rounded" style={{ background: SECTOR_COLORS[1] }} />{copy("ui.534")}</div>
-        <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 font-mono">
+        <div className="flex items-center gap-1.5 text-2xs text-zinc-500 font-mono">
           <div className="w-5 h-1 rounded" style={{ background: SECTOR_COLORS[2] }} />{copy("ui.535")}</div>
       </div>
     </div>

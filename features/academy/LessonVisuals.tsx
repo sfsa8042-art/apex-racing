@@ -71,7 +71,7 @@ export function LessonVisuals({ module, lesson, className }: LessonVisualsProps)
     return (
       <div className={cn("rounded-xl border border-dashed border-zinc-700 bg-zinc-900/50 p-6 text-center", className)}>
         <p className="text-sm text-zinc-500 mb-1">{copy("ui.670")}</p>
-        <p className="text-xs text-zinc-600">{copy("ui.671")}</p>
+        <p className="text-xs text-zinc-500">{copy("ui.671")}</p>
         <a href="/telemetry"
           className="inline-flex items-center gap-1.5 mt-3 text-xs font-mono text-lime-400 hover:text-lime-300 transition-colors">
           {copy("ui.672")}</a>

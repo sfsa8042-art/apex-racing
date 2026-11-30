@@ -5,6 +5,7 @@ import { ArrowUpRight, Activity, CornerDownRight, Target } from "lucide-react";
 import { useCopy } from "@/context/LanguageContext";
 import samples from "./samplePedals.json";
 import styles from "./AnalysisPreview.module.css";
+import { BrandMark } from "@/components/ui/Brand";
 
 // Measured pedal values from the first two seconds of SAMPLE_REFERENCE_CSV.
 // The corner drawing is an explanatory schematic, not GPS from this file.
@@ -15,7 +16,7 @@ export function AnalysisPreview() {
   const path = (channel: "throttle" | "brake") => samples.map((row, i) => `${i ? "L" : "M"}${x(row.time)},${y(row[channel])}`).join(" ");
   return <section id="analysis-preview" className={styles.preview} aria-label={copy("Example analysis · demo data")}>
     <header className={styles.toolbar}>
-      <div className={styles.brand}><span className={styles.logo}>AP</span><strong>APEX</strong><span className={styles.divider}/><span>{copy("Lap analysis")}</span></div>
+      <div className={styles.brand}><BrandMark size={24} /><strong>APEX</strong><span className={styles.divider}/><span>{copy("Lap analysis")}</span></div>
       <span className={styles.demo}><span/>{copy("Demo data")}</span>
     </header>
     <div className={styles.heading}>
@@ -31,13 +32,13 @@ export function AnalysisPreview() {
           <path d="M38 216 L119 135 Q201 48 240 109 Q260 148 309 47" fill="none" stroke="#30343a" strokeWidth="44"/>
           <path d="M38 216 L119 135 Q201 48 240 109 Q260 148 309 47" fill="none" stroke="#15181b" strokeWidth="40"/>
           <path d="M38 216 L119 135 Q201 48 240 109 Q260 148 309 47" fill="none" stroke="#61666c" strokeWidth="1" strokeDasharray="4 7"/>
-          <path d="M38 216 L119 135 Q201 48 240 109 Q260 148 309 47" fill="none" stroke="#bef264" strokeWidth="3"/>
-          <circle cx="116" cy="138" r="22" fill="#bef264" fillOpacity=".08" stroke="#bef264" strokeOpacity=".25"/>
-          <circle cx="116" cy="138" r="12" fill="none" stroke="#bef264" strokeOpacity=".45"/>
-          <circle cx="116" cy="138" r="6" fill="#bef264" stroke="#10130b" strokeWidth="3"/>
+          <path d="M38 216 L119 135 Q201 48 240 109 Q260 148 309 47" fill="none" stroke="#e4e4e7" strokeWidth="2.5"/>
+          <circle cx="116" cy="138" r="22" fill="#a3e635" fillOpacity=".08" stroke="#a3e635" strokeOpacity=".3"/>
+          <circle cx="116" cy="138" r="12" fill="none" stroke="#a3e635" strokeOpacity=".5"/>
+          <circle cx="116" cy="138" r="6" fill="#a3e635" stroke="#09090b" strokeWidth="3"/>
           <path d="M123 134 L152 165 H230" stroke="#a1a1aa" fill="none"/>
-          <text x="158" y="184" fill="#e4e4e7" fontSize="12" fontFamily="monospace">{copy("Selected moment")}</text>
-          <text x="25" y="245" fill="#71717a" fontSize="10" fontFamily="monospace">{copy("Schematic illustration")}</text>
+          <text x="158" y="184" fill="#e4e4e7" fontSize="12" fontFamily="var(--font-mono), monospace">{copy("Selected moment")}</text>
+          <text x="25" y="245" fill="#71717a" fontSize="10" fontFamily="var(--font-mono), monospace">{copy("Schematic illustration")}</text>
         </svg>
         <p className={styles.mapNote}>{copy("Spot the input. Understand the technique.")}</p>
       </figure>
@@ -45,18 +46,18 @@ export function AnalysisPreview() {
         <figcaption><span>{copy("Pedal inputs")}</span><div><span className={styles.throttle}>● {copy("Throttle")}</span><span className={styles.brake}>● {copy("preview.brake")}</span></div></figcaption>
         <svg viewBox="0 0 560 235" role="img" aria-label={copy("Throttle and brake over the first two seconds of the sample file")}>
           {[0,50,100].map(value=><g key={value}><line x1="38" x2="526" y1={y(value)} y2={y(value)} stroke="#292c30"/><text x="2" y={y(value)+4} fill="#94999f" fontSize="11">{value}%</text></g>)}
-          <rect x={x(.35)} y="40" width="25" height="156" fill="#bef264" fillOpacity=".07"/>
-          <path d={`${path("throttle")} L526 196 H38 Z`} fill="#bef264" fillOpacity=".035"/>
-          <path d={path("throttle")} fill="none" stroke="#bef264" strokeWidth="2.5" strokeLinejoin="round"/>
-          <path d={path("brake")} fill="none" stroke="#f5a38e" strokeWidth="2.5" strokeLinejoin="round"/>
+          <rect x={x(.35)} y="40" width="25" height="156" fill="#a3e635" fillOpacity=".08"/>
+          <path d={`${path("throttle")} L526 196 H38 Z`} fill="#4ade80" fillOpacity=".035"/>
+          <path d={path("throttle")} fill="none" stroke="#4ade80" strokeWidth="2.5" strokeLinejoin="round"/>
+          <path d={path("brake")} fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinejoin="round"/>
           <line x1={x(.4)} x2={x(.4)} y1="40" y2="196" stroke="#d4d4d8" strokeOpacity=".5" strokeDasharray="3 5"/>
-          <circle cx={x(.4)} cy={y(80)} r="4" fill="#bef264" stroke="#101214" strokeWidth="2"/>
-          <circle cx={x(.4)} cy={y(5)} r="4" fill="#f5a38e" stroke="#101214" strokeWidth="2"/>
-          <rect x={x(.4)-28} y="9" width="56" height="25" rx="6" fill="#bef264" fillOpacity=".12" stroke="#bef264" strokeOpacity=".2"/>
-          <text x={x(.4)} y="26" textAnchor="middle" fill="#bef264" fontSize="12" fontFamily="monospace">0.4 {copy("s")}</text>
+          <circle cx={x(.4)} cy={y(80)} r="4" fill="#4ade80" stroke="#101214" strokeWidth="2"/>
+          <circle cx={x(.4)} cy={y(5)} r="4" fill="#f87171" stroke="#101214" strokeWidth="2"/>
+          <rect x={x(.4)-28} y="9" width="56" height="25" rx="4" fill="#e4e4e7"/>
+          <text x={x(.4)} y="26" textAnchor="middle" fill="#09090b" fontWeight="600" fontSize="12" fontFamily="var(--font-mono), monospace">0.4 {copy("s")}</text>
           {[0,.5,1,1.5,2].map(time=><text key={time} x={x(time)} y="222" fill="#94999f" fontSize="11" textAnchor="middle">{time.toFixed(1)} {copy("s")}</text>)}
         </svg>
-        <dl className={styles.readouts}><div><dt>{copy("Selected moment")}</dt><dd>0.4 <small>{copy("s")}</small></dd></div><div><dt>{copy("Throttle")}</dt><dd className={styles.throttle}>80<small>%</small></dd><span className={styles.meter} aria-hidden="true"><span style={{width:"80%",background:"#bef264"}}/></span></div><div><dt>{copy("preview.brake")}</dt><dd className={styles.brake}>5<small>%</small></dd><span className={styles.meter} aria-hidden="true"><span style={{width:"5%",background:"#f5a38e"}}/></span></div></dl>
+        <dl className={styles.readouts}><div><dt>{copy("Selected moment")}</dt><dd>0.4 <small>{copy("s")}</small></dd></div><div><dt>{copy("Throttle")}</dt><dd className={styles.throttle}>80<small>%</small></dd><span className={styles.meter} aria-hidden="true"><span style={{width:"80%",background:"#4ade80"}}/></span></div><div><dt>{copy("preview.brake")}</dt><dd className={styles.brake}>5<small>%</small></dd><span className={styles.meter} aria-hidden="true"><span style={{width:"5%",background:"#f87171"}}/></span></div></dl>
       </figure>
     </div>
     <div className={styles.insight}>

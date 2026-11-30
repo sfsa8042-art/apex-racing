@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useLang } from "@/context/LanguageContext";
 import { trackAngleLabel, trackPhotos } from "@/lib/catalog/trackPhotos";
@@ -85,7 +86,7 @@ export function TrackGallery({ trackId }: { trackId: string }) {
           <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>
         </span>
         <span className={styles.photoEdit}>
-          {lang === "ru" ? "Кадрирование и оптимизация WebP" : "Cropped and optimised as WebP"}
+          {lang === "ru" ? "Кадрирование и оптимизация WebP" : "Cropped and optimised as WebP"} · <Link href="/credits">{lang === "ru" ? "Все авторы" : "All credits"}</Link>
         </span>
       </figcaption>
     </figure>

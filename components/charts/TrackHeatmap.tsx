@@ -367,14 +367,14 @@ export function TrackHeatmap({
           <div key={i} className="w-5 h-2" style={{ background: color }} />
         ))}
         <div className="flex items-center gap-3 ml-2">
-          <span className="text-[9px] font-mono text-zinc-600">{copy("ui.529")}</span>
-          <span className="text-[9px] font-mono text-zinc-600">{copy("ui.190")}</span>
+          <span className="text-2xs font-mono text-zinc-500">{copy("ui.529")}</span>
+          <span className="text-2xs font-mono text-zinc-500">{copy("ui.190")}</span>
         </div>
       </div>
 
       {/* ── Track name ────────────────────────────────────────────────────── */}
       <div className="absolute top-3 left-4">
-        <p className="text-[9px] font-mono text-zinc-600 uppercase tracking-[0.2em]">
+        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">
           {copy(trackId.toUpperCase())}
         </p>
       </div>
@@ -383,7 +383,7 @@ export function TrackHeatmap({
       {worstCorner && (
         <div className="absolute top-3 right-4 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-400/10 border border-red-400/20">
           <div className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
-          <span className="text-[10px] font-mono text-red-400">
+          <span className="text-2xs font-mono text-red-400">
             {copy(worstCorner.segment.label)} −{copy((worstCorner.deltaMs / 1000).toFixed(3))}{copy("ui.106")}</span>
         </div>
       )}

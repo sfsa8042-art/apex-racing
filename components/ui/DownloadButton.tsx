@@ -4,6 +4,8 @@ import { useCopy } from "../../shared/i18n/react";
 import { useState, useEffect } from "react";
 import { Download, Monitor, Loader2, ChevronDown, ExternalLink, Shield, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/ui/Brand";
+import { Chapter } from "@/components/landing/Chapter";
 
 // All downloads go through our own API route — no CORS issues, no placeholder to forget
 const DOWNLOAD_EXE  = "/api/download?format=exe";
@@ -99,7 +101,7 @@ export function DownloadButtonHero({ className }: { className?: string }) {
       )}
 
       {noRepo && (
-        <p className="text-[10px] text-zinc-700 font-mono">
+        <p className="text-2xs text-zinc-500 font-mono">
           {copy("ui.573")}</p>
       )}
     </div>
@@ -113,12 +115,12 @@ export function DownloadButtonNavbar({ className }: { className?: string }) {
   return (
     <a href={info?.exe ? DOWNLOAD_EXE : info?.msi ? DOWNLOAD_MSI : "/download"}
       className={cn(
-        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all",
-        "border border-lime-400/30 bg-lime-400/8 text-lime-400 hover:bg-lime-400/15 hover:border-lime-400/50",
+        "flex h-8 items-center gap-1.5 rounded-lg border border-zinc-700 px-3 text-xs font-medium text-zinc-200 transition-colors",
+        "hover:border-zinc-600 hover:bg-zinc-800/60 hover:text-zinc-50",
         loading && "opacity-60",
         className,
       )}>
-      {loading ? <Loader2 size={11} className="animate-spin"/> : <Download size={11}/>}
+      {loading ? <Loader2 size={13} className="animate-spin" aria-hidden="true"/> : <Download size={13} aria-hidden="true"/>}
       {loading ? "…" : copy("Windows app")}
     </a>
   );
@@ -130,50 +132,48 @@ export function DownloadSection() {
   const { info, loading } = useRelease();
 
   return (
-    <section className="border-t border-zinc-800 py-12">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-start gap-8 md:grid-cols-2 md:items-center">
+    <section aria-labelledby="desktop-title" className="border-t border-line py-20 sm:py-28">
+      <div className="apex-container">
+        <div className="grid items-start gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
-            <p className="apex-eyebrow">{copy("ui.575")}</p>
-            <h2 className="apex-section-title">
-              {copy("ui.576")}{" "}
-              <span className="text-lime-400">{copy("ui.577")}</span>
+            <Chapter index={5} label="ds.l.ch.desktop" />
+            <h2 id="desktop-title" className="apex-section-title">
+              {copy("ui.576")}{" "}{copy("ui.577")}
             </h2>
             <p className="apex-intro">{copy("ui.578")}</p>
 
-            <ul className="mt-6 flex flex-wrap gap-2">{["iRacing", "Assetto Corsa Competizione", "rFactor 2"].map(sim => <li key={sim} className="rounded-full border border-zinc-700 px-3 py-2 text-sm text-zinc-300">{sim}</li>)}</ul>
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-300">{["iRacing", "Assetto Corsa Competizione", "rFactor 2"].map(sim => <li key={sim} className="flex items-center gap-2"><span aria-hidden="true" className="h-1 w-1 rounded-full bg-zinc-500" />{sim}</li>)}</ul>
 
             {!loading && !info?.exe && !info?.msi && <p role="status" className="mt-6 text-sm leading-relaxed text-zinc-400">{copy("Desktop download is currently unavailable. You can analyse a lap in the web app.")}</p>}
-            <a href={info?.exe ? DOWNLOAD_EXE : info?.msi ? DOWNLOAD_MSI : "/dashboard"}
+            <a href={info?.exe ? DOWNLOAD_EXE : info?.msi ? DOWNLOAD_MSI : "/telemetry"}
               className={cn(
-                "mt-8 inline-flex items-center gap-3 rounded-lg bg-lime-400 px-6 py-3.5 font-semibold text-zinc-950 transition-colors duration-150 hover:bg-lime-300",
+                "mt-8 inline-flex h-12 items-center gap-2.5 rounded-lg px-5 text-[15px] font-semibold transition-colors",
+                info?.exe || info?.msi ? "bg-lime-400 text-zinc-950 hover:bg-lime-300" : "border border-zinc-700 text-zinc-100 hover:border-zinc-600 hover:bg-zinc-900",
                 loading && "cursor-wait opacity-75",
               )}>
-              {loading ? <Loader2 size={18} className="animate-spin"/> : <Download size={18} />}
+              {loading ? <Loader2 size={18} className="animate-spin" aria-hidden="true"/> : info?.exe || info?.msi ? <Download size={18} aria-hidden="true" /> : <Monitor size={18} aria-hidden="true" />}
               {copy(loading ? "Загрузка…" : info?.exe || info?.msi ? "Скачать для Windows" : "Open web app")}
 
             </a>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-400">
-              <span className="flex items-center gap-1"><Shield size={10} className="text-zinc-400"/>{copy("ui.273")}</span>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400">
+              <span className="flex items-center gap-1.5"><Shield size={13} className="text-zinc-500" aria-hidden="true"/>{copy("ui.273")}</span>
               {info?.exe && <span>{fmt(info.exe.size)}</span>}
               {info?.msi && <a href={DOWNLOAD_MSI} className="flex items-center gap-1 transition-colors hover:text-zinc-400"><Download size={10}/>{copy("ui.580")}</a>}
-              <a href="/download" className="flex items-center gap-1 transition-colors hover:text-zinc-400"><ExternalLink size={10}/>{copy("ui.572")}</a>
+              <a href="/download" className="flex items-center gap-1.5 text-zinc-300 underline-offset-4 transition-colors hover:text-zinc-50 hover:underline"><ExternalLink size={13} aria-hidden="true"/>{copy("ui.572")}</a>
             </div>
           </div>
 
           {/* Product preview — flat panel, no fake OS chrome */}
-          <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60">
-            <div className="flex items-center gap-2 border-b border-zinc-800 px-4 py-3">
-              <div className="flex h-5 w-5 items-center justify-center rounded-md bg-lime-400">
-                <span className="text-[9px] font-bold text-zinc-950">{copy("ui.268")}</span>
-              </div>
-              <span className="font-mono text-xs text-zinc-400">{copy("ui.271")}</span>
-              <span className="ml-auto font-mono text-[10px] text-lime-400">{copy("Demo preview")}</span>
+          <div className="overflow-hidden rounded-xl border border-line bg-surface-1 shadow-raised" aria-label={copy("Demo preview")}>
+            <div className="flex items-center gap-2.5 border-b border-line bg-zinc-950 px-4 py-3">
+              <BrandMark size={20} />
+              <span className="text-xs font-medium text-zinc-200">{copy("ui.271")}</span>
+              <span className="ml-auto rounded border border-sky-300/30 px-1.5 py-0.5 text-2xs text-sky-300">{copy("Demo preview")}</span>
             </div>
             <div className="space-y-3 p-4">
-              <div className="flex items-center gap-2 border border-zinc-800 bg-zinc-950/50 px-3 py-2">
-                <Monitor size={13} className="shrink-0 text-lime-400"/>
+              <div className="flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2">
+                <Monitor size={14} className="shrink-0 text-zinc-400" aria-hidden="true"/>
                 <span className="truncate font-mono text-[11px] text-zinc-400">
                   {copy("Your telemetry folder")}</span>
               </div>
@@ -183,16 +183,16 @@ export function DownloadSection() {
                   { name: "monza_porsche_lap02.csv", status: "uploading", size: "191 KB", time: "" },
                   { name: "monza_porsche_lap03.csv", status: "pending",   size: "177 KB", time: "" },
                 ].map(item => (
-                  <div key={item.name} className="flex items-center gap-3 border border-zinc-800 px-3 py-2">
+                  <div key={item.name} className="flex items-center gap-3 rounded-md border border-zinc-800 px-3 py-2">
                     <div className={cn("h-2 w-2 shrink-0 rounded-full",
-                      item.status === "done"      && "bg-lime-400",
+                      item.status === "done"      && "bg-emerald-400",
                       item.status === "uploading" && "bg-zinc-300",
                       item.status === "pending"   && "bg-zinc-600",
                     )}/>
                     <span className="flex-1 truncate font-mono text-[11px] text-zinc-400">{item.name}</span>
-                    <span className="font-mono text-[10px] text-zinc-400">{item.size}</span>
-                    <span className={cn("font-mono text-[10px]",
-                      item.status === "done"      && "text-lime-400",
+                    <span className="font-mono text-2xs text-zinc-400">{item.size}</span>
+                    <span className={cn("font-mono text-2xs",
+                      item.status === "done"      && "text-emerald-300",
                       item.status === "uploading" && "text-zinc-300",
                       item.status === "pending"   && "text-zinc-400",
                     )}>

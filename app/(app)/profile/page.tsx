@@ -8,6 +8,8 @@ import {
   AlertCircle, Eye, EyeOff, Key, Copy, RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+import { AppPage, PageHeader } from "@/components/layout/PageHeader";
 import { loadProfile, saveProfile, clearProfile, getInitials, avatarColor, generateToken } from "@/lib/profile/store";
 import type { UserProfile } from "@/lib/profile/store";
 import { computeLevelProgress } from "@/lib/ranking/system";
@@ -58,7 +60,7 @@ function TokenCard({ token, onRefresh }: { token: string; onRefresh: (t: string)
     <div className="mt-4 rounded-xl border border-lime-400/20 bg-lime-400/5 p-4">
       <div className="flex items-center gap-2 mb-2">
         <Key size={12} className="text-lime-400" />
-        <span className="text-xs font-mono text-lime-400 uppercase tracking-widest">{copy("ui.072")}</span>
+        <span className="text-xs font-mono text-lime-400 uppercase tracking-[0.06em]">{copy("ui.072")}</span>
       </div>
       <div className="flex items-center gap-2">
         <div className="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 font-mono text-xs text-zinc-300 truncate">
@@ -141,7 +143,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
       <div className="p-6 space-y-4">
         {/* Name */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("ui.082")}</label>
           <input value={name} onChange={e => { setName(e.target.value); setError(""); }}
             placeholder={copy("ui.083")}
@@ -151,7 +153,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
 
         {/* Email */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("Email ")}<span className="text-zinc-400">{copy("ui.085")}</span>
           </label>
           <input type="email" value={email} onChange={e => setEmail(e.target.value)}
@@ -161,7 +163,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
 
         {/* Simulator */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("ui.086")}</label>
           <div className="flex flex-wrap gap-2">
             {SIMULATORS.map(sim => (
@@ -180,7 +182,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
 
         {/* Bio */}
         <div>
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             {copy("О себе ")}<span className="text-zinc-400">{copy("ui.085")}</span>
           </label>
           <textarea value={bio} onChange={e => setBio(e.target.value)}
@@ -193,7 +195,7 @@ function ProfileForm({ existing, onSave, onCancel }: {
         <details className="rounded-xl border border-zinc-700 p-4">
           <summary className="cursor-pointer text-sm font-medium text-zinc-300">{copy("internal.desktopSettings")}</summary>
         <div className="mt-4">
-          <label className="text-xs font-mono uppercase tracking-widest text-zinc-400 block mb-1.5">
+          <label className="text-xs font-mono uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
             <span className="flex items-center gap-1.5"><Key size={11}/>{copy("ui.089")}</span>
           </label>
           <div className="flex gap-2">
@@ -266,12 +268,12 @@ function StatsSection() {
   return (
     <div className="space-y-4">
       {/* XP + Level */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+      <div className="rounded-xl border border-line bg-surface-1 p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-1">{copy("ui.095")}</p>
+            <p className="apex-label mb-1">{copy("ui.095")}</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-zinc-100">{copy(lp.level)}</span>
+              <span className="font-display text-3xl font-semibold tracking-tight text-zinc-50">{copy(lp.level)}</span>
 
             </div>
           </div>
@@ -290,20 +292,19 @@ function StatsSection() {
       </div>
 
       {/* Quick stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-zinc-800/80">
         {[
           { label: "Кругов загружено", value: history.length, icon: Activity, color: "text-blue-400" },
           { label: "Серия дней",       value: streak?.currentStreak ?? 0, icon: Calendar, color: "text-orange-400", suffix: "д" },
           { label: "Тренд счёта",      value: history.length >= 2 ? trend : "—", icon: trend >= 0 ? TrendingUp : TrendingDown,
-            color: trend > 0 ? "text-lime-400" : trend < 0 ? "text-red-400" : "text-zinc-400",
+            color: trend > 0 ? "text-teal-300" : trend < 0 ? "text-red-300" : "text-zinc-100",
             prefix: history.length >= 2 && trend > 0 ? "+" : "" },
         ].map(({ label, value, icon: Icon, color, suffix, prefix }) => (
-          <div key={label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-center">
-            <Icon size={16} className={cn("mx-auto mb-1.5", color)}/>
-            <p className={cn("text-xl font-bold font-mono", color)}>
+          <div key={label} className="bg-surface-1 px-4 py-3">
+            <p className="flex items-center gap-1.5 text-xs leading-tight text-zinc-500"><Icon size={13} aria-hidden="true"/>{copy(label)}</p>
+            <p className={cn("apex-value mt-1.5 text-xl", label === "Тренд счёта" ? color : "")}>
               {copy(prefix)}{copy(value)}{copy(suffix)}
             </p>
-            <p className="text-xs text-zinc-400 mt-0.5 leading-tight">{copy(label)}</p>
           </div>
         ))}
       </div>
@@ -312,9 +313,8 @@ function StatsSection() {
       {history.length < 2 && <p className="text-sm text-zinc-400">{copy("internal.trendHint")}</p>}
       {/* Score sparkline */}
       {history.length >= 2 && (
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">
-            {copy("ui.103")}</p>
+        <div className="rounded-xl border border-line bg-surface-1 p-4">
+          <p className="apex-label mb-3">{copy("ui.103")}</p>
           <div className="rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden">
             <svg viewBox="0 0 500 100" role="img" aria-label={copy("ui.103")} className="w-full" style={{ height: 140 }}>
               {(() => {
@@ -327,11 +327,11 @@ function StatsSection() {
                 const area = `${d} L ${toX(scores.length-1).toFixed(1)} 70 L 16 70 Z`;
                 return (
                   <>
-                    <path d={area} fill="rgba(163,230,53,0.07)"/>
-                    <path d={d} fill="none" stroke="#a3e635" strokeWidth="2.5" strokeLinejoin="round"/>
-                    {scores.map((s, i) => <circle key={i} cx={toX(i)} cy={toY(s)} r="3" fill={i===scores.length-1?"#a3e635":"#18181b"} stroke="#a3e635" strokeWidth="1.5"><title>{new Date([...history].reverse()[i].uploadedAt).toLocaleDateString(displayLang)}: {s}/100</title></circle>)}
-                    <text x="16" y="94" fill="#a1a1aa" fontSize="11">{new Date(history[history.length - 1].uploadedAt).toLocaleDateString(displayLang)} · {scores[0]}/100</text>
-                    <text x="484" y="94" textAnchor="end" fill="#a1a1aa" fontSize="11">{new Date(history[0].uploadedAt).toLocaleDateString(displayLang)} · {scores[scores.length - 1]}/100</text>
+                    <path d={area} fill="rgba(228,228,231,0.05)"/>
+                    <path d={d} fill="none" stroke="#e4e4e7" strokeWidth="1.75" strokeLinejoin="round"/>
+                    {scores.map((s, i) => <circle key={i} cx={toX(i)} cy={toY(s)} r="3" fill={i===scores.length-1?"#a3e635":"#09090b"} stroke={i===scores.length-1?"#a3e635":"#e4e4e7"} strokeWidth="1.5"><title>{new Date([...history].reverse()[i].uploadedAt).toLocaleDateString(displayLang)}: {s}/100</title></circle>)}
+                    <text x="16" y="94" fill="#a9a9b2" fontSize="11" fontFamily="var(--font-mono), monospace">{new Date(history[history.length - 1].uploadedAt).toLocaleDateString(displayLang)} · {scores[0]}/100</text>
+                    <text x="484" y="94" textAnchor="end" fill="#a9a9b2" fontSize="11" fontFamily="var(--font-mono), monospace">{new Date(history[0].uploadedAt).toLocaleDateString(displayLang)} · {scores[scores.length - 1]}/100</text>
                   </>
                 );
               })()}
@@ -350,6 +350,7 @@ export default function ProfilePage() {
   const [profile,  setProfile]  = useState<UserProfile | null>(null);
   const [editing,  setEditing]  = useState(false);
   const [mounted,  setMounted]  = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -366,70 +367,60 @@ export default function ProfilePage() {
   // ── No profile → creation form ─────────────────────────────────────────────
   if (!profile) {
     return (
-      <div className="min-h-full flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-lg">
-          {/* Welcome */}
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-lime-400/10 border border-lime-400/20 flex items-center justify-center mx-auto mb-4">
-              <User size={28} className="text-lime-400"/>
-            </div>
-            <h1 className="text-2xl font-bold text-zinc-100 mb-2">{copy("ui.104")}</h1>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              {copy("ui.105")}</p>
-          </div>
-          <ProfileForm existing={null} onSave={handleSave}/>
+      <AppPage className="animate-fade-in">
+        <PageHeader section={copy("ds.nav.learn")} title={copy("ui.104")} description={copy("ui.105")} />
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 max-w-2xl"><ProfileForm existing={null} onSave={handleSave}/></div>
+          <aside className="h-fit border-t border-line pt-5 text-sm leading-relaxed text-zinc-400 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
+            <p className="apex-label mb-3">{copy("ds.pf.usesTitle")}</p>
+            <ul className="space-y-3">
+              {["ds.pf.use1", "ds.pf.use2", "ds.pf.use3"].map((k, i) => (
+                <li key={k} className="grid grid-cols-[20px_minmax(0,1fr)] gap-2"><span className="font-mono text-2xs text-zinc-500">{String(i + 1).padStart(2, "0")}</span><span>{copy(k)}</span></li>
+              ))}
+            </ul>
+          </aside>
         </div>
-      </div>
+      </AppPage>
     );
   }
 
   // ── Has profile → show profile ─────────────────────────────────────────────
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <AppPage className="animate-fade-in">
       {editing ? (
-        <ProfileForm existing={profile} onSave={handleSave} onCancel={() => setEditing(false)}/>
+        <>
+          <PageHeader section={copy("ds.nav.learn")} title={copy("ds.pf.edit")} description={copy("ds.pf.local")} />
+          <div className="mt-8 max-w-2xl"><ProfileForm existing={profile} onSave={handleSave} onCancel={() => setEditing(false)}/></div>
+        </>
       ) : (
-        <div className="space-y-5">
-          {/* Profile card */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-            <div className="flex items-start gap-5">
-              <Avatar profile={profile} size="lg"/>
-              <div className="flex-1 min-w-0">
-                <h1 className="text-2xl font-bold text-zinc-100 leading-tight">{profile.name}</h1>
-                {profile.email && (
-                  <p className="text-sm text-zinc-400 mt-0.5 font-mono">{profile.email}</p>
-                )}
-                <div className="flex items-center gap-2 mt-2 flex-wrap">
-                  <span className="text-xs px-2.5 py-1 rounded-lg bg-lime-400/10 border border-lime-400/20 text-lime-400 font-mono">
-                    {copy(profile.simulator)}
-                  </span>
-                  <span className="text-xs text-zinc-400 font-mono">
-                    {copy(`Since ${new Date(profile.createdAt).toLocaleDateString(locales[displayLang], { month: "long", year: "numeric" })}`)}
-                  </span>
+        <>
+          <PageHeader
+            section={copy("ds.nav.learn")}
+            title={<span className="flex items-center gap-4"><Avatar profile={profile} size="lg"/><span className="min-w-0 truncate">{profile.name}</span></span>}
+            description={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="rounded border border-zinc-700 px-1.5 py-0.5 text-xs text-zinc-200">{copy(profile.simulator)}</span><span className="text-sm">{copy("ds.pf.since")}: {new Date(profile.createdAt).toLocaleDateString(locales[displayLang], { month: "long", year: "numeric" })}</span>{profile.email && <span className="font-mono text-xs">{profile.email}</span>}</span>}
+            actions={<Button variant="outline" size="md" onClick={() => setEditing(true)}><Edit3 size={14} aria-hidden="true"/>{copy("ds.pf.edit")}</Button>}
+          />
+          {profile.bio && <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-zinc-300">{profile.bio}</p>}
+          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="min-w-0"><StatsSection/></div>
+            <aside className="h-fit rounded-xl border border-line p-5">
+              <p className="apex-label mb-2">{copy("ui.108")}</p>
+              <p className="mb-4 text-sm leading-relaxed text-zinc-400">{copy("ds.pf.local")}</p>
+              {confirmDelete ? (
+                <div role="alertdialog" aria-labelledby="pf-confirm" className="rounded-lg border border-danger/30 bg-danger/[0.05] p-3">
+                  <p id="pf-confirm" className="text-sm text-zinc-200">{copy("ds.pf.confirm")}</p>
+                  <div className="mt-3 flex gap-2">
+                    <Button variant="danger" size="sm" onClick={() => { clearProfile(); setProfile(null); setConfirmDelete(false); }}>{copy("ds.pf.confirmYes")}</Button>
+                    <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)} autoFocus>{copy("ds.pf.cancel")}</Button>
+                  </div>
                 </div>
-                {profile.bio && (
-                  <p className="text-sm text-zinc-400 mt-3 leading-relaxed">{profile.bio}</p>
-                )}
-              </div>
-              <button onClick={() => setEditing(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-700 hover:border-zinc-500 text-zinc-400 hover:text-zinc-200 text-xs transition-all shrink-0">
-                <Edit3 size={12}/> {copy(" Изменить")}</button>
-            </div>
+              ) : (
+                <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>{copy("ui.109")}</Button>
+              )}
+            </aside>
           </div>
-
-          {/* Stats */}
-          <StatsSection/>
-
-          {/* Danger zone */}
-          <div className="rounded-xl border border-zinc-800 p-4">
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">
-              {copy("ui.108")}</p>
-            <button onClick={() => { clearProfile(); setProfile(null); }}
-              className="text-xs text-red-400/70 hover:text-red-400 transition-colors font-mono">
-              {copy("ui.109")}</button>
-          </div>
-        </div>
+        </>
       )}
-    </div>
+    </AppPage>
   );
 }

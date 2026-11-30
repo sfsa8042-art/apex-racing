@@ -14,7 +14,7 @@ const PHASE_META = {
   braking: { label: "Торможение", icon: Activity, color: "#f87171" },
   entry:   { label: "Вход",       icon: Target,   color: "#fb923c" },
   apex:    { label: "Апекс",      icon: Flag,     color: "#facc15" },
-  exit:    { label: "Выход",      icon: Zap,      color: "#a3e635" },
+  exit:    { label: "Выход",      icon: Zap,      color: "#4ade80" },
 } as const;
 
 function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: PhaseAnalysis }) {
@@ -36,7 +36,7 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
         <span className="text-[11px] font-semibold uppercase tracking-wider"
           style={{ color: meta.color }}>{copy(meta.label)}</span>
         <span className={cn("ml-auto text-xs font-mono font-bold tabular-nums",
-          isLoss ? "text-red-400" : isGain ? "text-lime-400" : "text-zinc-500")}>
+          isLoss ? "text-red-400" : isGain ? "text-teal-300" : "text-zinc-500")}>
           {copy(data.deltaMs > 0 ? "−" : data.deltaMs < 0 ? "+" : "")}{copy((Math.abs(data.deltaMs)/1000).toFixed(3))}{copy("ui.106")}</span>
       </div>
 
@@ -46,20 +46,20 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
           <div className="h-full rounded-full transition-all duration-500"
             style={{
               width: `${barWidth}%`,
-              background: isLoss ? "#f87171" : "#a3e635",
+              background: isLoss ? "#f87171" : "#2dd4bf",
               opacity: 0.7,
             }}/>
         </div>
       )}
 
       {/* User vs Ref values */}
-      <div className="grid grid-cols-2 gap-2 mb-2 text-[10px]">
+      <div className="grid grid-cols-2 gap-2 mb-2 text-2xs">
         <div>
-          <span className="text-zinc-600 font-mono">{copy("ui.449")}</span>
+          <span className="text-zinc-500 font-mono">{copy("ui.449")}</span>
           <p className="text-zinc-300 mt-0.5">{copy(data.userValueRu)}</p>
         </div>
         <div>
-          <span className="text-zinc-600 font-mono">{copy("ui.450")}</span>
+          <span className="text-zinc-500 font-mono">{copy("ui.450")}</span>
           <p className="text-zinc-400 mt-0.5">{copy(data.refValueRu)}</p>
         </div>
       </div>
@@ -67,7 +67,7 @@ function PhaseRow({ phase, data }: { phase: keyof typeof PHASE_META; data: Phase
       {/* Hint */}
       <div className="flex items-start gap-1.5 px-2.5 py-2 rounded-lg bg-zinc-900/50 border border-zinc-800/60">
         <ChevronRight size={9} className="text-zinc-500 shrink-0 mt-0.5"/>
-        <p className="text-[10px] text-zinc-400 leading-relaxed">{copy(data.hintRu)}</p>
+        <p className="text-2xs text-zinc-400 leading-relaxed">{copy(data.hintRu)}</p>
       </div>
     </div>
   );
@@ -82,10 +82,10 @@ export function CornerDetailPanel({ detail }: { detail: CornerDetail }) {
         <div className="flex items-center justify-between mb-1">
           <p className="text-sm font-bold text-zinc-100">{copy(detail.cornerLabel)}</p>
           <span className={cn("text-base font-mono font-bold tabular-nums",
-            detail.totalDeltaMs > 0 ? "text-red-400" : "text-lime-400")}>
+            detail.totalDeltaMs > 0 ? "text-red-400" : "text-teal-300")}>
             {copy(detail.totalDeltaMs > 0 ? "+" : "")}{copy((detail.totalDeltaMs/1000).toFixed(3))}{copy("ui.106")}</span>
         </div>
-        <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">
+        <p className="text-2xs text-zinc-500 font-mono uppercase tracking-wider">
           {copy("ui.451")}</p>
       </div>
 

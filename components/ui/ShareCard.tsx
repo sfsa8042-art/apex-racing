@@ -81,7 +81,7 @@ export function ShareCard({ payload, className }: ShareCardProps) {
           <div className="m-3 rounded-xl border border-zinc-700 bg-zinc-800 p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-5 h-5 rounded bg-lime-400 flex items-center justify-center">
-                <span className="text-zinc-950 text-[9px] font-bold">{copy("ui.268")}</span>
+                <span className="text-zinc-950 text-2xs font-bold">{copy("ui.268")}</span>
               </div>
               <p className="text-xs font-semibold text-zinc-200">{copy("ui.609")}</p>
             </div>

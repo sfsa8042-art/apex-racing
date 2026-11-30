@@ -25,7 +25,7 @@ function MiniChart({ data, color, label }: { data: number[]; color: string; labe
 
   return (
     <div className="flex-1">
-      <p className="text-[10px] font-mono text-zinc-500 mb-1">{copy(label)}</p>
+      <p className="text-2xs font-mono text-zinc-500 mb-1">{copy(label)}</p>
       <div className="rounded-lg bg-zinc-800 border border-zinc-700 overflow-hidden">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 56 }}>
           <path d={path} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
@@ -45,11 +45,11 @@ export function BeforeAfter({ data, className }: BeforeAfterProps) {
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
         <div>
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-0.5">{copy(data.segmentLabel)}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-0.5">{copy(data.segmentLabel)}</p>
           <p className="text-sm font-medium text-zinc-200">{copy(data.tipShort)}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-mono text-zinc-500 mb-0.5">{copy("ui.145")}</p>
+          <p className="text-2xs font-mono text-zinc-500 mb-0.5">{copy("ui.145")}</p>
           <p className="text-lg font-mono font-bold text-lime-400">+{copy(data.gainS.toFixed(3))}{copy("ui.048")}</p>
         </div>
       </div>

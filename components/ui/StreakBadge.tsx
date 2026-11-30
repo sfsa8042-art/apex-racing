@@ -24,7 +24,7 @@ export function StreakBadge({ streak, compact = false, className }: StreakBadgeP
           : "border-zinc-700 bg-zinc-800 text-zinc-500",
         className
       )}>
-        <Flame size={12} className={streak.currentStreak > 0 ? "text-orange-400" : "text-zinc-600"} />
+        <Flame size={12} className={streak.currentStreak > 0 ? "text-orange-400" : "text-zinc-500"} />
         {copy(streak.currentStreak)}{copy("ui.031")}{copy(streak.currentStreak === 0 && " — drive today!")}
       </div>
     );
@@ -32,18 +32,18 @@ export function StreakBadge({ streak, compact = false, className }: StreakBadgeP
 
   return (
     <div className={cn("rounded-xl border border-zinc-800 bg-zinc-900 p-4", className)}>
-      <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-3">
+      <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500 mb-3">
         {copy("ui.611")}</p>
 
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="text-center">
           <div className="flex items-center justify-center gap-1 mb-1">
-            <Flame size={14} className={streak.currentStreak > 0 ? "text-orange-400" : "text-zinc-600"} />
+            <Flame size={14} className={streak.currentStreak > 0 ? "text-orange-400" : "text-zinc-500"} />
           </div>
-          <p className={cn("text-2xl font-bold font-mono", streak.currentStreak > 0 ? "text-orange-400" : "text-zinc-600")}>
+          <p className={cn("text-2xl font-bold font-mono", streak.currentStreak > 0 ? "text-orange-400" : "text-zinc-500")}>
             {copy(streak.currentStreak)}
           </p>
-          <p className="text-[10px] text-zinc-500 font-mono">{copy("ui.612")}</p>
+          <p className="text-2xs text-zinc-500 font-mono">{copy("ui.612")}</p>
         </div>
 
         <div className="text-center">
@@ -51,7 +51,7 @@ export function StreakBadge({ streak, compact = false, className }: StreakBadgeP
             <Activity size={14} className="text-lime-400" />
           </div>
           <p className="text-2xl font-bold font-mono text-lime-400">{copy(streak.consistencyPct)}%</p>
-          <p className="text-[10px] text-zinc-500 font-mono">{copy("ui.613")}</p>
+          <p className="text-2xs text-zinc-500 font-mono">{copy("ui.613")}</p>
         </div>
 
         <div className="text-center">
@@ -59,13 +59,13 @@ export function StreakBadge({ streak, compact = false, className }: StreakBadgeP
             <Calendar size={14} className="text-zinc-500" />
           </div>
           <p className="text-2xl font-bold font-mono text-zinc-300">{copy(streak.totalSessions)}</p>
-          <p className="text-[10px] text-zinc-500 font-mono">{copy("ui.153")}</p>
+          <p className="text-2xs text-zinc-500 font-mono">{copy("ui.153")}</p>
         </div>
       </div>
 
       {/* 14-day calendar dots */}
       <div>
-        <p className="text-[10px] font-mono text-zinc-600 mb-1.5">{copy("ui.614")}</p>
+        <p className="text-2xs font-mono text-zinc-500 mb-1.5">{copy("ui.614")}</p>
         <div className="flex gap-1">
           {Array.from({ length: 14 }, (_, i) => {
             const daysAgo = 13 - i;

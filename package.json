@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:i18n": "node scripts/test-i18n.cjs"
+    "test:i18n": "node scripts/test-i18n.cjs",
+    "test:charts": "node scripts/test-chart-fidelity.cjs",
+    "test:e2e": "node scripts/e2e/journeys.cjs"
   },
   "dependencies": {
     "next": "14.2.5",

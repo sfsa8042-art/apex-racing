@@ -324,11 +324,11 @@ export function TrackAnimation({
 
         {/* Speed */}
         <div className="flex items-center gap-0.5">
-          <FastForward size={10} className="text-zinc-600 mr-0.5"/>
+          <FastForward size={10} className="text-zinc-500 mr-0.5"/>
           {[1, 2, 4].map(s => (
             <button key={s} onClick={() => setSpeed(s)}
-              className={cn("text-[10px] font-mono px-1.5 py-0.5 rounded transition-all",
-                speed === s ? "bg-zinc-600 text-zinc-100" : "text-zinc-600 hover:text-zinc-400")}>
+              className={cn("text-2xs font-mono px-1.5 py-0.5 rounded transition-all",
+                speed === s ? "bg-zinc-600 text-zinc-100" : "text-zinc-500 hover:text-zinc-400")}>
               {copy(s)}×
             </button>
           ))}
@@ -337,13 +337,13 @@ export function TrackAnimation({
         {/* Ghost toggle */}
         {refLap && (
           <button onClick={() => setShowGhost(v => !v)}
-            className={cn("flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded-md border transition-all",
-              showGhost ? "border-zinc-600 bg-zinc-700 text-zinc-200" : "border-zinc-800 text-zinc-600")}>
+            className={cn("flex items-center gap-1 text-2xs font-mono px-2 py-1 rounded-md border transition-all",
+              showGhost ? "border-zinc-600 bg-zinc-700 text-zinc-200" : "border-zinc-800 text-zinc-500")}>
             <Eye size={10}/> {copy(" Ghost")}</button>
         )}
 
         {/* Legend */}
-        <div className="hidden sm:flex items-center gap-3 text-[9px] font-mono text-zinc-600 ml-1">
+        <div className="hidden sm:flex items-center gap-3 text-2xs font-mono text-zinc-500 ml-1">
           <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-lime-400"/>
             {copy(t.academy.animation.userLap)}</div>
           {refLap && <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-zinc-400/50"/>
@@ -353,7 +353,7 @@ export function TrackAnimation({
 
       {/* Zone legend */}
       {userLap && (
-        <div className="flex items-center gap-4 px-4 pb-2.5 text-[9px] font-mono text-zinc-600 bg-zinc-900/60">
+        <div className="flex items-center gap-4 px-4 pb-2.5 text-2xs font-mono text-zinc-500 bg-zinc-900/60">
           <div className="flex items-center gap-1.5">
             <div className="w-4 h-1.5 rounded" style={{background:"rgba(245,60,50,0.82)"}}/>
             {copy(t.academy.animation.braking)}

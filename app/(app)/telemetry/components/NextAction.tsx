@@ -31,7 +31,7 @@ export function NextActionPanel({ actions, className }: NextActionPanelProps) {
 
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-3">
+      <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500 mb-3">
         {copy("ui.154")}</p>
       {actions.map((action, i) => {
         const Icon = TYPE_ICON[action.type];
@@ -77,7 +77,7 @@ export function NextActionPanel({ actions, className }: NextActionPanelProps) {
                     {copy(action.cta)}
                     <ArrowRight size={11} />
                   </Link>
-                  <span className="flex items-center gap-1 text-[11px] text-zinc-600 font-mono">
+                  <span className="flex items-center gap-1 text-[11px] text-zinc-500 font-mono">
                     <Clock size={10} />
                     {copy(action.estimateMin)} {copy(" min")}</span>
                 </div>

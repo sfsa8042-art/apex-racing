@@ -7,7 +7,8 @@ import { useCopy } from "../../shared/i18n/react";
  */
 
 import { cn } from "@/lib/utils";
-import type { ParsedLap } from "@/types/telemetry";
+import type { ParsedLap, TelemetryRow } from "@/types/telemetry";
+import { lapFractions, valueAt as interp } from "@/lib/telemetry/display";
 
 interface CursorHudProps {
   userLap:        ParsedLap | null;
@@ -15,12 +16,20 @@ interface CursorHudProps {
   cursorProgress: number | null;
 }
 
-function valueAt<T extends { time: number; speed: number; throttle: number; brake: number; gear: number; lapDist?: number }>(
-  rows: T[], progress: number,
-): T | null {
+/**
+ * Values at a lap fraction, measured by recorded lap distance (the same source as the
+ * charts): continuous channels interpolated between the neighbouring samples, gear and
+ * position taken from the preceding recorded sample.
+ */
+function valueAt(rows: TelemetryRow[], progress: number): TelemetryRow | null {
   if (!rows.length) return null;
-  const idx = Math.min(Math.round(progress * rows.length), rows.length - 1);
-  return rows[idx];
+  const x = lapFractions(rows);
+  const at = (k: "speed" | "throttle" | "brake") => interp(x, rows.map(r => r[k]), progress);
+  const s = interp(x, rows.map(r => r.speed), progress);
+  if (!s) return null;
+  const prev = rows[s.before];
+  const total = rows[rows.length - 1].lapDist ?? 0;
+  return { ...prev, speed: s.value, throttle: at("throttle")!.value, brake: at("brake")!.value, lapDist: progress * total };
 }
 
 function Metric({
@@ -31,8 +40,8 @@ function Metric({
 }) {
   const copy = useCopy();
   const colors = {
-    lime: "text-lime-400", green: "text-green-400", red: "text-red-400",
-    yellow: "text-yellow-400", blue: "text-blue-400",
+    lime: "text-zinc-100", green: "text-green-400", red: "text-red-400",
+    yellow: "text-zinc-200", blue: "text-blue-400",
   };
   const diff = refVal != null ? userVal - refVal : null;
   const hasDelta = diff != null && Math.abs(diff) > 0.5;
@@ -41,23 +50,23 @@ function Metric({
 
   return (
     <div className="flex flex-col px-3 py-1.5 border-r border-zinc-800/40 last:border-r-0 min-w-[78px]">
-      <p className="text-[8px] font-mono text-zinc-600 uppercase tracking-[0.15em] leading-none mb-0.5">
+      <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
         {copy(label)}
       </p>
       <div className="flex items-baseline gap-1.5">
         <span className={cn("font-mono font-bold tabular-nums leading-none text-base", colors[accent])}>
           {copy(Math.round(userVal))}
         </span>
-        <span className="text-[8px] font-mono text-zinc-700">{copy(unit)}</span>
+        <span className="text-2xs font-mono text-zinc-500">{copy(unit)}</span>
       </div>
       {refVal != null && (
         <div className="flex items-baseline gap-1 mt-0.5">
-          <span className="text-[9px] font-mono tabular-nums text-zinc-500">
+          <span className="text-2xs font-mono tabular-nums text-zinc-500">
             {copy("ref ")}{copy(Math.round(refVal))}
           </span>
           {hasDelta && (
-            <span className={cn("text-[8px] font-mono font-bold tabular-nums",
-              isMore ? "text-lime-400" : "text-red-400")}>
+            <span className={cn("text-2xs font-mono font-bold tabular-nums",
+              isMore ? "text-teal-300" : "text-red-300")}>
               {copy(diff > 0 ? "+" : "")}{copy(Math.round(diff))}
             </span>
           )}
@@ -79,18 +88,18 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
   const distPct = (cursorProgress * 100).toFixed(1);
 
   return (
-    <div className="flex items-stretch shrink-0 border-b border-zinc-800/60 bg-zinc-950/95 backdrop-blur-sm overflow-x-auto">
+    <div className="flex items-stretch shrink-0 border-b border-zinc-800 bg-zinc-950/95 shadow-overlay backdrop-blur-md overflow-x-auto" aria-hidden="true">
       {/* Position indicator */}
       <div className="flex flex-col px-4 py-1.5 border-r border-zinc-800/60 min-w-[110px]">
-        <p className="text-[8px] font-mono text-zinc-600 uppercase tracking-[0.15em] leading-none mb-0.5">
+        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
           {copy("ui.470")}</p>
         <div className="flex items-baseline gap-1.5">
           <span className="font-mono font-bold tabular-nums leading-none text-base text-zinc-200">
             {copy(Math.round(distM))}
           </span>
-          <span className="text-[8px] font-mono text-zinc-700">{copy("ui.460")}</span>
+          <span className="text-2xs font-mono text-zinc-500">{copy("ui.460")}</span>
         </div>
-        <span className="text-[9px] font-mono text-zinc-500 mt-0.5">{copy(distPct)}{copy("ui.471")}</span>
+        <span className="text-2xs font-mono text-zinc-500 mt-0.5">{copy(distPct)}{copy("ui.471")}</span>
       </div>
 
       <Metric label={copy("ui.467")} userVal={userRow.speed} refVal={refRow?.speed} unit="km/h" accent="lime"/>
@@ -98,7 +107,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
       <Metric label={copy("ui.472")} userVal={userRow.brake} refVal={refRow?.brake} unit="%" accent="red"/>
 
       <div className="flex flex-col px-3 py-1.5 border-r border-zinc-800/40 min-w-[60px]">
-        <p className="text-[8px] font-mono text-zinc-600 uppercase tracking-[0.15em] leading-none mb-0.5">
+        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] leading-none mb-0.5">
           {copy("ui.473")}</p>
         <div className="flex items-baseline gap-1.5">
           <span className="font-mono font-bold tabular-nums leading-none text-base text-yellow-400">
@@ -106,7 +115,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
           </span>
         </div>
         {refRow && refRow.gear !== userRow.gear && (
-          <span className="text-[9px] font-mono text-zinc-500 mt-0.5">
+          <span className="text-2xs font-mono text-zinc-500 mt-0.5">
             {copy("ref ")}{copy(refRow.gear < 0 ? "R" : refRow.gear === 0 ? "N" : refRow.gear)}
           </span>
         )}
@@ -123,8 +132,7 @@ export function CursorHud({ userLap, refLap, cursorProgress }: CursorHudProps) {
       )}
 
       <div className="flex-1 flex items-center justify-end px-4 gap-1.5">
-        <div className="w-1 h-1 rounded-full bg-lime-400 animate-pulse"/>
-        <span className="text-[9px] font-mono text-zinc-600 uppercase tracking-wider">{copy("ui.475")}</span>
+        <span className="text-2xs font-mono text-zinc-500 uppercase tracking-wider">{copy("ui.475")}</span>
       </div>
     </div>
   );

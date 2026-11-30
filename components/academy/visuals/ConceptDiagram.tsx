@@ -53,48 +53,49 @@ function AnimPath({ d, stroke, width = 3, delay = 0, duration = 1.2, ...rest }: 
 
 // ─── Individual diagram components ────────────────────────────────────────────
 
+/**
+ * Plan view of a 90° right-hander. Late apex (solid): stays wide, turns in later, clips the
+ * inside past the corner's midpoint and exits on a straighter line, so the throttle can open earlier.
+ * Early apex (dashed): turns in early, clips the inside before the midpoint and runs out to the
+ * exit kerb, so the throttle has to wait.
+ */
 function ApexCompare({ early }: { early?: boolean }) {
   const copy = useCopy();
-  const W = 380, H = 200;
-  // Track background
-  const outer = "M 10,80 Q 120,80 200,100 Q 260,116 340,116 L 340,136 Q 260,136 200,120 Q 120,100 10,100 Z";
-  const goodLine = "M 10,95 Q 80,95 140,104 Q 200,114 260,112 Q 310,110 340,108";
-  const badLine  = "M 10,95 Q 60,92 100,102 Q 140,112 170,110 Q 230,108 340,108";
-
+  const W = 400, H = 220;
+  // Centre (240,150). Outer edge r=118, inner edge r=70; entry along the top, exit downwards.
+  const outer = "M 16,32 L 240,32 A 118 118 0 0 1 358,150 L 358,216";
+  const inner = "M 16,80 L 240,80 A 70 70 0 0 1 310,150 L 310,216";
+  const surface = `${outer} L 310,216 L 310,150 A 70 70 0 0 0 240,80 L 16,80 Z`;
+  // Late apex at 60° round the inner edge: (240+70·sin60, 150−70·cos60) = (300.6, 115)
+  const goodLine = "M 16,38 L 214,38 C 262,40 292,82 301,115 C 309,145 340,182 352,216";
+  // Early apex at 22°: (266.2, 85.1); then runs wide to the outer edge on exit
+  const badLine = "M 16,38 L 168,38 C 218,42 248,66 266,85 C 300,118 352,150 354,216";
+  const mono = "var(--font-mono), monospace";
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-full">
-      {/* Track surface */}
-      <path d={outer} fill={ZINC8}/>
-      {/* Track borders */}
-      <path d="M 10,80 Q 120,80 200,100 Q 260,116 340,116" fill="none" stroke={ZINC7} strokeWidth="1.5"/>
-      <path d="M 10,100 Q 120,100 200,120 Q 260,136 340,136" fill="none" stroke={ZINC7} strokeWidth="1.5"/>
+      <path d={surface} fill={ZINC8} />
+      <path d={outer} fill="none" stroke={ZINC7} strokeWidth="1.5" />
+      <path d={inner} fill="none" stroke={ZINC7} strokeWidth="1.5" />
+      {/* Inside kerb */}
+      <path d="M 196,80 L 240,80 A 70 70 0 0 1 310,150 L 310,176" fill="none" stroke="#52525b" strokeWidth="3" strokeDasharray="5 5" />
+      <text x="20" y="24" fontSize="10" fill="#8c8c96" fontFamily={mono}>→</text>
 
-      {/* Bad line */}
       {(early == null || early) && (
         <>
-          <AnimPath d={badLine}  stroke={RED}  width={2.5} delay={0.3} duration={0.9}
-            strokeDasharray="6,4" strokeOpacity="0.8"/>
-          <circle cx="100" cy="102" r="6" fill="rgba(248,113,113,0.15)" stroke={RED} strokeWidth="1.5"/>
-          <text x="100" y="88" textAnchor="middle" fontSize="9" fill={RED} fontFamily="monospace" fontWeight="700">{copy("ui.349")}</text>
+          <AnimPath d={badLine} stroke={RED} width={2.5} delay={0.3} duration={0.9} strokeDasharray="7,5" />
+          <circle cx="266.2" cy="85.1" r="5" fill="#09090b" stroke={RED} strokeWidth="1.75" />
+          <line x1="262" y1="90" x2="214" y2="122" stroke={RED} strokeOpacity="0.6" />
+          <text x="210" y="134" textAnchor="end" fontSize="11" fill={RED} fontFamily={mono} fontWeight="600">{copy("ui.349")}</text>
+          {early == null && <text x="210" y="148" textAnchor="end" fontSize="10" fill="#a1a1aa" fontFamily={mono}>{copy("ui.352")}</text>}
         </>
       )}
-
-      {/* Good line */}
       {(early == null || !early) && (
         <>
-          <AnimPath d={goodLine} stroke={LIME} width={3}   delay={0.0} duration={1.0}/>
-          <circle cx="200" cy="114" r="6" fill="rgba(163,230,53,0.15)" stroke={LIME} strokeWidth="1.5"/>
-          <text x="210" y="100" textAnchor="start" fontSize="9" fill={LIME} fontFamily="monospace" fontWeight="700">{copy("ui.350")}</text>
-        </>
-      )}
-
-      {/* Direction arrows */}
-      <text x="14" y="92" fontSize="10" fill="#71717a" fontFamily="monospace">→</text>
-      {/* Throttle label */}
-      {early == null && (
-        <>
-          <text x="270" y="100" fontSize="9" fill={LIME} fontFamily="monospace">{copy("ui.351")}</text>
-          <text x="248" y="128" fontSize="9" fill={RED}  fontFamily="monospace">{copy("ui.352")}</text>
+          <AnimPath d={goodLine} stroke={LIME} width={3} delay={0} duration={1.0} />
+          <circle cx="300.6" cy="115" r="5" fill="#09090b" stroke={LIME} strokeWidth="1.75" />
+          <line x1="296" y1="120" x2="246" y2="170" stroke={LIME} strokeOpacity="0.6" />
+          <text x="242" y="182" textAnchor="end" fontSize="11" fill={LIME} fontFamily={mono} fontWeight="600">{copy("ui.350")}</text>
+          {early == null && <text x="242" y="196" textAnchor="end" fontSize="10" fill="#a1a1aa" fontFamily={mono}>{copy("ui.351")}</text>}
         </>
       )}
     </svg>
@@ -368,10 +369,28 @@ export function ConceptDiagram({ type, className, animated = true, compact = fal
     return () => obs.disconnect();
   }, [animated]);
 
+  // Fit each diagram's drawn content to its frame: several were authored on a larger canvas
+  // than they use and rendered at ~40% of the available space.
+  useEffect(() => {
+    if (!visible) return;
+    const svg = ref.current?.querySelector("svg");
+    if (!svg) return;
+    const raf = requestAnimationFrame(() => {
+      try {
+        const bb = svg.getBBox();
+        if (bb.width > 0 && bb.height > 0) {
+          const pad = Math.max(bb.width, bb.height) * 0.05;
+          svg.setAttribute("viewBox", `${bb.x - pad} ${bb.y - pad} ${bb.width + pad * 2} ${bb.height + pad * 2}`);
+        }
+      } catch {}
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [visible, type]);
+
   const h = compact ? "h-32" : "h-44";
 
   return (
-    <div ref={ref} className={cn(`rounded-xl bg-zinc-900/80 border border-zinc-800 overflow-hidden ${h}`, className)}
+    <div ref={ref} className={cn(`rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden px-4 py-3 ${h}`, className)}
       style={{ opacity: visible ? 1 : 0, transform: visible ? "none" : "translateY(10px)", transition: "opacity 0.5s ease, transform 0.5s ease" }}>
       {visible && (
         <>

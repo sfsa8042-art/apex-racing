@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { Download, Monitor, Shield, ChevronRight, ExternalLink, Loader2, AlertCircle, CheckCircle, Github } from "lucide-react";
 import { LanguageSwitch } from "@/context/LanguageContext";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { Brand } from "@/components/ui/Brand";
+import { buttonVariants } from "@/components/ui/Button";
 
 interface ReleaseInfo {
   version: string;
@@ -34,7 +35,11 @@ export default function DownloadPage() {
 
   useEffect(() => {
     fetch("/api/download?format=info")
-      .then(r => r.json())
+      .then(r => {
+        // The API redirects to /download?error=… for "no release" / "fetch failed"; surface that code.
+        if (r.redirected) { r.body?.cancel().catch(() => {}); const code = new URL(r.url).searchParams.get("error"); return { error: code ?? "fetch_failed" }; }
+        return r.json();
+      })
       .then(d => {
         if (d.error) setError(d.error);
         else setInfo(d);
@@ -46,158 +51,160 @@ export default function DownloadPage() {
   const exeUrl = info?.exe ? "/api/download?format=exe" : null;
   const msiUrl = info?.msi ? "/api/download?format=msi" : null;
 
+  const releasesUrl = `https://github.com/${process.env.NEXT_PUBLIC_GITHUB_REPO ?? "sfsa8042-art/apex-racing"}/releases`;
+  const SIMS = [
+    { sim: "iRacing",                   path: "ds.dl.iracingCsv",                                ext: ".csv" },
+    { sim: "Assetto Corsa Competizione", path: "Documents\\Assetto Corsa Competizione\\MoTeC", ext: ".ld / .csv" },
+    { sim: "rFactor 2",                  path: "rFactor2\\UserData\\Log\\Results",             ext: ".csv" },
+    { sim: "Generic CSV / JSON",         path: "Любая папка",                                    ext: ".csv / .json" },
+  ];
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      {/* Navbar */}
-      <header className="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md bg-lime-400 flex items-center justify-center">
-              <span className="text-zinc-950 text-xs font-bold">{copy("ui.268")}</span>
-            </div>
-            <span className="text-sm font-semibold tracking-tight">{copy("ui.269")}</span>
-          </Link>
+      <header className="sticky top-0 z-40 border-b border-line bg-zinc-950/90 backdrop-blur-md">
+        <div className="apex-container flex h-14 items-center gap-4">
+          <a href="#main-content" className="skip-link">{copy("ds.skip")}</a>
+          <Link href="/" aria-label="APEX" className="rounded-md"><Brand size={26} /></Link>
           <div className="flex-1" />
           <LanguageSwitch compact />
-          <Link href="/dashboard" className="text-sm text-zinc-400 hover:text-zinc-200 transition-colors">
-            {copy("ui.270")}</Link>
+          <Link href="/telemetry" className={buttonVariants({ variant: "outline", size: "sm", className: "hidden sm:inline-flex" })}>{copy("ds.dl.webAlt")}</Link>
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-16">
-        {/* Hero */}
-        <div className="text-center mb-12">
-          <div className="w-20 h-20 rounded-2xl bg-lime-400/10 border border-lime-400/20 flex items-center justify-center mx-auto mb-6">
-            <Monitor size={36} className="text-lime-400" />
-          </div>
-          <h1 className="text-4xl font-bold text-zinc-100 mb-3">{copy("ui.271")}</h1>
-          <p className="text-zinc-400 leading-relaxed max-w-md mx-auto">
-            {copy("ui.272")}</p>
-        </div>
+      <main id="main-content" className="apex-container grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
+        {/* Product + download */}
+        <section aria-labelledby="dl-title" className="min-w-0">
+          <p className="apex-eyebrow">{copy("ds.dl.kicker")}</p>
+          <h1 id="dl-title" className="apex-display !text-[clamp(40px,5vw,60px)]">{copy("ui.271")}</h1>
+          <p className="apex-intro">{copy("ui.272")}</p>
 
-        {/* Download card */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden mb-8">
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-0.5">{copy("ui.273")}</p>
-              {loading && <div className="h-5 w-24 bg-zinc-800 rounded animate-pulse"/>}
-              {info    && <p className="text-sm font-mono text-zinc-300">{copy(info.version === "latest-build" ? "internal.currentRelease" : info.version)}</p>}
-              {error   && <p className="text-xs text-zinc-400 font-mono">{copy("ui.274")}</p>}
+          <ul className="mt-6 space-y-2.5">
+            {["ds.dl.f1", "ds.dl.f2", "ds.dl.f3"].map(k => (
+              <li key={k} className="flex items-start gap-3 text-[15px] text-zinc-300">
+                <CheckCircle size={16} className="mt-0.5 shrink-0 text-lime-400" aria-hidden="true" />{copy(k)}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 overflow-hidden rounded-xl border border-line bg-surface-1">
+            <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
+              <div className="flex items-center gap-3">
+                <Monitor size={18} className="text-zinc-400" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-medium text-zinc-100">{copy("ui.273")}</p>
+                  {loading && <div className="mt-1 h-3.5 w-24 animate-pulse rounded bg-zinc-800" />}
+                  {info && <p className="font-mono text-xs text-zinc-400">{copy(info.version === "latest-build" ? "internal.currentRelease" : info.version)}</p>}
+                  {error && <p className="font-mono text-xs text-zinc-500">{copy("ui.274")}</p>}
+                </div>
+              </div>
+              <span className="rounded border border-zinc-700 px-1.5 py-0.5 text-2xs text-zinc-300">{copy("ui.275")}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400">
-              <Shield size={11} className="text-lime-400/70"/>
-              {copy("ui.275")}</div>
-          </div>
 
-          {/* Main CTA */}
-          <div className="p-6 space-y-3">
-            {/* EXE button */}
-            {loading ? (
-              <div className="flex items-center justify-center gap-2 w-full py-4 rounded-xl bg-zinc-800 text-zinc-400">
-                <Loader2 size={16} className="animate-spin"/>
-                <span className="text-sm">{copy("ui.276")}</span>
-              </div>
-            ) : error && !exeUrl ? (
-              <div className="rounded-xl border border-yellow-400/25 bg-yellow-400/5 p-4 text-center">
-                <AlertCircle size={18} className="text-yellow-400 mx-auto mb-2"/>
-                <p className="text-sm text-zinc-300 mb-1">{copy("ui.277")}</p>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  {copy("ui.278")}</p>
-              </div>
-            ) : (
-              <a
-                href={exeUrl ?? "#"}
-                className={cn(
-                  "group flex items-center gap-3 w-full px-6 py-4 rounded-xl font-semibold text-base transition-all",
-                  exeUrl
-                    ? "bg-lime-400 hover:bg-lime-300 text-zinc-950 shadow-xl shadow-lime-400/20 hover:shadow-lime-400/30 hover:-translate-y-0.5"
-                    : "bg-zinc-800 text-zinc-400 cursor-not-allowed"
-                )}
-              >
-                <Download size={20} className={cn("shrink-0", exeUrl && "group-hover:-translate-y-0.5 transition-transform")}/>
-                <span className="flex-1 text-left">
-                  {copy("ui.279")}{info?.exe && (
-                    <span className="block text-xs opacity-60 font-mono font-normal mt-0.5">
-                      {info.exe.name} · {copy(fmt(info.exe.size))}
-                    </span>
+            <div className="space-y-3 p-5" aria-live="polite">
+              {loading ? (
+                <div className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 text-sm text-zinc-400">
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />{copy("ui.276")}
+                </div>
+              ) : !exeUrl && !msiUrl ? (
+                <div role="status" className="rounded-lg border border-amber-400/25 bg-amber-400/[0.05] p-4">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-400" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-medium text-zinc-100">{copy("ui.277")}</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-zinc-400">{copy(error && /fetch_failed|не удалось/i.test(error) ? "ds.dl.releaseError" : "ui.278")}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Link href="/telemetry" className={buttonVariants({ size: "sm" })}>{copy("ds.dl.webAlt")}</Link>
+                        <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "sm", variant: "outline" })}>
+                          <Github size={14} aria-hidden="true" />{copy("ui.289")}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {exeUrl && (
+                    <a href={exeUrl} className={buttonVariants({ size: "lg", className: "h-auto w-full justify-start py-3.5" })}>
+                      <Download size={18} className="shrink-0" aria-hidden="true" />
+                      <span className="flex-1 text-left">
+                        {copy("ui.279")}
+                        {info?.exe && <span className="mt-0.5 block font-mono text-xs font-normal opacity-70">{info.exe.name} · {fmt(info.exe.size)}</span>}
+                      </span>
+                      <ChevronRight size={18} className="shrink-0 opacity-60" aria-hidden="true" />
+                    </a>
                   )}
-                </span>
-                <ChevronRight size={18} className="shrink-0 opacity-60"/>
-              </a>
-            )}
+                  {msiUrl && info?.msi && (
+                    <a href={msiUrl} className="flex w-full items-center gap-3 rounded-lg border border-zinc-700 px-4 py-3 text-sm transition-colors hover:border-zinc-600 hover:bg-zinc-800/50">
+                      <Download size={15} className="shrink-0 text-zinc-400" aria-hidden="true" />
+                      <span className="flex-1 text-left">
+                        <span className="text-zinc-200">{copy("ui.280")}</span>
+                        <span className="block font-mono text-xs text-zinc-500">{info.msi.name} · {fmt(info.msi.size)}</span>
+                      </span>
+                      <span className="text-xs text-zinc-500">{copy("ui.281")}</span>
+                    </a>
+                  )}
+                </>
+              )}
+            </div>
 
-            {/* MSI alternative */}
-            {msiUrl && info?.msi && (
-              <a href={msiUrl}
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-zinc-700 bg-zinc-800/50 hover:bg-zinc-800 transition-all text-sm">
-                <Download size={14} className="text-zinc-400 shrink-0"/>
-                <div className="flex-1 text-left">
-                  <span className="text-zinc-300">{copy("ui.280")}</span>
-                  <span className="text-zinc-400 font-mono text-xs block">{info.msi.name} · {copy(fmt(info.msi.size))}</span>
-                </div>
-                <span className="text-xs text-zinc-400 font-mono">{copy("ui.281")}</span>
-              </a>
-            )}
-
-            {/* System requirements */}
-            <div className="grid grid-cols-2 gap-3 text-xs text-zinc-400 pt-1 sm:flex sm:flex-wrap sm:justify-center">
-              <span className="flex items-center gap-1.5"><CheckCircle size={10} className="text-zinc-400"/>{copy("ui.282")}</span>
-              <span className="flex items-center gap-1.5"><CheckCircle size={10} className="text-zinc-400"/>{copy("ui.283")}</span>
-              <span className="flex items-center gap-1.5"><CheckCircle size={10} className="text-zinc-400"/>{copy("ui.285")}</span>
+            <div className="border-t border-line px-5 py-4">
+              <p className="apex-label mb-2">{copy("ds.dl.req")}</p>
+              <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-zinc-300">
+                {["ui.282", "ui.283", "ui.285"].map(k => (
+                  <li key={k} className="flex items-center gap-1.5"><Shield size={13} className="text-zinc-500" aria-hidden="true" />{copy(k)}</li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
+          <p className="mt-4 text-sm text-zinc-500">{copy("ds.dl.webAltNote")}</p>
+        </section>
 
-        {/* Steps */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 mb-8">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-5">{copy("ui.286")}</p>
-          <div className="space-y-4">
-            {STEPS.map(step => (
-              <div key={step.n} className="flex items-start gap-4">
-                <div className="w-7 h-7 rounded-full bg-lime-400/10 border border-lime-400/20 flex items-center justify-center shrink-0 mt-0.5">
-                  <span className="text-xs font-bold text-lime-400 font-mono">{copy(step.n)}</span>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-zinc-200">{copy(step.title)}</p>
-                  <p className="text-xs text-zinc-400 font-mono mt-0.5">{copy(step.desc)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Setup + compatibility */}
+        <div className="min-w-0 space-y-10 lg:pt-2">
+          <section aria-labelledby="dl-steps">
+            <h2 id="dl-steps" className="apex-subsection-title">{copy("ui.286")}</h2>
+            <ol className="mt-5 border-l border-zinc-800">
+              {STEPS.map(step => (
+                <li key={step.n} className="relative pb-5 pl-7 last:pb-0">
+                  <span className="absolute -left-3 top-0 flex h-6 w-6 items-center justify-center rounded-md border border-zinc-700 bg-zinc-950 font-mono text-2xs text-zinc-200">{step.n}</span>
+                  <p className="text-sm font-medium text-zinc-100">{copy(step.title)}</p>
+                  <p className="mt-0.5 font-mono text-xs text-zinc-400">{copy(step.desc)}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-        {/* Supported sims */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 mb-8">
-          <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-4">{copy("ui.287")}</p>
-          <div className="space-y-3">
-            {[
-              { sim: "iRacing",                        path: "Documents\\iRacing\\telemetry",                          ext: ".ibt / .csv" },
-              { sim: "Assetto Corsa Competizione",      path: "Documents\\Assetto Corsa Competizione\\MoTeC",           ext: ".ld / .csv" },
-              { sim: "rFactor 2",                       path: "rFactor2\\UserData\\Log\\Results",                       ext: ".csv"        },
-              { sim: "Generic CSV / JSON",              path: "Любая папка",                                            ext: ".csv / .json" },
-            ].map(({ sim, path, ext }) => (
-              <div key={sim} className="flex items-start gap-3">
-                <div className="w-1.5 h-1.5 rounded-full bg-lime-400/60 shrink-0 mt-2"/>
-                <div>
-                  <p className="text-sm text-zinc-200 font-medium">{copy(sim)}</p>
-                  <p className="text-xs text-zinc-400 font-mono">{copy(path)}</p>
-                  <p className="text-xs text-zinc-400 font-mono">{copy(ext)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+          <section aria-labelledby="dl-sims">
+            <h2 id="dl-sims" className="apex-subsection-title">{copy("ui.287")}</h2>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400" tabIndex={0} role="region" aria-labelledby="dl-sims">
+              <table className="w-full min-w-[420px] text-left text-sm">
+                <thead className="bg-surface-1">
+                  <tr>
+                    <th scope="col" className="apex-label px-4 py-2.5 font-medium">{copy("ds.dl.sim")}</th>
+                    <th scope="col" className="apex-label px-4 py-2.5 font-medium">{copy("ds.dl.folder")}</th>
+                    <th scope="col" className="apex-label px-4 py-2.5 font-medium">{copy("ds.dl.files")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800">
+                  {SIMS.map(({ sim, path, ext }) => (
+                    <tr key={sim}>
+                      <th scope="row" className="px-4 py-3 font-medium text-zinc-100">{copy(sim)}</th>
+                      <td className="break-all px-4 py-3 font-mono text-xs text-zinc-400">{copy(path)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-300">{ext}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-        {/* Footer links */}
-        <div className="flex items-center justify-center gap-6 text-xs text-zinc-400">
-          <a href={`https://github.com/${process.env.NEXT_PUBLIC_GITHUB_REPO ?? "sfsa8042-art/apex-racing"}/releases`}
-            target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-1.5 hover:text-zinc-400 transition-colors font-mono">
-            <Github size={12}/> {copy(" GitHub Releases")}</a>
-          <Link href="/dashboard" className="flex items-center gap-1.5 hover:text-zinc-400 transition-colors font-mono">
-            <ExternalLink size={11}/> {copy(" Открыть дашборд")}</Link>
-          <Link href="/" className="hover:text-zinc-400 transition-colors font-mono">{copy("ui.291")}</Link>
+          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-400" aria-label="Links">
+            <a href={releasesUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-zinc-100">
+              <Github size={14} aria-hidden="true" />{copy("ui.289")}<ExternalLink size={12} aria-hidden="true" />
+            </a>
+            <Link href="/dashboard" className="hover:text-zinc-100">{copy("ui.290")}</Link>
+            <Link href="/" className="hover:text-zinc-100">{copy("ui.291")}</Link>
+          </nav>
         </div>
       </main>
     </div>

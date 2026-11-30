@@ -54,16 +54,16 @@ export function LevelBadge({ progress, compact = false, className }: LevelBadgeP
     <div className={cn("rounded-xl border border-zinc-800 bg-zinc-900 p-4", className)}>
       <div className="flex items-start justify-between mb-4">
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-1">{copy("ui.591")}</p>
+          <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500 mb-1">{copy("ui.591")}</p>
           <div className="flex items-center gap-2">
             <span className="text-2xl font-bold" style={{ color }}>{copy(progress.level)}</span>
             {progress.levelIndex < 5 && (
-              <ChevronRight size={14} className="text-zinc-600" />
+              <ChevronRight size={14} className="text-zinc-500" />
             )}
           </div>
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-mono text-zinc-500 mb-0.5">{copy("ui.592")}</p>
+          <p className="text-2xs font-mono text-zinc-500 mb-0.5">{copy("ui.592")}</p>
           <p className="text-xl font-mono font-bold" style={{ color }}>
             {copy(progress.totalXP.toLocaleString(locales[displayLang]))}
           </p>
@@ -85,7 +85,7 @@ export function LevelBadge({ progress, compact = false, className }: LevelBadgeP
       {/* Skill tags */}
       {progress.skillTags.length > 0 && (
         <div>
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">{copy("ui.596")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-2">{copy("ui.596")}</p>
           <div className="flex flex-wrap gap-1.5">
             {progress.skillTags.map((tag) => (
               <div key={tag.skill}
@@ -107,7 +107,7 @@ export function LevelBadge({ progress, compact = false, className }: LevelBadgeP
       {/* Recent XP events */}
       {progress.recentEvents.length > 0 && (
         <div className="mt-3 pt-3 border-t border-zinc-800">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-1.5">{copy("ui.597")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-1.5">{copy("ui.597")}</p>
           {progress.recentEvents.slice(0, 3).map((ev, i) => (
             <div key={i} className="flex items-center justify-between py-0.5">
               <p className="text-[11px] text-zinc-400">{copy(ev.label)}</p>

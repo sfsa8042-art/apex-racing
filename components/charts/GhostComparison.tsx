@@ -107,14 +107,14 @@ export function GhostComparison({ channels, className, highlightRange }: GhostCo
     <div className={cn("space-y-1", className)}>
       {/* Toggle buttons */}
       <div className="flex items-center gap-1.5 flex-wrap mb-2">
-        <span className="text-[10px] font-mono text-zinc-600 mr-1">{copy("ui.503")}</span>
+        <span className="text-2xs font-mono text-zinc-500 mr-1">{copy("ui.503")}</span>
         {channels.filter((c) => c.id !== "delta").map((ch) => (
           <button key={ch.id} onClick={() => toggle(ch.id)}
             className={cn(
               "flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono border transition-all",
               activeChannels.has(ch.id)
                 ? "border-zinc-600 bg-zinc-800 text-zinc-200"
-                : "border-zinc-800 text-zinc-600 hover:border-zinc-700"
+                : "border-zinc-800 text-zinc-500 hover:border-zinc-700"
             )}>
             <div className="w-1.5 h-1.5 rounded-full" style={{ background: activeChannels.has(ch.id) ? ch.color : "#52525b" }} />
             {copy(ch.label)}

@@ -27,7 +27,7 @@ export function FeedbackPanel({ insights, selectedInsightId, onSelectInsight }: 
       <div className="px-4 py-3 border-b border-zinc-800">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-xs font-medium text-zinc-300">{copy("ui.497")}</h3>
-          <span className="text-[10px] font-mono text-red-400">
+          <span className="text-2xs font-mono text-red-400">
             {copy("ui.498")}{copy((totalCostMs / 1000).toFixed(3))}{copy("ui.048")}</span>
         </div>
         <p className="text-[11px] text-zinc-500">
@@ -80,10 +80,10 @@ export function FeedbackPanel({ insights, selectedInsightId, onSelectInsight }: 
                     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-800 border border-zinc-700 cursor-pointer hover:border-zinc-600 transition-colors">
                       <BookOpen size={12} className="text-lime-400 shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">{copy("ui.502")}</p>
+                        <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em]">{copy("ui.502")}</p>
                         <p className="text-xs text-zinc-300 truncate">{copy(insight.academyModuleTitle)}</p>
                       </div>
-                      <ChevronRight size={12} className="text-zinc-600 shrink-0" />
+                      <ChevronRight size={12} className="text-zinc-500 shrink-0" />
                     </div>
                   )}
                 </div>

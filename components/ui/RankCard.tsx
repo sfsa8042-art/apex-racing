@@ -71,7 +71,7 @@ export function RankCard({ rank, compact = false, className }: RankCardProps) {
 
   return (
     <div className={cn("rounded-xl border border-zinc-800 bg-zinc-900 p-4", className)}>
-      <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-3">
+      <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500 mb-3">
         {copy("ui.600")}</p>
 
       <div className="flex items-start gap-4">
@@ -93,7 +93,7 @@ export function RankCard({ rank, compact = false, className }: RankCardProps) {
           </p>
 
           {rank.isEstimated && (
-            <p className="text-[10px] font-mono text-zinc-600 mt-1">
+            <p className="text-2xs font-mono text-zinc-500 mt-1">
               {copy("ui.604")}</p>
           )}
         </div>
@@ -102,7 +102,7 @@ export function RankCard({ rank, compact = false, className }: RankCardProps) {
       {/* Track-specific */}
       {rank.trackSpecific.length > 0 && (
         <div className="mt-3 pt-3 border-t border-zinc-800">
-          <p className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-2">{copy("ui.605")}</p>
+          <p className="text-2xs font-mono text-zinc-500 uppercase tracking-[0.06em] mb-2">{copy("ui.605")}</p>
           {rank.trackSpecific.map((tr) => (
             <div key={tr.track} className="flex items-center justify-between py-1">
               <span className="text-xs text-zinc-400">{copy(tr.track)}</span>

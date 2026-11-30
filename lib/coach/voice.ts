@@ -249,7 +249,7 @@ export function getPositiveFeedback(result: LapAnalysisResult): string[] {
   if (score >= 85) lines.push("Overall score in the top range — most drivers would be happy with this.");
   else if (score >= 75) lines.push("This is a solid lap. The issues are specific and fixable.");
 
-  const bestSector = result.sectors.sort((a, b) => a.deltaMs - b.deltaMs)[0];
+  const bestSector = [...result.sectors].sort((a, b) => a.deltaMs - b.deltaMs)[0];
   if (bestSector && bestSector.deltaMs <= 0) {
     lines.push(`Sector ${bestSector.sectorIdx + 1} — you're actually ahead of reference here.`);
   }

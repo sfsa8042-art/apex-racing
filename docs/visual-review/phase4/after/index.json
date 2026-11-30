@@ -1,0 +1,492 @@
+[
+ {
+  "file": "en-desktop-01-landing.png",
+  "route": "/",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Full page"
+ },
+ {
+  "file": "en-desktop-02-telemetry-upload.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Upload (idle)"
+ },
+ {
+  "file": "en-desktop-03-workspace-sample.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Workspace — built-in sample lap (diagnostic mode)"
+ },
+ {
+  "file": "en-desktop-04-workspace-hires.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Workspace — 9,000-row 100 Hz lap (synthetic test fixture, unknown track)"
+ },
+ {
+  "file": "en-desktop-05-lap-comparison.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Lap comparison — lap B vs reference lap A (synthetic 50 Hz fixtures named for Monza)"
+ },
+ {
+  "file": "en-desktop-06-findings-insights.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Comparison — Insights tab, first finding expanded"
+ },
+ {
+  "file": "en-desktop-07-track-map-keyboard.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Track map focused, keyboard on second corner (cursor synced to charts)"
+ },
+ {
+  "file": "en-desktop-08-dashboard.png",
+  "route": "/dashboard",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "With local history"
+ },
+ {
+  "file": "en-desktop-09-sessions.png",
+  "route": "/sessions",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "No saved uploads (server store empty)"
+ },
+ {
+  "file": "en-desktop-10-tracks.png",
+  "route": "/tracks",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Default selection"
+ },
+ {
+  "file": "en-desktop-11-cars.png",
+  "route": "/cars",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Default selection"
+ },
+ {
+  "file": "en-desktop-13-academy.png",
+  "route": "/academy",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Catalog + first module"
+ },
+ {
+  "file": "en-desktop-15-download.png",
+  "route": "/download",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "No release published / unreachable"
+ },
+ {
+  "file": "en-desktop-12-profile.png",
+  "route": "/profile",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "No profile yet (onboarding previously dismissed)"
+ },
+ {
+  "file": "en-desktop-14-academy-lesson.png",
+  "route": "/academy",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Lesson view — concept stage"
+ },
+ {
+  "file": "en-mobile-01-landing.png",
+  "route": "/",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Full page"
+ },
+ {
+  "file": "en-mobile-02-telemetry-upload.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Upload (idle)"
+ },
+ {
+  "file": "en-mobile-03-workspace-sample.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Workspace — built-in sample lap (diagnostic mode)"
+ },
+ {
+  "file": "en-mobile-03b-workspace-sample-map.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Workspace — sample, mobile view: Track map"
+ },
+ {
+  "file": "en-mobile-03c-workspace-sample-analysis.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Workspace — sample, mobile view: Analysis"
+ },
+ {
+  "file": "en-mobile-04-workspace-hires.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Workspace — 9,000-row 100 Hz lap (synthetic test fixture, unknown track)"
+ },
+ {
+  "file": "en-mobile-05-lap-comparison.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Lap comparison — lap B vs reference lap A (synthetic 50 Hz fixtures named for Monza)"
+ },
+ {
+  "file": "en-mobile-08-dashboard.png",
+  "route": "/dashboard",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "With local history"
+ },
+ {
+  "file": "en-mobile-09-sessions.png",
+  "route": "/sessions",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "No saved uploads (server store empty)"
+ },
+ {
+  "file": "en-mobile-10-tracks.png",
+  "route": "/tracks",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Default selection"
+ },
+ {
+  "file": "en-mobile-11-cars.png",
+  "route": "/cars",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Default selection"
+ },
+ {
+  "file": "en-mobile-13-academy.png",
+  "route": "/academy",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Catalog + first module"
+ },
+ {
+  "file": "en-mobile-15-download.png",
+  "route": "/download",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "No release published / unreachable"
+ },
+ {
+  "file": "en-mobile-12-profile.png",
+  "route": "/profile",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "No profile yet (onboarding previously dismissed)"
+ },
+ {
+  "file": "en-mobile-14-academy-lesson.png",
+  "route": "/academy",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Lesson view — concept stage"
+ },
+ {
+  "file": "en-mobile-16-mobile-navigation.png",
+  "route": "/dashboard",
+  "viewport": "390×844",
+  "language": "EN",
+  "state": "Mobile navigation open"
+ },
+ {
+  "file": "ru-desktop-01-landing.png",
+  "route": "/",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Full page"
+ },
+ {
+  "file": "ru-desktop-02-telemetry-upload.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Upload (idle)"
+ },
+ {
+  "file": "ru-desktop-03-workspace-sample.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Workspace — built-in sample lap (diagnostic mode)"
+ },
+ {
+  "file": "ru-desktop-04-workspace-hires.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Workspace — 9,000-row 100 Hz lap (synthetic test fixture, unknown track)"
+ },
+ {
+  "file": "ru-desktop-05-lap-comparison.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Lap comparison — lap B vs reference lap A (synthetic 50 Hz fixtures named for Monza)"
+ },
+ {
+  "file": "ru-desktop-06-findings-insights.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Comparison — Insights tab, first finding expanded"
+ },
+ {
+  "file": "ru-desktop-07-track-map-keyboard.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Track map focused, keyboard on second corner (cursor synced to charts)"
+ },
+ {
+  "file": "ru-desktop-08-dashboard.png",
+  "route": "/dashboard",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "With local history"
+ },
+ {
+  "file": "ru-desktop-09-sessions.png",
+  "route": "/sessions",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "No saved uploads (server store empty)"
+ },
+ {
+  "file": "ru-desktop-10-tracks.png",
+  "route": "/tracks",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Default selection"
+ },
+ {
+  "file": "ru-desktop-11-cars.png",
+  "route": "/cars",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Default selection"
+ },
+ {
+  "file": "ru-desktop-13-academy.png",
+  "route": "/academy",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Catalog + first module"
+ },
+ {
+  "file": "ru-desktop-15-download.png",
+  "route": "/download",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "No release published / unreachable"
+ },
+ {
+  "file": "ru-desktop-12-profile.png",
+  "route": "/profile",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "No profile yet (onboarding previously dismissed)"
+ },
+ {
+  "file": "ru-desktop-14-academy-lesson.png",
+  "route": "/academy",
+  "viewport": "1440×900",
+  "language": "RU",
+  "state": "Lesson view — concept stage"
+ },
+ {
+  "file": "ru-mobile-01-landing.png",
+  "route": "/",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Full page"
+ },
+ {
+  "file": "ru-mobile-02-telemetry-upload.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Upload (idle)"
+ },
+ {
+  "file": "ru-mobile-03-workspace-sample.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Workspace — built-in sample lap (diagnostic mode)"
+ },
+ {
+  "file": "ru-mobile-03b-workspace-sample-map.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Workspace — sample, mobile view: Track map"
+ },
+ {
+  "file": "ru-mobile-03c-workspace-sample-analysis.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Workspace — sample, mobile view: Analysis"
+ },
+ {
+  "file": "ru-mobile-04-workspace-hires.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Workspace — 9,000-row 100 Hz lap (synthetic test fixture, unknown track)"
+ },
+ {
+  "file": "ru-mobile-05-lap-comparison.png",
+  "route": "/telemetry",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Lap comparison — lap B vs reference lap A (synthetic 50 Hz fixtures named for Monza)"
+ },
+ {
+  "file": "ru-mobile-08-dashboard.png",
+  "route": "/dashboard",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "With local history"
+ },
+ {
+  "file": "ru-mobile-09-sessions.png",
+  "route": "/sessions",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "No saved uploads (server store empty)"
+ },
+ {
+  "file": "ru-mobile-10-tracks.png",
+  "route": "/tracks",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Default selection"
+ },
+ {
+  "file": "ru-mobile-11-cars.png",
+  "route": "/cars",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Default selection"
+ },
+ {
+  "file": "ru-mobile-13-academy.png",
+  "route": "/academy",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Catalog + first module"
+ },
+ {
+  "file": "ru-mobile-15-download.png",
+  "route": "/download",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "No release published / unreachable"
+ },
+ {
+  "file": "ru-mobile-12-profile.png",
+  "route": "/profile",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "No profile yet (onboarding previously dismissed)"
+ },
+ {
+  "file": "ru-mobile-14-academy-lesson.png",
+  "route": "/academy",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Lesson view — concept stage"
+ },
+ {
+  "file": "ru-mobile-16-mobile-navigation.png",
+  "route": "/dashboard",
+  "viewport": "390×844",
+  "language": "RU",
+  "state": "Mobile navigation open"
+ },
+ {
+  "file": "state-01-onboarding-dialog.png",
+  "route": "/profile",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "First visit — onboarding dialog"
+ },
+ {
+  "file": "state-02-upload-error.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Upload error — missing required channel"
+ },
+ {
+  "file": "state-03-summary-dialog.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Post-analysis summary dialog"
+ },
+ {
+  "file": "state-04-chart-cursor.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Chart cursor hover — values, reference badge, HUD"
+ },
+ {
+  "file": "state-05-chart-drag-select.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Drag-to-select in progress"
+ },
+ {
+  "file": "state-06-chart-zoomed-raw.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Zoomed range — recorded samples, overview navigator, map range highlight"
+ },
+ {
+  "file": "state-07-zoom-button-focus-tooltip.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Keyboard focus on a zoom button with tooltip"
+ },
+ {
+  "file": "state-08-corner-tab.png",
+  "route": "/telemetry",
+  "viewport": "1440×900",
+  "language": "EN",
+  "state": "Corner tab (diagnostic mode — corner facts)"
+ }
+]

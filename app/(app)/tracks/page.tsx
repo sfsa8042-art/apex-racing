@@ -9,6 +9,7 @@ import { catalogCopy } from "@/lib/catalog/copy";
 import { CircuitDrawing, CountryFlag, sectorColors } from "@/components/catalog/CatalogVisuals";
 import { TrackGallery, TrackThumb } from "@/components/catalog/TrackGallery";
 import styles from "@/components/catalog/Catalog.module.css";
+import { AppPage, PageHeader } from "@/components/layout/PageHeader";
 import type { Track } from "@/types";
 
 function TrackDetail({ track }: { track: Track }) {
@@ -19,6 +20,7 @@ function TrackDetail({ track }: { track: Track }) {
   const difficulty = { easy: c.easy, medium: c.moderate, hard: c.hard, expert: c.expert };
   return <article className={styles.detail} aria-label={track.name}>
     <div className={styles.hero}>
+      <TrackGallery trackId={track.id} />
       <div className={styles.heroHeading}>
         <div className={styles.meta}><CountryFlag code={track.countryCode}/>{copy(track.country)}<span aria-hidden="true">/</span><span>{c.difficulty}: {difficulty[track.difficulty]}</span></div>
         <h2 className={styles.heroTitle}>{track.name}</h2>
@@ -37,7 +39,6 @@ function TrackDetail({ track }: { track: Track }) {
       {track.sectors.map((s, i) => <button key={s.id} className={styles.tab} aria-pressed={sector === s.id} onClick={() => setSector(s.id)}><span style={{ color: sectorColors[i] }}>●</span> S{s.id}</button>)}
     </div>
       {sector && <p className="px-5 py-4 text-sm leading-relaxed text-zinc-300" aria-live="polite">{copy(track.sectors.find(s => s.id === sector)?.name)} · {copy(track.sectors.find(s => s.id === sector)?.description)}</p>}
-      <TrackGallery trackId={track.id} />
     </div>
     <section><h3 className={styles.sectionTitle}>{c.character}</h3><div className={styles.chips}>{track.keyCharacteristics.map(item => <span key={item} className={styles.chip}>{copy(item)}</span>)}</div></section>
     <section>
@@ -60,8 +61,10 @@ export default function TracksPage() {
   const [collapsed, setCollapsed] = useState(true);
   const [query, setQuery] = useState("");
   const visible = mockTracks.filter(t => `${t.name} ${t.id} ${t.country} ${copy(t.country)} ${copy(t.name)}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  return <div className={styles.page}>
-    <header className={styles.header}><div><p className={styles.eyebrow}>{c.library}</p><h1 className={styles.title}>{c.tracks}</h1><p className={styles.intro}>{c.trackIntro}</p></div><span className={styles.count}><strong>{mockTracks.length.toString().padStart(2, "0")}</strong><Flag size={17} className="inline" aria-hidden="true"/></span></header>
+  return <AppPage wide>
+    <PageHeader section={copy("ds.nav.reference")} title={c.tracks} description={c.trackIntro}
+      actions={<span className="inline-flex items-baseline gap-2 text-xs text-zinc-400">{copy("ds.ref.circuits")}:<span className="apex-value text-base text-zinc-100">{mockTracks.length}</span></span>} />
+    <div className="h-8" />
     <div className={styles.layout}>
       <aside data-collapsed={collapsed} className={styles.rail} aria-label={c.tracks}>
         <button className={styles.mobilePicker} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><span>{selected.name}</span><span>{copy(collapsed ? "Change selection" : "Close list")}</span></button>
@@ -77,5 +80,5 @@ export default function TracksPage() {
       </aside>
       <TrackDetail key={selected.id} track={selected}/>
     </div>
-  </div>;
+  </AppPage>;
 }

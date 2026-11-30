@@ -44,11 +44,11 @@ export function StageProgress({ current, completed, onStageClick, className }: S
               onClick={() => isUnlocked && onStageClick?.(stage.id)}
               disabled={!isUnlocked}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[9px] font-mono transition-all",
+                "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-2xs font-mono transition-all",
                 isCurrent && "bg-lime-400/15 border border-lime-400/30 text-lime-400",
                 isDone && !isCurrent && "text-zinc-400",
                 !isDone && !isCurrent && isUnlocked && "text-zinc-500 hover:text-zinc-300",
-                !isUnlocked && "text-zinc-700 cursor-not-allowed opacity-40",
+                !isUnlocked && "text-zinc-500 cursor-not-allowed opacity-40",
               )}
             >
               <span className="leading-none">

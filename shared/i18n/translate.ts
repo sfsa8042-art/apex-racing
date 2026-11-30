@@ -6,25 +6,28 @@ import baseRu from "../../messages/ru.json";
 import type { Lang } from "./locale";
 
 type Entry = { source: string; en: string; ru: string };
-type Pattern = Entry & { regex: RegExp; slots: string[]; specificity: number };
+type Pattern = Entry & { regex: RegExp; slots: string[]; specificity: number; lit: string };
 const normalise = (s: string) => s.replace(/&nbsp;/g," ").replace(/\s+/g, " ").trim();
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const exact: Record<Lang, Map<string, string>> = { en: new Map(), ru: new Map() };
 const patterns: Record<Lang, Pattern[]> = { en: [], ru: [] };
-const entries: Entry[] = Object.keys(sources).map(key => {
-  const id = key as keyof typeof sources;
-  return { source: sources[id], en: en[id], ru: ru[id] };
-});
+const MEMO_LIMIT = 4000;
+const memo: Record<Lang, Map<string, string>> = { en: new Map(), ru: new Map() };
+type Catalog = { sources: Record<string, string>; en: Record<string, string>; ru: Record<string, string> };
+const catalogs: Catalog[] = [{ sources, en, ru }];
 
-function addBase(a: unknown, b: unknown) {
-  if (typeof a === "string" && typeof b === "string") entries.push({ source: a, en: a, ru: b });
+function catalogEntries({ sources: src, en: e, ru: r }: Catalog): Entry[] {
+  return Object.keys(src).map(id => ({ source: src[id], en: e[id], ru: r[id] }));
+}
+
+function addBase(out: Entry[], a: unknown, b: unknown) {
+  if (typeof a === "string" && typeof b === "string") out.push({ source: a, en: a, ru: b });
   else if (a && b && typeof a === "object" && typeof b === "object") {
-    for (const key of Object.keys(a)) addBase((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]);
+    for (const key of Object.keys(a)) addBase(out, (a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]);
   }
 }
-addBase(baseEn, baseRu);
 
-for (const entry of entries) {
+function addEntry(entry: Entry) {
   for (const lang of ["en", "ru"] as const) {
     // Prefer direct translations over reverse aliases where several labels coincide.
     for (const source of [entry.source, entry.en, entry.ru]) {
@@ -48,18 +51,56 @@ for (const entry of entries) {
         slots.push(match[1]); pos = match.index! + match[0].length;
       }
       body += escape(key.slice(pos));
+      // Longest literal fragment (trimmed: one trailing space may be optional in the regex).
+      // A key that does not contain it cannot match, so the regex is skipped (pure speed-up).
+      const lit = key.split(/\{\d+\}/).map(p => p.trim()).reduce((a, b) => (b.length > a.length ? b : a), "");
       patterns[lang].push({ ...entry, regex: new RegExp(`^${body}$`, "u"), slots,
-        specificity: key.replace(/\{\d+\}/g, "").length });
+        specificity: key.replace(/\{\d+\}/g, "").length, lit });
     }
   }
 }
-for (const lang of ["en", "ru"] as const) patterns[lang].sort((a,b) => b.specificity - a.specificity);
+
+/** (Re)build the lookup index: core catalog, then registered catalogs, then the base dictionaries. */
+function build() {
+  for (const lang of ["en", "ru"] as const) { exact[lang].clear(); patterns[lang].length = 0; memo[lang].clear(); }
+  const all: Entry[] = catalogs.flatMap(catalogEntries);
+  addBase(all, baseEn, baseRu);
+  all.forEach(addEntry);
+  for (const lang of ["en", "ru"] as const) patterns[lang].sort((a,b) => b.specificity - a.specificity);
+}
+
+/**
+ * Register an additional catalog (e.g. Academy lesson text, loaded only by the Academy route).
+ * Idempotent per catalog object. Rebuilds the index so lookups stay deterministic.
+ */
+export function registerCatalog(catalog: Catalog) {
+  if (catalogs.includes(catalog)) return;
+  catalogs.push(catalog);
+  build();
+}
+
+build();
 
 /** Pure presentation adapter. Never changes telemetry, saved IDs or API payloads.
  * Source aliases also cover historical diagnostics saved before localisation.
  * Locale is explicit: concurrent requests never share mutable language state.
  */
+
+/** Pure presentation adapter (see translateUncached). Top-level results are memoised per
+ * language: catalogs are static, and pattern matching over hundreds of templates was the
+ * dominant render cost in the telemetry workspace. The cache is bounded. */
 export function translateText(value: string, lang: Lang, depth = 0): string {
+  if (depth > 0 || !value) return translateUncached(value, lang, depth);
+  const cache = memo[lang];
+  const hit = cache.get(value);
+  if (hit !== undefined) return hit;
+  const out = translateUncached(value, lang, 0);
+  if (cache.size >= MEMO_LIMIT) cache.clear();
+  cache.set(value, out);
+  return out;
+}
+
+function translateUncached(value: string, lang: Lang, depth = 0): string {
   if (!value || depth > 6) return value;
   if (/^[—–−]+$/.test(value.trim())) return value;
   const focus = /^Главное — (.+?)(?: \((Поворот \d+)\))?$/.exec(value);
@@ -68,12 +109,15 @@ export function translateText(value: string, lang: Lang, depth = 0): string {
     return `Main focus — ${translateText(title, lang, depth + 1)}${focus[2] ? ` (${translateText(focus[2], lang, depth + 1)})` : ""}`;
   }
   const key = normalise(value);
-  const catalog = lang === "ru" ? ru : en;
-  if (Object.prototype.hasOwnProperty.call(catalog,key)) return catalog[key as keyof typeof catalog];
+  for (const c of catalogs) {
+    const dict = c[lang];
+    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+  }
   const direct = exact[lang].get(key);
   if (direct !== undefined) return (value.match(/^ +/)?.[0] ?? "") + direct + (value.match(/ +$/)?.[0] ?? "");
   if (value.includes("\n")) return value.split("\n").map(line => translateText(line,lang,depth+1)).join("\n");
   for (const pattern of patterns[lang]) {
+    if (pattern.lit && !key.includes(pattern.lit)) continue;
     const match = pattern.regex.exec(key);
     if (!match) continue;
     const params: Record<string,string> = {};

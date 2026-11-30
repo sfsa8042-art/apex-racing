@@ -1,0 +1,36 @@
+name: Browser regression (Chromium / Firefox / WebKit)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["app/**", "components/**", "lib/**", "shared/**", "messages/**", "context/**", "scripts/e2e/**"]
+
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run test:i18n && npm run test:charts && node scripts/test-upload-lifecycle.cjs
+      - run: npm run build
+      - name: Install Playwright (not saved to package.json)
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Start production server
+        run: |
+          npm start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+      - name: Journeys
+        env:
+          BROWSER: ${{ matrix.browser }}
+          BASE_URL: http://localhost:3000
+        run: npm run test:e2e

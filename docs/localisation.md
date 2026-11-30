@@ -12,6 +12,8 @@ The website and desktop frontend share `shared/i18n`. `LanguageProvider` owns th
 - Never pass names, filenames, paths, tokens, raw chat messages or telemetry payloads through the translator. Translate labels around them.
 - Locale-aware dates use `locales[lang]`. Prefer count-first labels where a count would otherwise need grammatical inflection.
 
+Academy lesson copy (bodies, steps, quizzes — about 45 kB gzipped) lives in `messages/catalog/academy/{sources,en,ru}.json` and is registered by `shared/i18n/academy.ts`, which only the Academy route imports. Module titles, module descriptions and lesson titles stay in the core catalog because other routes display them. After adding Academy copy to the core files, run `node scripts/split-academy-catalog.cjs` to move lesson bodies into the Academy catalog. A key must exist in exactly one catalog (checked by `npm run test:i18n`).
+
 The source text remains a compatibility identifier, not an alternative visible language. Edit visible wording in the English and Russian catalogs together. The Russian Academy copy has also been revised to match the English explanations, including corrections to aerodynamic balance and overcut strategy and removal of unsupported universal tyre targets.
 
 ## Requests

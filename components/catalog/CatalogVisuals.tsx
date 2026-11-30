@@ -4,7 +4,8 @@ import { useId } from "react";
 import { getCircuit, getSmoothedLine } from "@/lib/tracks/geometry";
 import { getTrackLayout } from "@/lib/tracks/database";
 
-export const sectorColors = ["#bef264", "#7dd3fc", "#c4b5fd"];
+/** Sector hues: distinct from each other and from the brand lime (lime marks selection, not data). */
+export const sectorColors = ["#e4e4e7", "#5eead4", "#fbbf24"];
 
 /** Reuses the circuit library, including its older Nürburgring layout. */
 export function CircuitDrawing({ id, label, sector, mini = false }: { id: string; label: string; sector?: number; mini?: boolean }) {

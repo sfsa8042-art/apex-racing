@@ -37,7 +37,7 @@ export function DailyGoalCard({ goal, challenge, onRefresh, className }: DailyGo
       <div className="px-4 py-3 border-b border-zinc-800 flex items-center gap-2">
         <Flame size={14} className="text-orange-400" />
         <p className="text-xs font-medium text-zinc-300">{copy("ui.563")}</p>
-        <span className="text-[10px] font-mono text-zinc-600 ml-auto">
+        <span className="text-2xs font-mono text-zinc-500 ml-auto">
           {copy(new Date().toLocaleDateString(locales[displayLang], { weekday: "short", month: "short", day: "numeric" }))}
         </span>
       </div>
@@ -59,8 +59,8 @@ export function DailyGoalCard({ goal, challenge, onRefresh, className }: DailyGo
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">{copy("ui.564")}</p>
-              <div className="flex items-center gap-0.5 text-[10px] font-mono text-yellow-400">
+              <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500">{copy("ui.564")}</p>
+              <div className="flex items-center gap-0.5 text-2xs font-mono text-yellow-400">
                 <Zap size={9} />
                 +{copy(goal.xpReward)} {copy(" XP")}</div>
             </div>
@@ -94,14 +94,14 @@ export function DailyGoalCard({ goal, challenge, onRefresh, className }: DailyGo
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">{copy("ui.566")}</p>
+              <p className="text-2xs font-mono uppercase tracking-[0.06em] text-zinc-500">{copy("ui.566")}</p>
               <span className={cn(
-                "text-[9px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border",
+                "text-2xs font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border",
                 DIFFICULTY_STYLE[challenge.difficulty]
               )}>
                 {copy(challenge.difficulty)}
               </span>
-              <div className="flex items-center gap-0.5 text-[10px] font-mono text-yellow-400 ml-auto">
+              <div className="flex items-center gap-0.5 text-2xs font-mono text-yellow-400 ml-auto">
                 <Zap size={9} />
                 +{copy(challenge.xpReward)} {copy(" XP")}</div>
             </div>
