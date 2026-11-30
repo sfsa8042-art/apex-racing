@@ -109,6 +109,15 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     check('map keyboard moves the shared cursor; map and chart agree', !!mSpeed && mSpeed === cSpeed, `${mSpeed} vs ${cSpeed}`);
     check('unrecognised track never shows another circuit', /Unknown track/.test(await map.innerText()));
 
+    // ── Adjustable analysis panel (Phase IV) ───────────────────────────────
+    const splitter = p.locator('[role=separator][aria-orientation=vertical]');
+    const w0 = Number(await splitter.getAttribute('aria-valuenow'));
+    await splitter.focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
+    const w1 = Number(await splitter.getAttribute('aria-valuenow'));
+    const panelW = await p.locator('.telemetry-analysis').evaluate(el => Math.round(el.getBoundingClientRect().width));
+    check('analysis panel resizes from the keyboard', w1 === w0 + 32 && Math.abs(panelW - w1) <= 1, `${w0} → ${w1}, rendered ${panelW}`);
+    await p.keyboard.press('End');
+
     // ── ARIA tabs ──────────────────────────────────────────────────────────
     await p.locator('#tab-plan').focus(); await p.keyboard.press('ArrowRight');
     check('analysis tabs: arrow-key navigation', (await p.locator('#tab-corner').getAttribute('aria-selected')) === 'true');
@@ -118,6 +127,23 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     const dash = await p.locator('main').innerText();
     check('dashboard shows latest analysis and recent laps', /Latest analysis/.test(dash) && /Recent laps/.test(dash));
     check('dashboard shows no simulated ranking', !/Top \d+%|Faster than|Est\. rank/i.test(dash));
+    check('progress is not drawn without two laps on one recognised circuit', /Progress appears after two laps on the same circuit/.test(dash));
+
+    // ── Collapsible sidebar (Phase IV) ─────────────────────────────────────
+    const wide = await p.locator('main#main-content').evaluate(el => el.getBoundingClientRect().width);
+    await p.locator('button[aria-label="Collapse sidebar"]').click(); await p.waitForTimeout(300);
+    const wider = await p.locator('main#main-content').evaluate(el => el.getBoundingClientRect().width);
+    check('sidebar collapses to an icon rail and gives the page more width', wider - wide > 120, `${Math.round(wide)} → ${Math.round(wider)} px`);
+    check('collapsed rail keeps named links', (await p.locator('nav a[aria-label="Telemetry"]').count()) === 1);
+    await p.reload({ waitUntil: 'networkidle' });
+    check('rail state persists across reloads', (await p.locator('button[aria-label="Expand sidebar"]').count()) === 1);
+    await p.locator('button[aria-label="Expand sidebar"]').click(); await p.waitForTimeout(200);
+
+    // ── Photo credits (Phase IV) ───────────────────────────────────────────
+    await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+    check('hero photograph credit is visible with licence link', await p.locator('a[href="https://creativecommons.org/licenses/by/2.0/"]').first().isVisible());
+    await p.goto(BASE + '/credits', { waitUntil: 'networkidle' });
+    check('credits page lists every photograph with a licence', (await p.locator('main li a[href*="creativecommons.org"]').count()) === 26);
 
     // ── Academy deep link and lesson ───────────────────────────────────────
     await p.goto(BASE + '/academy?module=m3', { waitUntil: 'networkidle' });
