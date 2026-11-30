@@ -142,15 +142,11 @@ function ConceptStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onN
 
       {/* Tab switcher */}
       <Reveal delay={80}>
-        <div className="flex gap-1 p-1 rounded-xl bg-zinc-900 border border-zinc-800">
-          <button onClick={() => setTab("explain")}
-            className={cn("flex-1 py-2 rounded-lg text-xs font-mono font-medium transition-all",
-              tab === "explain" ? "bg-zinc-800 text-zinc-200" : "text-zinc-500 hover:text-zinc-400")}>
-            {copy("ui.386")}</button>
-          <button onClick={() => setTab("points")}
-            className={cn("flex-1 py-2 rounded-lg text-xs font-mono font-medium transition-all",
-              tab === "points" ? "bg-zinc-800 text-zinc-200" : "text-zinc-500 hover:text-zinc-400")}>
-            {copy("ui.387")}</button>
+        <div className="apex-segmented w-full" role="group">
+          <button type="button" aria-pressed={tab === "explain"} onClick={() => setTab("explain")} className="inline-flex flex-1 items-center justify-center gap-2">
+            <BookOpen size={14} aria-hidden="true" />{copy("ds.ac.tab.explain")}</button>
+          <button type="button" aria-pressed={tab === "points"} onClick={() => setTab("points")} className="inline-flex flex-1 items-center justify-center gap-2">
+            <CheckCircle2 size={14} aria-hidden="true" />{copy("ds.ac.tab.points")}</button>
         </div>
       </Reveal>
 
@@ -473,7 +469,7 @@ function QuizStage({ lesson, onNext }: Pick<LessonStageProps, "lesson" | "onNext
           <div className={cn("rounded-2xl border p-5",
             isCorrect ? "border-lime-400/30 bg-lime-400/8" : "border-yellow-400/25 bg-yellow-400/5")}>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xl">{copy(isCorrect ? "🎯" : "💡")}</span>
+              {isCorrect ? <Target size={18} className="text-lime-400" aria-hidden="true" /> : <Brain size={18} className="text-amber-300" aria-hidden="true" />}
               <span className={cn("text-sm font-bold", isCorrect ? "text-lime-400" : "text-yellow-400")}>
                 {copy(isCorrect ? "Правильно!" : "Не совсем — но теперь понятно:")}
               </span>

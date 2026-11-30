@@ -559,7 +559,7 @@ export default function TelemetryPage() {
             {/* Sectors */}
             {analysisResult.sectors.length>0 && (
               <div className="secondary-metric flex shrink-0 items-stretch divide-x divide-zinc-800/70 border-r border-line">
-                {analysisResult.sectors.map(s => (
+                {[...analysisResult.sectors].sort((a, b) => a.sectorIdx - b.sectorIdx).map(s => (
                   <Metric key={s.sectorIdx} label={`${copy("ui.209")}${s.sectorIdx+1}`}>
                     <span className="apex-value text-sm">{(s.userTimeMs/1000).toFixed(3)}</span>
                     {analysisResult.hasReference && (

@@ -1768,5 +1768,7 @@
   "ds.map.hint": "Focus the map and use arrow keys to move",
   "ds.map.pos": "{0} · {1}% of lap",
   "ds.map.inRange": "Highlighted: visible chart range",
-  "ds.map.corner": "Corner"
+  "ds.map.corner": "Corner",
+  "ds.ac.tab.explain": "Explanation",
+  "ds.ac.tab.points": "Key points"
 }
