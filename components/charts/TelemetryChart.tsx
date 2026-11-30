@@ -1,51 +1,68 @@
 "use client";
 import { useCopy } from "../../shared/i18n/react";
 
-import { useState, useCallback, useMemo, memo } from "react";
+import { useState, useCallback, useMemo, useRef, useEffect, useId, memo } from "react";
+import { ZoomIn, ZoomOut, Maximize2, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useElementWidth } from "@/lib/hooks/useElementWidth";
 import { CHART, channelColor } from "@/lib/ui/chartTheme";
-import type { TelemetryChannel } from "@/types";
+import { lapFractions, gridFractions, visibleSeries, valueAt, type VisibleSeries } from "@/lib/telemetry/display";
+import type { TelemetryRow } from "@/types/telemetry";
 
-/** Channel as produced by buildChartChannels: normalised `data` plus optional physical `rawData`. */
-type Env = { min: number[]; max: number[]; minFirst: boolean[] };
-/** Channel as produced by buildChartChannels (+ optional raw-sample envelopes from lib/telemetry/display). */
-type ChartChannel = TelemetryChannel & { rawData?: number[]; rawRefData?: number[]; env?: Env; refEnv?: Env };
+/** Visible lap-fraction window shared by every synchronised chart. */
+export interface ChartView { start: number; end: number }
+export const FULL_VIEW: ChartView = { start: 0, end: 1 };
+const MIN_SPAN = 0.004;
+
+export function clampView(v: ChartView): ChartView {
+  let span = Math.max(MIN_SPAN, Math.min(1, v.end - v.start));
+  let start = Math.max(0, Math.min(1 - span, v.start));
+  if (!Number.isFinite(start)) start = 0;
+  if (!Number.isFinite(span)) span = 1;
+  return { start, end: start + span };
+}
+export function zoomView(v: ChartView, factor: number, anchor?: number): ChartView {
+  const span = v.end - v.start, a = anchor ?? v.start + span / 2;
+  const next = Math.max(MIN_SPAN, Math.min(1, span * factor));
+  const t = span > 0 ? (a - v.start) / span : 0.5;
+  return clampView({ start: a - t * next, end: a - t * next + next });
+}
+export function panView(v: ChartView, by: number): ChartView {
+  return clampView({ start: v.start + by, end: v.end + by });
+}
+
+type ChannelId = "speed" | "throttle" | "brake" | "gear" | "delta";
 
 interface TelemetryChartProps {
-  channels:         ChartChannel[];
-  visibleChannels:  string[];
-  height?:          number;
-  className?:       string;
+  user: TelemetryRow[];
+  reference?: TelemetryRow[] | null;
+  /** Analyser cumulative time delta (s) on its published grid. */
+  delta?: number[] | null;
+  visibleChannels: string[];
+  totalDistM: number;
+  view: ChartView;
+  onViewChange: (v: ChartView) => void;
+  cursor: number | null;
+  onCursorChange?: (f: number | null) => void;
+  height?: number;
+  className?: string;
   /** When false the reference trace is hidden (diagnostic mode compares the lap with itself). */
-  showReference?:   boolean;
-  onCursorChange?:  (progress: number | null) => void;
+  showReference?: boolean;
+  /** Show the range toolbar and overview navigator (main chart only). */
+  controls?: boolean;
 }
 
-const PAD_L = 44;
-const PAD_R = 12;
-const PAD_T = 4;
-const PAD_B = 24;
-const LANE_GAP = 6;
+const PAD_L = 44, PAD_R = 12, PAD_T = 4, PAD_B = 24, LANE_GAP = 6;
+const LANE_H: Record<ChannelId, number> = { speed: 118, throttle: 64, brake: 64, gear: 44, delta: 76 };
+const ORDER: ChannelId[] = ["speed", "throttle", "brake", "gear", "delta"];
 
-const LANE_H: Record<string, number> = { speed: 118, throttle: 64, brake: 64, gear: 44, delta: 76 };
-
-/** Physical-unit metadata. Values are read from rawData when present so axes show true units. */
-const META: Record<string, { label: string; unit: string; fmt: (v: number) => string; fixedMin?: number; fixedMax?: number; fromNorm: (v: number) => number }> = {
-  speed:    { label: "ds.chart.speed",    unit: "km/h", fmt: v => v.toFixed(0), fixedMin: 0, fromNorm: v => v * 300 },
-  throttle: { label: "ds.chart.throttle", unit: "%",    fmt: v => v.toFixed(0), fixedMin: 0, fixedMax: 100, fromNorm: v => v * 100 },
-  brake:    { label: "ds.chart.brake",    unit: "%",    fmt: v => v.toFixed(0), fixedMin: 0, fixedMax: 100, fromNorm: v => v * 100 },
-  gear:     { label: "ds.chart.gear",     unit: "",     fmt: v => v.toFixed(0), fixedMin: 0, fixedMax: 8, fromNorm: v => Math.round(v * 8) },
-  delta:    { label: "ds.chart.delta",    unit: "s",    fmt: v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(2), fromNorm: v => v },
+const META: Record<ChannelId, { label: string; unit: string; fmt: (v: number) => string; fixedMin?: number; fixedMax?: number }> = {
+  speed:    { label: "ds.chart.speed",    unit: "km/h", fmt: v => v.toFixed(0), fixedMin: 0 },
+  throttle: { label: "ds.chart.throttle", unit: "%",    fmt: v => v.toFixed(0), fixedMin: 0, fixedMax: 100 },
+  brake:    { label: "ds.chart.brake",    unit: "%",    fmt: v => v.toFixed(0), fixedMin: 0, fixedMax: 100 },
+  gear:     { label: "ds.chart.gear",     unit: "",     fmt: v => v.toFixed(0), fixedMin: 0, fixedMax: 8 },
+  delta:    { label: "ds.chart.delta",    unit: "s",    fmt: v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(2) },
 };
-
-function physical(ch: ChartChannel, ref: boolean): number[] {
-  const raw = ref ? ch.rawRefData : ch.rawData;
-  if (raw && raw.length) return raw;
-  const meta = META[ch.id];
-  const src = ref ? ch.refData : ch.data;
-  return meta ? src.map(meta.fromNorm) : src;
-}
 
 function niceStep(range: number, target = 3) {
   const raw = range / target;
@@ -54,138 +71,226 @@ function niceStep(range: number, target = 3) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
 }
 
-/**
- * Envelope path: for each aligned point draw the min and max of the raw samples
- * in its distance bin (in recorded order). When points outnumber pixels, pixel
- * columns merge bins by min-of-min / max-of-max. Every raw value stays visible.
- */
-function envelopePath(env: Env, toX: (i: number) => number, toY: (v: number) => number, pxWidth: number): string {
-  const n = env.min.length;
-  if (n < 2) return "";
-  const parts: string[] = [];
-  const pt = (i: number, v: number) => parts.push(`${parts.length ? "L" : "M"}${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`);
-  const per = Math.max(1, n / pxWidth);
-  for (let b = 0; b * per < n; b++) {
-    const s = Math.floor(b * per), e = Math.min(n, Math.max(s + 1, Math.floor((b + 1) * per)));
-    let lo = Infinity, hi = -Infinity, loAt = s, hiAt = s;
-    for (let i = s; i < e; i++) {
-      if (env.min[i] < lo) { lo = env.min[i]; loAt = i + (env.minFirst[i] ? 0 : 0.5); }
-      if (env.max[i] > hi) { hi = env.max[i]; hiAt = i + (env.minFirst[i] ? 0.5 : 0); }
+export function fmtDist(m: number, copy: (s: string) => string) {
+  return m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 1 : 2)}${copy(" км")}` : `${Math.round(m)}${copy(" м")}`;
+}
+
+/** Series per channel, in physical units, with lap-fraction x. Built once per lap. */
+function useSeries(user: TelemetryRow[], reference: TelemetryRow[] | null | undefined, delta: number[] | null | undefined) {
+  return useMemo(() => {
+    const ux = lapFractions(user);
+    const rx = reference ? lapFractions(reference) : [];
+    const pick = (rows: TelemetryRow[], k: "speed" | "throttle" | "brake" | "gear") => rows.map(r => r[k] as number);
+    const out: Partial<Record<ChannelId, { x: number[]; v: number[]; rx?: number[]; rv?: number[] }>> = {};
+    for (const k of ["speed", "throttle", "brake", "gear"] as const) {
+      out[k] = { x: ux, v: pick(user, k), rx: reference ? rx : undefined, rv: reference ? pick(reference, k) : undefined };
     }
-    const x = s + (e - 1 - s) / 2;
-    if (lo === hi) pt(x, lo);
-    else if (loAt <= hiAt) { pt(x, lo); pt(x, hi); }
-    else { pt(x, hi); pt(x, lo); }
-  }
-  return parts.join("");
+    if (delta && delta.length) out.delta = { x: gridFractions(delta.length), v: delta };
+    return out;
+  }, [user, reference, delta]);
 }
 
-/**
- * Exact polyline through every aligned point. If a lane holds more samples than it has
- * horizontal pixels, each pixel column keeps its min and max (in sample order),
- * so short brake spikes and peaks are never lost. No spline smoothing.
- */
-function linePath(values: number[], toX: (i: number) => number, toY: (v: number) => number, pxWidth: number): string {
-  const n = values.length;
-  if (n < 2) return "";
-  const parts: string[] = [];
-  const push = (i: number) => parts.push(`${parts.length ? "L" : "M"}${toX(i).toFixed(1)} ${toY(values[i]).toFixed(1)}`);
-  if (n <= pxWidth * 1.5) { for (let i = 0; i < n; i++) push(i); return parts.join(""); }
-  const per = n / pxWidth;
-  for (let b = 0; b < pxWidth; b++) {
-    const s = Math.floor(b * per), e = Math.min(n, Math.floor((b + 1) * per));
-    if (e <= s) continue;
-    let lo = s, hi = s;
-    for (let i = s; i < e; i++) { if (values[i] < values[lo]) lo = i; if (values[i] > values[hi]) hi = i; }
-    if (lo === hi) push(lo); else if (lo < hi) { push(lo); push(hi); } else { push(hi); push(lo); }
-  }
-  return parts.join("");
+function pathOf(s: VisibleSeries, toX: (f: number) => number, toY: (v: number) => number, step = false) {
+  let d = "";
+  s.points.forEach((p, k) => {
+    const X = toX(p.x).toFixed(1), Y = toY(p.v).toFixed(1);
+    if (k === 0) d += `M${X} ${Y}`;
+    else if (step) d += `H${X}V${Y}`;
+    else d += `L${X} ${Y}`;
+  });
+  return d;
 }
 
-function TelemetryChartImpl({ channels, visibleChannels, height, className, showReference = true, onCursorChange }: TelemetryChartProps) {
+function TelemetryChartImpl({
+  user, reference, delta, visibleChannels, totalDistM, view, onViewChange, cursor, onCursorChange,
+  height, className, showReference = true, controls = false,
+}: TelemetryChartProps) {
   const copy = useCopy();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
-  const [cursor, setCursor] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const uid = useId().replace(/:/g, "");
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const dragRef = useRef<{ from: number; px: number; moved: boolean } | null>(null);
 
-  const visible = useMemo(() => channels.filter(ch => visibleChannels.includes(ch.id) && META[ch.id]), [channels, visibleChannels]);
-  const dataLen = channels[0]?.data.length ?? 100;
+  const series = useSeries(user, showReference ? reference : null, delta);
+  const ids = useMemo(() => ORDER.filter(id => visibleChannels.includes(id) && series[id]), [visibleChannels, series]);
+
   const W = Math.max(280, width);
   const chartW = W - PAD_L - PAD_R;
   const compact = W < 560;
+  const span = view.end - view.start;
 
-  const series = useMemo(() => visible.map(ch => ({ ch, user: physical(ch, false), ref: physical(ch, true) })), [visible]);
-
+  // Y ranges are fixed from the whole lap so the scale does not jump while zooming.
   const lanes = useMemo(() => {
-    const natural = series.map(({ ch }) => (LANE_H[ch.id] ?? 64) * (compact ? 0.85 : 1));
+    const natural = ids.map(id => LANE_H[id] * (compact ? 0.85 : 1));
     const naturalTot = natural.reduce((s, h) => s + h + LANE_GAP, 0);
     const scale = height && naturalTot > 0 ? (height - PAD_T - PAD_B) / naturalTot : 1;
     let y = PAD_T;
-    return series.map((s, i) => {
+    return ids.map((id, i) => {
+      const s = series[id]!;
       const h = Math.max(36, Math.round(natural[i] * scale));
-      const meta = META[s.ch.id];
-      const pool = [...s.user, ...(s.ch.env ? [...s.ch.env.min, ...s.ch.env.max] : []), ...(showReference ? [...s.ref, ...(s.ch.refEnv ? [...s.ch.refEnv.min, ...s.ch.refEnv.max] : [])] : [])];
+      const meta = META[id];
+      const pool = [...s.v, ...(s.rv ?? [])].filter(Number.isFinite);
       let lo = meta.fixedMin ?? Math.min(...pool);
       let hi = meta.fixedMax ?? Math.max(...pool);
-      if (s.ch.id === "delta") { const r = Math.max(Math.abs(lo), Math.abs(hi), 0.05); lo = -r; hi = r; }
-      if (s.ch.id === "speed") hi = Math.ceil(hi / 50) * 50 || 50;
+      if (id === "delta") { const r = Math.max(Math.abs(lo), Math.abs(hi), 0.05); lo = -r; hi = r; }
+      if (id === "speed") hi = Math.ceil(hi / 50) * 50 || 50;
       if (lo === hi) { lo -= 1; hi += 1; }
-      const lane = { ...s, y, h, min: lo, max: hi };
+      const lane = { id, y, h, min: lo, max: hi };
       y += h + LANE_GAP;
       return lane;
     });
-  }, [series, height, compact, showReference]);
+  }, [ids, series, height, compact]);
 
   const totalH = PAD_T + lanes.reduce((s, l) => s + l.h + LANE_GAP, 0) - LANE_GAP + PAD_B;
-  const toX = useCallback((i: number) => PAD_L + (i / Math.max(1, dataLen - 1)) * chartW, [dataLen, chartW]);
+  const toX = useCallback((f: number) => PAD_L + ((f - view.start) / span) * chartW, [view.start, span, chartW]);
+  const fromPx = useCallback((px: number) => view.start + Math.max(0, Math.min(1, (px - PAD_L) / chartW)) * span, [view.start, span, chartW]);
 
-  const paths = useMemo(() => lanes.map(l => {
+  // Paths depend on view and width only — never on the cursor.
+  const drawn = useMemo(() => lanes.map(l => {
+    const s = series[l.id]!;
     const toY = (v: number) => l.y + l.h - Math.max(0, Math.min(1, (v - l.min) / (l.max - l.min))) * l.h;
-    const user = l.ch.env ? envelopePath(l.ch.env, toX, toY, chartW) : linePath(l.user, toX, toY, chartW);
-    const base = l.ch.id === "delta" ? toY(0) : l.y + l.h;
-    const area = user ? `${user}L${toX(l.user.length - 1).toFixed(1)} ${base.toFixed(1)}L${toX(0).toFixed(1)} ${base.toFixed(1)}Z` : "";
-    const ref = showReference && l.ch.id !== "delta" ? (l.ch.refEnv ? envelopePath(l.ch.refEnv, toX, toY, chartW) : linePath(l.ref, toX, toY, chartW)) : "";
-    const step = niceStep(l.max - l.min, l.h < 60 ? 2 : 3);
+    const user = visibleSeries(s.x, s.v, view.start, view.end, chartW);
+    const ref = s.rx && s.rv && l.id !== "delta" ? visibleSeries(s.rx, s.rv, view.start, view.end, chartW) : null;
+    const step = l.id === "gear";
+    const line = pathOf(user, toX, toY, step);
+    const base = l.id === "delta" ? toY(0) : l.y + l.h;
+    const first = user.points[0], last = user.points.at(-1);
+    const area = line && first && last ? `${line}L${toX(last.x).toFixed(1)} ${base.toFixed(1)}L${toX(first.x).toFixed(1)} ${base.toFixed(1)}Z` : "";
+    const stepY = niceStep(l.max - l.min, l.h < 60 ? 2 : 3);
     const ticks: number[] = [];
-    for (let v = Math.ceil(l.min / step) * step; v <= l.max + 1e-9; v += step) ticks.push(+v.toFixed(6));
-    return { user, area, ref, toY, ticks };
-  }), [lanes, toX, chartW, showReference]);
+    for (let v = Math.ceil(l.min / stepY) * stepY; v <= l.max + 1e-9; v += stepY) ticks.push(+v.toFixed(6));
+    return { lane: l, line, area, ref: ref ? pathOf(ref, toX, toY, step) : "", toY, ticks, mode: user.mode, samples: user.samples };
+  }), [lanes, series, view.start, view.end, chartW, toX]);
 
-  const setIdx = useCallback((idx: number | null) => {
-    setCursor(idx);
-    onCursorChange?.(idx === null ? null : idx / Math.max(1, dataLen - 1));
-  }, [dataLen, onCursorChange]);
+  const mode = drawn.some(d => d.lane.id !== "delta" && d.mode === "aggregated") ? "aggregated" : "raw";
 
-  const handlePointer = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
+  // Distance axis (metres) within the view.
+  const xTicks = useMemo(() => {
+    if (totalDistM <= 0) return [0, 0.25, 0.5, 0.75, 1].map(t => ({ f: view.start + t * span, label: `${((view.start + t * span) * 100).toFixed(0)}%` }));
+    const a = view.start * totalDistM, b = view.end * totalDistM;
+    const stepM = niceStep(b - a, compact ? 3 : 6);
+    const out: { f: number; label: string }[] = [];
+    for (let m = Math.ceil(a / stepM) * stepM; m <= b + 1e-6; m += stepM) out.push({ f: m / totalDistM, label: fmtDist(m, copy) });
+    return out;
+  }, [totalDistM, view.start, view.end, span, compact, copy]);
+
+  const setCursorFromPx = useCallback((clientX: number) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    onCursorChange?.(fromPx(((clientX - rect.left) / rect.width) * W));
+  }, [fromPx, onCursorChange, W]);
+
+  const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * W;
-    setIdx(Math.min(dataLen - 1, Math.max(0, Math.round(((px - PAD_L) / chartW) * (dataLen - 1)))));
-  }, [W, chartW, dataLen, setIdx]);
+    dragRef.current = { from: fromPx(px), px: e.clientX, moved: false };
+    setCursorFromPx(e.clientX);
+  };
+  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = dragRef.current;
+    if (d && (e.buttons & 1 || e.pointerType !== "mouse")) {
+      if (!d.moved && Math.abs(e.clientX - d.px) > 6) { d.moved = true; e.currentTarget.setPointerCapture(e.pointerId); }
+      if (d.moved) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setDrag({ from: d.from, to: fromPx(((e.clientX - rect.left) / rect.width) * W) });
+      }
+    }
+    setCursorFromPx(e.clientX);
+  };
+  const onPointerUp = () => {
+    const d = dragRef.current, sel = drag;
+    dragRef.current = null; setDrag(null);
+    if (d?.moved && sel && Math.abs(sel.to - sel.from) * (chartW / span) > 8) {
+      onViewChange(clampView({ start: Math.min(sel.from, sel.to), end: Math.max(sel.from, sel.to) }));
+    }
+  };
 
-  const handleKey = useCallback((e: React.KeyboardEvent<SVGSVGElement>) => {
-    const step = Math.max(1, Math.round(dataLen / 100)) * (e.shiftKey ? 5 : 1);
-    const cur = cursor ?? 0;
-    let next: number | null = null;
-    if (e.key === "ArrowRight") next = Math.min(dataLen - 1, cur + step);
-    else if (e.key === "ArrowLeft") next = Math.max(0, cur - step);
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = dataLen - 1;
-    else if (e.key === "Escape") { setIdx(null); return; }
-    if (next !== null) { e.preventDefault(); setIdx(next); }
-  }, [cursor, dataLen, setIdx]);
+  // Ctrl/⌘ + wheel zooms at the pointer; Shift + wheel (or horizontal wheel) pans. Plain wheel scrolls the page.
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (!(e.ctrlKey || e.metaKey || e.shiftKey || horizontal)) return;
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const f = fromPx(((e.clientX - rect.left) / rect.width) * W);
+      if (e.ctrlKey || e.metaKey) onViewChange(zoomView(view, e.deltaY > 0 ? 1.25 : 0.8, f));
+      else onViewChange(panView(view, ((horizontal ? e.deltaX : e.deltaY) / rect.width) * span));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [view, span, fromPx, W, onViewChange]);
 
-  const cx = cursor !== null ? toX(cursor) : null;
-  const pct = cursor !== null ? (cursor / Math.max(1, dataLen - 1)) * 100 : null;
-  const fs = 10; // axis text, real CSS px because the viewBox tracks the rendered width
+  const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    const cur = cursor ?? view.start + span / 2;
+    const step = (span / 100) * (e.shiftKey ? 5 : 1);
+    let handled = true;
+    switch (e.key) {
+      case "ArrowRight": onCursorChange?.(Math.min(1, cur + step)); if (cur + step > view.end) onViewChange(panView(view, step)); break;
+      case "ArrowLeft":  onCursorChange?.(Math.max(0, cur - step)); if (cur - step < view.start) onViewChange(panView(view, -step)); break;
+      case "Home": onCursorChange?.(view.start); break;
+      case "End": onCursorChange?.(view.end); break;
+      case "+": case "=": onViewChange(zoomView(view, 0.5, cur)); break;
+      case "-": case "_": onViewChange(zoomView(view, 2, cur)); break;
+      case "0": onViewChange(FULL_VIEW); break;
+      case "[": onViewChange(panView(view, -span / 2)); break;
+      case "]": onViewChange(panView(view, span / 2)); break;
+      case "Escape": onCursorChange?.(null); break;
+      default: handled = false;
+    }
+    if (handled) e.preventDefault();
+  };
 
-  const readout = cursor !== null ? lanes.map(l => {
-    const m = META[l.ch.id];
-    const u = l.user[cursor]; const r = l.ref[cursor];
-    return `${copy(m.label)} ${m.fmt(u)}${m.unit ? " " + copy(m.unit) : ""}${showReference && l.ch.id !== "delta" && r !== undefined ? ` (${copy("ds.chart.ref")} ${m.fmt(r)})` : ""}`;
+  const cx = cursor !== null && cursor >= view.start && cursor <= view.end ? toX(cursor) : null;
+  const fs = 10;
+  const zoomed = span < 0.999;
+
+  const readout = cursor !== null ? drawn.map(({ lane }) => {
+    const s = series[lane.id]!, m = META[lane.id];
+    const u = valueAt(s.x, s.v, cursor)?.value;
+    const r = s.rx && s.rv && lane.id !== "delta" ? valueAt(s.rx, s.rv, cursor)?.value : undefined;
+    return u === undefined ? "" : `${copy(m.label)} ${m.fmt(u)}${m.unit ? " " + copy(m.unit) : ""}${r !== undefined ? ` (${copy("ds.chart.ref")} ${m.fmt(r)})` : ""}`;
   }).join(", ") : "";
 
   return (
-    <div ref={wrapRef} className={cn("relative select-none overflow-hidden bg-zinc-950", className)}>
+    <div ref={wrapRef} className={cn("relative select-none bg-zinc-950", className)}>
+      {controls && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-2" role="group" aria-label={copy("ds.zoom.controls")}>
+          <div className="flex items-center gap-0.5">
+            {[
+              { label: "ds.zoom.out", icon: ZoomOut, on: () => onViewChange(zoomView(view, 2, cursor ?? undefined)), off: !zoomed },
+              { label: "ds.zoom.in", icon: ZoomIn, on: () => onViewChange(zoomView(view, 0.5, cursor ?? undefined)), off: span <= MIN_SPAN + 1e-6 },
+              { label: "ds.zoom.panL", icon: ChevronLeft, on: () => onViewChange(panView(view, -span / 2)), off: view.start <= 0 },
+              { label: "ds.zoom.panR", icon: ChevronRight, on: () => onViewChange(panView(view, span / 2)), off: view.end >= 1 },
+            ].map(({ label, icon: Icon, on, off }) => (
+              <button key={label} type="button" onClick={on} disabled={off} aria-label={copy(label)} data-tip={copy(label)}
+                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-50 disabled:pointer-events-none disabled:opacity-35">
+                <Icon size={15} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-xs tabular-nums text-zinc-300" aria-live="polite">
+            {zoomed && totalDistM > 0
+              ? <>{copy("ds.zoom.range").replace("{0}", fmtDist(view.start * totalDistM, copy)).replace("{1}", fmtDist(view.end * totalDistM, copy))}<span className="ml-2 text-zinc-500">{copy("ds.zoom.ofLap").replace("{0}", (span * 100).toFixed(1))}</span></>
+              : <>{copy("ds.zoom.full")}{totalDistM > 0 && <span className="ml-2 text-zinc-500">{fmtDist(totalDistM, copy)}</span>}</>}
+          </span>
+          {zoomed && (
+            <button type="button" onClick={() => onViewChange(FULL_VIEW)} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-zinc-700 px-2 text-xs text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800">
+              <Maximize2 size={12} aria-hidden="true" />{copy("ds.zoom.reset")}
+            </button>
+          )}
+          <span className="ml-auto flex items-center gap-1.5 text-2xs text-zinc-400" data-tip={copy(mode === "raw" ? "ds.zoom.rawTip" : "ds.zoom.aggTip")} data-tip-side="left" tabIndex={0}>
+            <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", mode === "raw" ? "bg-zinc-100" : "bg-zinc-500")} />
+            {copy(mode === "raw" ? "ds.zoom.raw" : "ds.zoom.agg")}
+            <span className="sr-only">: {copy(mode === "raw" ? "ds.zoom.rawTip" : "ds.zoom.aggTip")}</span>
+          </span>
+        </div>
+      )}
+
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${totalH}`}
         width="100%"
         height={totalH}
@@ -193,60 +298,63 @@ function TelemetryChartImpl({ channels, visibleChannels, height, className, show
         style={{ cursor: "crosshair" }}
         tabIndex={0}
         role="img"
-        aria-label={copy("ds.chart.keyboardHint")}
-        onPointerMove={handlePointer}
-        onPointerDown={handlePointer}
-        onPointerLeave={e => { if (e.pointerType === "mouse") setIdx(null); }}
-        onKeyDown={handleKey}
-        onBlur={() => setIdx(null)}
+        aria-label={copy(controls ? "ds.zoom.kbd" : "ds.chart.keyboardHint")}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => { dragRef.current = null; setDrag(null); }}
+        onPointerLeave={e => { if (e.pointerType === "mouse" && !dragRef.current) onCursorChange?.(null); }}
+        onKeyDown={onKeyDown}
       >
         <defs>
-          {lanes.map(({ ch }) => (
-            <linearGradient key={ch.id} id={`tc-fill-${ch.id}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={channelColor(ch.id)} stopOpacity={ch.id === "speed" ? 0.10 : 0.16} />
-              <stop offset="100%" stopColor={channelColor(ch.id)} stopOpacity="0" />
+          <clipPath id={`${uid}-plot`}><rect x={PAD_L} y={0} width={chartW} height={totalH} /></clipPath>
+          {drawn.map(({ lane }) => (
+            <linearGradient key={lane.id} id={`${uid}-fill-${lane.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={channelColor(lane.id)} stopOpacity={lane.id === "speed" ? 0.10 : 0.16} />
+              <stop offset="100%" stopColor={channelColor(lane.id)} stopOpacity="0" />
             </linearGradient>
           ))}
         </defs>
 
-        {lanes.map((l, li) => {
-          const meta = META[l.ch.id];
-          const color = channelColor(l.ch.id);
-          const p = paths[li];
+        {drawn.map((d, li) => {
+          const { lane } = d;
+          const meta = META[lane.id];
+          const color = channelColor(lane.id);
           return (
-            <g key={l.ch.id}>
-              <rect x={PAD_L} y={l.y} width={chartW} height={l.h} fill={li % 2 ? CHART.laneB : CHART.laneA} />
-              {p.ticks.map(tick => {
-                const fy = p.toY(tick);
-                const edge = fy < l.y + 1 || fy > l.y + l.h - 1;
+            <g key={lane.id}>
+              <rect x={PAD_L} y={lane.y} width={chartW} height={lane.h} fill={li % 2 ? CHART.laneB : CHART.laneA} />
+              {d.ticks.map(tick => {
+                const fy = d.toY(tick);
+                const edge = fy < lane.y + 1 || fy > lane.y + lane.h - 1;
+                const zero = tick === 0 && lane.id === "delta";
                 return (
                   <g key={tick}>
-                    {!edge && <line x1={PAD_L} y1={fy} x2={PAD_L + chartW} y2={fy} stroke={tick === 0 && l.ch.id === "delta" ? CHART.gridStrong : CHART.grid} strokeWidth={1} strokeDasharray={tick === 0 && l.ch.id === "delta" ? "4 3" : undefined} />}
-                    <text x={PAD_L - 6} y={Math.min(l.y + l.h - 1, Math.max(l.y + fs, fy + 3.5))} textAnchor="end" fill={CHART.axis} fontSize={fs} fontFamily={CHART.font}>
-                      {meta.fmt(tick)}
-                    </text>
+                    {!edge && <line x1={PAD_L} y1={fy} x2={PAD_L + chartW} y2={fy} stroke={zero ? CHART.gridStrong : CHART.grid} strokeDasharray={zero ? "4 3" : undefined} />}
+                    <text x={PAD_L - 6} y={Math.min(lane.y + lane.h - 1, Math.max(lane.y + fs, fy + 3.5))} textAnchor="end" fill={CHART.axis} fontSize={fs} fontFamily={CHART.font}>{meta.fmt(tick)}</text>
                   </g>
                 );
               })}
-
-              {p.ref && <path d={p.ref} fill="none" stroke={CHART.ref} strokeWidth={1.25} strokeDasharray="5 3" strokeOpacity={0.9} strokeLinejoin="round" />}
-              <path d={p.area} fill={`url(#tc-fill-${l.ch.id})`} />
-              <path d={p.user} fill="none" stroke={color} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
-
-              <text x={PAD_L + 8} y={l.y + 14} fill={color} fontSize={11} fontFamily={CHART.font} fontWeight={600} stroke={CHART.bg} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
+              <g clipPath={`url(#${uid}-plot)`}>
+                {d.ref && <path d={d.ref} fill="none" stroke={CHART.ref} strokeWidth={1.25} strokeDasharray="5 3" strokeOpacity={0.9} strokeLinejoin="round" />}
+                {d.area && <path d={d.area} fill={`url(#${uid}-fill-${lane.id})`} />}
+                <path d={d.line} fill="none" stroke={color} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
+              </g>
+              <text x={PAD_L + 8} y={lane.y + 14} fill={color} fontSize={11} fontFamily={CHART.font} fontWeight={600} stroke={CHART.bg} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
                 {copy(meta.label)}{meta.unit ? <tspan fill={CHART.axis} fontWeight={400}>{` ${copy(meta.unit)}`}</tspan> : null}
               </text>
 
-              {cx !== null && cursor !== null && cursor < l.user.length && (() => {
-                const cy = p.toY(l.user[cursor]);
-                const label = `${meta.fmt(l.user[cursor])}${meta.unit ? ` ${copy(meta.unit)}` : ""}`;
-                const refV = showReference && l.ch.id !== "delta" ? l.ref[cursor] : undefined;
-                const refLabel = refV !== undefined ? `${copy("ds.chart.ref")} ${meta.fmt(refV)}` : "";
-                const bw = Math.max(label.length, refLabel.length) * 6.4 + 14;
-                const bh = refLabel ? 30 : 18;
+              {cx !== null && cursor !== null && (() => {
+                const s = series[lane.id]!;
+                const u = valueAt(s.x, s.v, cursor);
+                if (!u) return null;
+                const r = s.rx && s.rv && lane.id !== "delta" ? valueAt(s.rx, s.rv, cursor) : null;
+                const cy = d.toY(u.value);
+                const label = `${meta.fmt(u.value)}${meta.unit ? ` ${copy(meta.unit)}` : ""}`;
+                const refLabel = r ? `${copy("ds.chart.ref")} ${meta.fmt(r.value)}` : "";
+                const bw = Math.max(label.length, refLabel.length) * 6.4 + 14, bh = refLabel ? 30 : 18;
                 const flip = cx + bw + 12 > PAD_L + chartW;
                 const bx = flip ? cx - bw - 8 : cx + 8;
-                const by = Math.min(l.y + l.h - bh, Math.max(l.y + 2, cy - bh / 2));
+                const by = Math.min(lane.y + lane.h - bh, Math.max(lane.y + 2, cy - bh / 2));
                 return (
                   <g pointerEvents="none">
                     <circle cx={cx} cy={cy} r={3.5} fill={color} stroke={CHART.bg} strokeWidth={1.5} />
@@ -260,40 +368,98 @@ function TelemetryChartImpl({ channels, visibleChannels, height, className, show
           );
         })}
 
-        {[0, 25, 50, 75, 100].map(t => {
-          const x = PAD_L + (t / 100) * chartW;
+        {xTicks.map(({ f, label }, k) => {
+          const x = toX(f);
           return (
-            <g key={t}>
-              <line x1={x} y1={PAD_T} x2={x} y2={totalH - PAD_B} stroke={CHART.grid} strokeWidth={1} strokeDasharray="2 4" />
-              <text x={x} y={totalH - 8} textAnchor={t === 0 ? "start" : t === 100 ? "end" : "middle"} fill={CHART.axis} fontSize={fs} fontFamily={CHART.font}>{t}%</text>
+            <g key={`${f}-${k}`}>
+              <line x1={x} y1={PAD_T} x2={x} y2={totalH - PAD_B} stroke={CHART.grid} strokeDasharray="2 4" />
+              <text x={Math.min(PAD_L + chartW - 2, Math.max(PAD_L + 2, x))} y={totalH - 8} textAnchor={x < PAD_L + 20 ? "start" : x > PAD_L + chartW - 20 ? "end" : "middle"} fill={CHART.axis} fontSize={fs} fontFamily={CHART.font}>{label}</text>
             </g>
           );
         })}
 
-        {cx !== null && pct !== null && (
+        {drag && (
+          <rect x={Math.min(toX(drag.from), toX(drag.to))} y={PAD_T} width={Math.abs(toX(drag.to) - toX(drag.from))} height={totalH - PAD_T - PAD_B}
+            fill="rgb(163 230 53 / 0.08)" stroke="rgb(163 230 53 / 0.6)" strokeWidth={1} pointerEvents="none" />
+        )}
+
+        {cx !== null && cursor !== null && (
           <g pointerEvents="none">
             <line x1={cx} y1={PAD_T} x2={cx} y2={totalH - PAD_B} stroke={CHART.cursor} strokeOpacity={0.55} strokeWidth={1} />
-            <rect x={Math.min(PAD_L + chartW - 46, Math.max(PAD_L, cx - 23))} y={totalH - PAD_B + 3} width={46} height={16} rx={3} fill={CHART.cursor} />
-            <text x={Math.min(PAD_L + chartW - 23, Math.max(PAD_L + 23, cx))} y={totalH - PAD_B + 14.5} textAnchor="middle" fill={CHART.bg} fontSize={10} fontWeight={700} fontFamily={CHART.font}>{pct.toFixed(1)}%</text>
+            {(() => {
+              const label = totalDistM > 0 ? fmtDist(cursor * totalDistM, copy) : `${(cursor * 100).toFixed(1)}%`;
+              const w = label.length * 6.2 + 12;
+              const x = Math.min(PAD_L + chartW - w, Math.max(PAD_L, cx - w / 2));
+              return <>
+                <rect x={x} y={totalH - PAD_B + 3} width={w} height={16} rx={3} fill={CHART.cursor} />
+                <text x={x + w / 2} y={totalH - PAD_B + 14.5} textAnchor="middle" fill={CHART.bg} fontSize={10} fontWeight={700} fontFamily={CHART.font}>{label}</text>
+              </>;
+            })()}
           </g>
         )}
       </svg>
-      <p className="sr-only" aria-live="polite">{pct !== null ? `${copy("ds.chart.at").replace("{0}", pct.toFixed(0))}: ${readout}` : ""}</p>
+      <p className="sr-only" aria-live="polite">
+        {cursor !== null ? `${copy("ds.chart.atDist").replace("{0}", totalDistM > 0 ? fmtDist(cursor * totalDistM, copy) : `${(cursor * 100).toFixed(0)}%`)}: ${readout} (${copy("ds.chart.interp")})` : ""}
+      </p>
+
+      {controls && <Overview series={series.speed} view={view} onViewChange={onViewChange} cursor={cursor} padL={PAD_L} padR={PAD_R} width={W} />}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-zinc-800/80 px-4 py-2">
         <span className="flex items-center gap-2 text-2xs text-zinc-400">
           <svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke={CHART.cursor} strokeWidth="1.75" /></svg>
           {copy("ds.chart.yourLap")}
         </span>
-        {showReference && (
+        {showReference && reference && (
           <span className="flex items-center gap-2 text-2xs text-zinc-400">
             <svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke={CHART.ref} strokeWidth="1.5" strokeDasharray="5 3" /></svg>
             {copy("ds.chart.reference")}
           </span>
         )}
+        {controls && <span className="hidden text-2xs text-zinc-500 md:inline">{copy("ds.zoom.hint")}</span>}
         <span className="ml-auto text-2xs text-zinc-500">{copy("ds.chart.lapDistance")} →</span>
       </div>
     </div>
+  );
+}
+
+/** Full-lap overview with the visible window; drag or click to move the window. */
+function Overview({ series, view, onViewChange, cursor, padL, padR, width }: {
+  series?: { x: number[]; v: number[] }; view: ChartView; onViewChange: (v: ChartView) => void; cursor: number | null; padL: number; padR: number; width: number;
+}) {
+  const copy = useCopy();
+  const H = 30, w = width - padL - padR;
+  const path = useMemo(() => {
+    if (!series) return "";
+    const s = visibleSeries(series.x, series.v, 0, 1, w);
+    const max = Math.max(...series.v.filter(Number.isFinite), 1);
+    return pathOf(s, f => padL + f * w, v => H - 4 - (v / max) * (H - 8));
+  }, [series, w, padL]);
+  const grab = useRef<number | null>(null);
+  const move = (e: React.PointerEvent<SVGSVGElement>, centre: boolean) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const f = ((((e.clientX - rect.left) / rect.width) * width) - padL) / w;
+    const span = view.end - view.start;
+    if (centre || grab.current === null) onViewChange(clampView({ start: f - span / 2, end: f + span / 2 }));
+    else onViewChange(clampView({ start: f - grab.current, end: f - grab.current + span }));
+  };
+  if (view.end - view.start >= 0.999) return null;
+  return (
+    <svg viewBox={`0 0 ${width} ${H}`} width="100%" height={H} className="block touch-none border-t border-zinc-800/80 bg-zinc-950" aria-label={copy("ds.zoom.overview")} role="img"
+      onPointerDown={e => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const f = ((((e.clientX - rect.left) / rect.width) * width) - padL) / w;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        if (f >= view.start && f <= view.end) grab.current = f - view.start; else { grab.current = null; move(e, true); grab.current = (view.end - view.start) / 2; }
+      }}
+      onPointerMove={e => { if (e.buttons & 1 || e.pointerType !== "mouse") { if (grab.current !== null) move(e, false); } }}
+      onPointerUp={() => { grab.current = null; }}
+      style={{ cursor: "grab" }}>
+      <path d={path} fill="none" stroke={CHART.axis} strokeWidth={1} />
+      <rect x={padL} y={0} width={(view.start) * w} height={H} fill="rgb(9 9 11 / 0.7)" />
+      <rect x={padL + view.end * w} y={0} width={(1 - view.end) * w} height={H} fill="rgb(9 9 11 / 0.7)" />
+      <rect x={padL + view.start * w} y={1} width={Math.max(2, (view.end - view.start) * w)} height={H - 2} fill="none" stroke="rgb(163 230 53 / 0.7)" rx={2} />
+      {cursor !== null && <line x1={padL + cursor * w} x2={padL + cursor * w} y1={0} y2={H} stroke={CHART.cursor} strokeOpacity={0.6} />}
+    </svg>
   );
 }
 

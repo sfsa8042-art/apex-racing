@@ -7,7 +7,8 @@ import { useCopy } from "../../shared/i18n/react";
  */
 
 import { cn } from "@/lib/utils";
-import type { ParsedLap } from "@/types/telemetry";
+import type { ParsedLap, TelemetryRow } from "@/types/telemetry";
+import { lapFractions, valueAt as interp } from "@/lib/telemetry/display";
 
 interface CursorHudProps {
   userLap:        ParsedLap | null;
@@ -15,12 +16,20 @@ interface CursorHudProps {
   cursorProgress: number | null;
 }
 
-function valueAt<T extends { time: number; speed: number; throttle: number; brake: number; gear: number; lapDist?: number }>(
-  rows: T[], progress: number,
-): T | null {
+/**
+ * Values at a lap fraction, measured by recorded lap distance (the same source as the
+ * charts): continuous channels interpolated between the neighbouring samples, gear and
+ * position taken from the preceding recorded sample.
+ */
+function valueAt(rows: TelemetryRow[], progress: number): TelemetryRow | null {
   if (!rows.length) return null;
-  const idx = Math.min(Math.round(progress * rows.length), rows.length - 1);
-  return rows[idx];
+  const x = lapFractions(rows);
+  const at = (k: "speed" | "throttle" | "brake") => interp(x, rows.map(r => r[k]), progress);
+  const s = interp(x, rows.map(r => r.speed), progress);
+  if (!s) return null;
+  const prev = rows[s.before];
+  const total = rows[rows.length - 1].lapDist ?? 0;
+  return { ...prev, speed: s.value, throttle: at("throttle")!.value, brake: at("brake")!.value, lapDist: progress * total };
 }
 
 function Metric({
@@ -32,7 +41,7 @@ function Metric({
   const copy = useCopy();
   const colors = {
     lime: "text-zinc-100", green: "text-green-400", red: "text-red-400",
-    yellow: "text-yellow-400", blue: "text-blue-400",
+    yellow: "text-zinc-200", blue: "text-blue-400",
   };
   const diff = refVal != null ? userVal - refVal : null;
   const hasDelta = diff != null && Math.abs(diff) > 0.5;

@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { channelColor } from "@/lib/ui/chartTheme";
-import { TelemetryChart }  from "@/components/charts/TelemetryChart";
+import { TelemetryChart, FULL_VIEW, type ChartView }  from "@/components/charts/TelemetryChart";
 import { LiveTrackMap }    from "@/components/charts/LiveTrackMap";
 import { DeltaChart }      from "@/components/charts/DeltaChart";
 import { SegmentPanel }    from "@/components/charts/SegmentPanel";
@@ -427,6 +427,9 @@ export default function TelemetryPage() {
   const [rightTab,  setRightTab]  = useState<RightTab>("plan");
   const [selIns,    setSelIns]    = useState<number|null>(null);
   const [cursorProg, setCursorProg] = useState<number|null>(null);
+  // Visible lap-fraction window shared by every chart and the track map.
+  const [view, setView] = useState<ChartView>(FULL_VIEW);
+  useEffect(() => { setView(FULL_VIEW); setCursorProg(null); }, [parsedLap]);
   // rAF-throttled cursor setter — coalesces 60+/sec pointer events into 1 update/frame
   const setCursorProgThrottled = useRafThrottle(setCursorProg);
   const [selectedCorner, setSelectedCorner] = useState<string|null>(null);
@@ -641,6 +644,8 @@ export default function TelemetryPage() {
                     setMobileView("analysis");
                   }}
                   selectedSegmentId={selectedCorner}
+                  onCursorChange={setCursorProg}
+                  view={view}
                   className="w-full h-full"
                 />
               </div>
@@ -660,11 +665,18 @@ export default function TelemetryPage() {
                 </div>
 
                 <TelemetryChart
-                  channels={channels as any}
+                  user={parsedLap?.rows ?? []}
+                  reference={analysisResult.hasReference ? refLap?.rows : null}
+                  delta={analysisResult.hasReference ? analysisResult.delta.cumulativeDeltaS : null}
                   visibleChannels={visibleCh}
+                  totalDistM={totalDistM}
+                  view={view}
+                  onViewChange={setView}
+                  cursor={cursorProg}
+                  onCursorChange={setCursorProgThrottled}
                   showReference={analysisResult.hasReference}
-                  className="w-full shrink-0"
-                  onCursorChange={setCursorProgThrottled}/>
+                  controls
+                  className="w-full shrink-0"/>
 
                 {analysisResult.hasReference && (
                   <section className="shrink-0 border-t border-line" aria-label={copy("ui.477")}>
@@ -672,7 +684,8 @@ export default function TelemetryPage() {
                       <h3 className="text-xs font-semibold text-zinc-200">{copy("ui.477")}</h3>
                       <span className="text-2xs text-zinc-500">{copy("ds.m.derived")}</span>
                     </div>
-                    <DeltaChart delta={analysisResult.delta} totalDistM={totalDistM} height={110} className="w-full"/>
+                    <DeltaChart delta={analysisResult.delta} totalDistM={totalDistM} height={110} className="w-full"
+                      view={view} cursor={cursorProg} onCursorChange={setCursorProgThrottled}/>
                   </section>
                 )}
 
@@ -685,8 +698,10 @@ export default function TelemetryPage() {
                     <div className="grid grid-cols-1 gap-px bg-zinc-800/60 sm:grid-cols-2">
                       {channels.filter(ch => visibleCh.includes(ch.id) && ch.id !== "delta").map(ch => (
                         <div key={ch.id} className="bg-zinc-950">
-                          <TelemetryChart channels={[ch] as any} visibleChannels={[ch.id]} showReference={analysisResult.hasReference}
-                            height={120} />
+                          <TelemetryChart user={parsedLap?.rows ?? []} reference={analysisResult.hasReference ? refLap?.rows : null}
+                            visibleChannels={[ch.id]} totalDistM={totalDistM} view={view} onViewChange={setView}
+                            cursor={cursorProg} onCursorChange={setCursorProgThrottled}
+                            showReference={analysisResult.hasReference} height={120} />
                         </div>
                       ))}
                     </div>
