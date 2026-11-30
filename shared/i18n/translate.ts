@@ -59,7 +59,24 @@ for (const lang of ["en", "ru"] as const) patterns[lang].sort((a,b) => b.specifi
  * Source aliases also cover historical diagnostics saved before localisation.
  * Locale is explicit: concurrent requests never share mutable language state.
  */
+const MEMO_LIMIT = 4000;
+const memo: Record<Lang, Map<string, string>> = { en: new Map(), ru: new Map() };
+
+/** Pure presentation adapter (see translateUncached). Top-level results are memoised per
+ * language: catalogs are static, and pattern matching over hundreds of templates was the
+ * dominant render cost in the telemetry workspace. The cache is bounded. */
 export function translateText(value: string, lang: Lang, depth = 0): string {
+  if (depth > 0 || !value) return translateUncached(value, lang, depth);
+  const cache = memo[lang];
+  const hit = cache.get(value);
+  if (hit !== undefined) return hit;
+  const out = translateUncached(value, lang, 0);
+  if (cache.size >= MEMO_LIMIT) cache.clear();
+  cache.set(value, out);
+  return out;
+}
+
+function translateUncached(value: string, lang: Lang, depth = 0): string {
   if (!value || depth > 6) return value;
   if (/^[—–−]+$/.test(value.trim())) return value;
   const focus = /^Главное — (.+?)(?: \((Поворот \d+)\))?$/.exec(value);

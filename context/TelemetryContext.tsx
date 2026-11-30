@@ -7,6 +7,7 @@ import type {
 } from "@/types/extended";
 import { parseFile } from "@/lib/telemetry/parser";
 import { analyseLap, analyseLapHonest, buildChartChannels } from "@/lib/telemetry/analyzer";
+import { withEnvelopes } from "@/lib/telemetry/display";
 import { detectTrack } from "@/lib/tracks/detect";
 import { saveLapToHistory, getBestLapCsv, serializeLap } from "@/lib/storage/lapHistory";
 import { detectDriverProfile } from "@/lib/driver/profile";
@@ -18,7 +19,7 @@ import { updateGoalsFromAnalysis, getActiveGoals } from "@/lib/goals/store";
 import { computeLevelProgress, computeRank, awardLapXP } from "@/lib/ranking/system";
 import { updateDailyGoalFromAnalysis } from "@/lib/daily/goals";
 
-type ChartChannels = ReturnType<typeof buildChartChannels>;
+type ChartChannels = ReturnType<typeof withEnvelopes<ReturnType<typeof buildChartChannels>[number]>>;
 
 interface TelemetryContextValue {
   uploadState:    UploadState;
@@ -42,6 +43,9 @@ interface TelemetryContextValue {
 }
 
 const TelemetryContext = createContext<TelemetryContextValue | null>(null);
+
+/** Give the browser a chance to paint and handle input between processing stages. */
+const yieldToMain = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 
 const INITIAL: UploadState = {
   status: "idle", error: null, filename: null, parsedLap: null, analysisResult: null,
@@ -116,10 +120,16 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
       } catch { ref = null; }   // → diagnostic mode
     }
     if (ticket !== generation.current) return;
+    await yieldToMain();
+    if (ticket !== generation.current) return;
     setRefLap(ref);
 
     const result   = analyseLapHonest(parsed, ref, refSource);
-    const channels = buildChartChannels(parsed, ref ?? parsed, 600); // display resolution only
+    await yieldToMain();
+    if (ticket !== generation.current) return;
+    // Display only: 600 aligned points for cursor/reference, plus a per-point
+    // min/max envelope of the raw samples so short events are never dropped.
+    const channels = withEnvelopes(buildChartChannels(parsed, ref ?? parsed, 600), parsed.rows, ref ? ref.rows : null);
     setChartCh(channels);
 
     const profile = detectDriverProfile(parsed, result.segmentAnalyses);
@@ -148,6 +158,9 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
         }).catch(() => {});
       }
     } catch {}
+
+    await yieldToMain();
+    if (ticket !== generation.current) return;
 
     // ── Archive this lap to local history (full data → re-openable + personal reference) ──
     try {
@@ -228,6 +241,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     }
     setUploadState({ status: "parsing", error: null, filename: file.name, parsedLap: null, analysisResult: null });
     try {
+      // parseFile awaits file.text(), so the "parsing" state paints before CPU work starts.
       await run(await parseFile(file), file.name, ticket);
     } catch (err) {
       if (ticket !== generation.current) return;

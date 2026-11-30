@@ -8,7 +8,9 @@ import { CHART, channelColor } from "@/lib/ui/chartTheme";
 import type { TelemetryChannel } from "@/types";
 
 /** Channel as produced by buildChartChannels: normalised `data` plus optional physical `rawData`. */
-type ChartChannel = TelemetryChannel & { rawData?: number[]; rawRefData?: number[] };
+type Env = { min: number[]; max: number[]; minFirst: boolean[] };
+/** Channel as produced by buildChartChannels (+ optional raw-sample envelopes from lib/telemetry/display). */
+type ChartChannel = TelemetryChannel & { rawData?: number[]; rawRefData?: number[]; env?: Env; refEnv?: Env };
 
 interface TelemetryChartProps {
   channels:         ChartChannel[];
@@ -53,7 +55,33 @@ function niceStep(range: number, target = 3) {
 }
 
 /**
- * Exact polyline through every sample. If a lane holds more samples than it has
+ * Envelope path: for each aligned point draw the min and max of the raw samples
+ * in its distance bin (in recorded order). When points outnumber pixels, pixel
+ * columns merge bins by min-of-min / max-of-max. Every raw value stays visible.
+ */
+function envelopePath(env: Env, toX: (i: number) => number, toY: (v: number) => number, pxWidth: number): string {
+  const n = env.min.length;
+  if (n < 2) return "";
+  const parts: string[] = [];
+  const pt = (i: number, v: number) => parts.push(`${parts.length ? "L" : "M"}${toX(i).toFixed(1)} ${toY(v).toFixed(1)}`);
+  const per = Math.max(1, n / pxWidth);
+  for (let b = 0; b * per < n; b++) {
+    const s = Math.floor(b * per), e = Math.min(n, Math.max(s + 1, Math.floor((b + 1) * per)));
+    let lo = Infinity, hi = -Infinity, loAt = s, hiAt = s;
+    for (let i = s; i < e; i++) {
+      if (env.min[i] < lo) { lo = env.min[i]; loAt = i + (env.minFirst[i] ? 0 : 0.5); }
+      if (env.max[i] > hi) { hi = env.max[i]; hiAt = i + (env.minFirst[i] ? 0.5 : 0); }
+    }
+    const x = s + (e - 1 - s) / 2;
+    if (lo === hi) pt(x, lo);
+    else if (loAt <= hiAt) { pt(x, lo); pt(x, hi); }
+    else { pt(x, hi); pt(x, lo); }
+  }
+  return parts.join("");
+}
+
+/**
+ * Exact polyline through every aligned point. If a lane holds more samples than it has
  * horizontal pixels, each pixel column keeps its min and max (in sample order),
  * so short brake spikes and peaks are never lost. No spline smoothing.
  */
@@ -95,7 +123,7 @@ function TelemetryChartImpl({ channels, visibleChannels, height, className, show
     return series.map((s, i) => {
       const h = Math.max(36, Math.round(natural[i] * scale));
       const meta = META[s.ch.id];
-      const pool = showReference ? [...s.user, ...s.ref] : s.user;
+      const pool = [...s.user, ...(s.ch.env ? [...s.ch.env.min, ...s.ch.env.max] : []), ...(showReference ? [...s.ref, ...(s.ch.refEnv ? [...s.ch.refEnv.min, ...s.ch.refEnv.max] : [])] : [])];
       let lo = meta.fixedMin ?? Math.min(...pool);
       let hi = meta.fixedMax ?? Math.max(...pool);
       if (s.ch.id === "delta") { const r = Math.max(Math.abs(lo), Math.abs(hi), 0.05); lo = -r; hi = r; }
@@ -112,10 +140,10 @@ function TelemetryChartImpl({ channels, visibleChannels, height, className, show
 
   const paths = useMemo(() => lanes.map(l => {
     const toY = (v: number) => l.y + l.h - Math.max(0, Math.min(1, (v - l.min) / (l.max - l.min))) * l.h;
-    const user = linePath(l.user, toX, toY, chartW);
+    const user = l.ch.env ? envelopePath(l.ch.env, toX, toY, chartW) : linePath(l.user, toX, toY, chartW);
     const base = l.ch.id === "delta" ? toY(0) : l.y + l.h;
     const area = user ? `${user}L${toX(l.user.length - 1).toFixed(1)} ${base.toFixed(1)}L${toX(0).toFixed(1)} ${base.toFixed(1)}Z` : "";
-    const ref = showReference && l.ch.id !== "delta" ? linePath(l.ref, toX, toY, chartW) : "";
+    const ref = showReference && l.ch.id !== "delta" ? (l.ch.refEnv ? envelopePath(l.ch.refEnv, toX, toY, chartW) : linePath(l.ref, toX, toY, chartW)) : "";
     const step = niceStep(l.max - l.min, l.h < 60 ? 2 : 3);
     const ticks: number[] = [];
     for (let v = Math.ceil(l.min / step) * step; v <= l.max + 1e-9; v += step) ticks.push(+v.toFixed(6));
