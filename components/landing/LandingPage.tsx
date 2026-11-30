@@ -53,10 +53,10 @@ function Hero({ trace }: { trace: SampleTrace }) {
       <HeroVisual />
       <div className="apex-container relative z-10 flex flex-1 flex-col justify-center pb-8 pt-28 sm:pb-12 sm:pt-32">
         <div className="max-w-2xl">
-          <p className="apex-eyebrow animate-hero-rise">{copy("Telemetry analysis for sim racing")}</p>
-          <h1 id="hero-title" className="apex-display animate-hero-rise" style={{ animationDelay: "60ms" }}>{copy("landing.headline")}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-300 animate-hero-rise" style={{ animationDelay: "120ms" }}>{copy("landing.subhead")}</p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center animate-hero-rise" style={{ animationDelay: "180ms" }}>
+          <p className="apex-eyebrow">{copy("Telemetry analysis for sim racing")}</p>
+          <h1 id="hero-title" className="apex-display">{copy("landing.headline")}</h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-300">{copy("landing.subhead")}</p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link href="/telemetry" className={buttonVariants({ size: "lg" })}>{copy("Analyse my lap")}<ArrowRight size={17} aria-hidden="true" /></Link>
             <a href="#product" className={buttonVariants({ size: "lg", variant: "outline", className: "bg-zinc-950/40 backdrop-blur-sm" })}>{copy("See an example")}</a>
           </div>
