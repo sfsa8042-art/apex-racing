@@ -1,4 +1,6 @@
 "use client";
+import { useDialog } from "@/lib/hooks/useDialog";
+import { BrandMark } from "@/components/ui/Brand";
 import { useCopy } from "../../shared/i18n/react";
 
 import { usePathname } from "next/navigation";
@@ -49,6 +51,8 @@ export function OnboardingFlow() {
     }
   }, [pathname]);
 
+  const panelRef = useDialog<HTMLDivElement>(visible && !dismissed, () => finish());
+
   const finish = () => {
     try { localStorage.setItem(ONBOARDING_KEY, "1"); } catch {}
     setVisible(false);
@@ -73,35 +77,35 @@ export function OnboardingFlow() {
   if (dismissed || !visible) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/90 backdrop-blur-sm p-4"
-      style={{ animation: "fadeIn 0.2s ease both" }}>
-      <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden"
-        style={{ animation: "modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both" }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/85 backdrop-blur-sm p-4"
+      style={{ animation: "fadeIn 0.2s cubic-bezier(0.2,0,0,1) both" }}
+      onMouseDown={e => { if (e.target === e.currentTarget) finish(); }}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={copy("ds.onb.label")} tabIndex={-1}
+        className="my-auto w-full max-w-md overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-overlay focus:outline-none"
+        style={{ animation: "modalIn 0.24s cubic-bezier(0.22,1,0.36,1) both" }}>
 
         {/* ── Step 0: Welcome ─────────────────────────────────────────────── */}
         {step === 0 && (
           <>
             <div className="p-6 pb-5">
               <div className="flex items-center justify-between mb-5">
-                <div className="w-10 h-10 rounded-xl bg-lime-400 flex items-center justify-center">
-                  <span className="text-zinc-950 text-sm font-black">{copy("ui.268")}</span>
-                </div>
-                <button type="button" aria-label="Close" onClick={finish} className="w-7 h-7 rounded-lg hover:bg-zinc-800 flex items-center justify-center text-zinc-500">
-                  <X size={14}/>
+                <BrandMark size={36} />
+                <button type="button" aria-label={copy("ds.close")} onClick={finish} className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100">
+                  <X size={16} aria-hidden="true"/>
                 </button>
               </div>
 
-              <h2 className="text-xl font-bold text-zinc-100 mb-1">{copy("ui.546")}</h2>
+              <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-50 mb-1">{copy("ui.546")}</h2>
               <p className="text-sm text-zinc-400 leading-relaxed">
                 {copy("ui.547")}</p>
 
               <div className="mt-5 space-y-3">
                 {[
-                  { icon: Activity,  color: "text-lime-400", bg: "bg-lime-400/10",
+                  { icon: Activity,  color: "text-zinc-300", bg: "bg-zinc-800",
                     title: "ui.548", desc: "ui.549" },
                   { icon: BarChart2, color: "text-zinc-300", bg: "bg-zinc-800",
                     title: "ui.550", desc: "ui.551" },
-                  { icon: BookOpen,  color: "text-amber-400", bg: "bg-amber-400/10",
+                  { icon: BookOpen,  color: "text-zinc-300", bg: "bg-zinc-800",
                     title: "ui.552", desc: "ui.553" },
                 ].map(({ icon: Icon, color, bg, title, desc }) => (
                   <div key={title} className="flex items-start gap-3 p-3 rounded-xl bg-zinc-800/50 border border-zinc-700/50">
@@ -219,7 +223,7 @@ export function OnboardingFlow() {
               style={{ animation: "countUp 0.4s cubic-bezier(0.34,1.56,0.64,1) both" }}>
               <Check size={28} className="text-lime-400"/>
             </div>
-            <h2 className="text-xl font-bold text-zinc-100 mb-2">{copy("ui.561")}</h2>
+            <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-50 mb-2">{copy("ui.561")}</h2>
             <p className="text-sm text-zinc-500">
               {copy("Загрузи первый круг на странице ")}<span className="text-zinc-300 font-medium">{copy("ui.202")}</span>
             </p>

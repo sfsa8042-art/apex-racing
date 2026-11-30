@@ -1743,5 +1743,7 @@
   "ds.l.ch.process": "Процесс",
   "ds.l.ch.academy": "Академия",
   "ds.l.ch.desktop": "Приложение",
-  "ds.l.ch.project": "Проект"
+  "ds.l.ch.project": "Проект",
+  "ds.close": "Закрыть",
+  "ds.onb.label": "Добро пожаловать в APEX"
 }
