@@ -450,10 +450,41 @@ export function LiveTrackMap({
   const vbStr=`${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`;
   const miniVbStr=`${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
 
+  // Header and footer are rows in the normal flow, not overlays: the drawing area below the
+  // header is sized by what is left, so labels (including the schematic-outline warning)
+  // can never sit on top of the track, and the whole outline — top section included — is visible.
+  const headerName = useOfficial
+    ? (official?.name ?? copy(trackName ?? "Трасса"))
+    : usingDerived || !trackKnown ? copy(trackName ?? "Трасса")
+    : copy(circuit?.name ?? trackName ?? trackId.toUpperCase());
   return (
-    <div ref={boxRef} className={cn("relative overflow-hidden bg-zinc-950 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400",className)}
+    <div className={cn("relative flex flex-col overflow-hidden bg-zinc-950 select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400",className)}
       tabIndex={0} role="group" aria-label={copy("ds.map.kbd")} aria-describedby={`${ID}-status`} onKeyDown={onMapKey}>
-      <svg viewBox={vbStr} className="w-full h-full" style={{display:"block"}}>
+      <div data-map-header className="flex shrink-0 items-start justify-between gap-3 px-3 pb-1.5 pt-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-xs font-medium text-zinc-200">{headerName}</span>
+            {useOfficial
+              ? <span className="font-mono text-2xs text-zinc-500">{((official?.lengthM??0)/1000).toFixed(2)}{copy(" km")}</span>
+              : usingDerived
+              ? <span className="font-mono text-2xs text-zinc-500">{(totalDist/1000).toFixed(2)} {copy("ds.map.fromTelemetry")}</span>
+              : trackKnown && circuit?.lengthKm ? <span className="font-mono text-2xs text-zinc-500">{circuit.lengthKm}{copy(" km")}</span> : null}
+          </p>
+          {!trackKnown && (
+            <p data-map-warning role="note" className="mt-0.5 text-2xs leading-snug text-amber-300/90 [overflow-wrap:anywhere]">{copy("ds.map.schematic")}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1.5 pt-0.5">
+          <div className="flex items-center gap-1.5">
+            <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#e4e4e7" strokeWidth="2.5"/></svg>
+            <span className="text-2xs text-zinc-400">{copy("ui.510")}</span></div>
+          {refTraj.length>0&&(<div className="flex items-center gap-1.5">
+            <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#a9a9b2" strokeWidth="1.5" strokeDasharray="5,3"/></svg>
+            <span className="text-2xs text-zinc-400">{copy("ds.chart.reference")}</span></div>)}
+        </div>
+      </div>
+      <div ref={boxRef} data-map-drawing className="relative min-h-0 flex-1">
+      <svg viewBox={vbStr} className="absolute inset-0 h-full w-full" style={{display:"block"}}>
         <defs>
           <filter id={`${ID}-car`} x="-200%" y="-200%" width="500%" height="500%">
             <feGaussianBlur stdDeviation="11" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -514,61 +545,40 @@ export function LiveTrackMap({
             <rect x={bx+4} y={by+bh*0.86} width={(bw-8)*brake/100} height={4} rx={1.5} fill="#f87171"/>
           </g>);})()}
       </svg>
-
-      {/* Mini-map (static-ish; cheap) */}
-      <div className="absolute bottom-8 right-3 w-24 h-16 pointer-events-none">
-        <svg viewBox={miniVbStr} className="w-full h-full opacity-60">
-          <path d={miniPath} fill="none" stroke="#333348" strokeWidth={tw*1.2} strokeLinejoin="round" strokeLinecap="round"/>
-          <path d={miniPath} fill="none" stroke="#1e1e2a" strokeWidth={tw} strokeLinejoin="round" strokeLinecap="round"/>
-          {cursorData&&(()=>{const [mx,my]=sv(cursorData.pt);return <circle cx={mx} cy={my} r={tw*0.9} fill="#a3e635"/>;})()}
-        </svg>
       </div>
 
-      {/* Overlays */}
-      <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className="text-xs font-medium text-zinc-200">
-          {useOfficial
-            ? (official?.name ?? copy(trackName ?? "Трасса"))
-            : usingDerived || !trackKnown
-            ? copy(trackName ?? "Трасса")
-            : <>{copy(circuit?.name??trackName??trackId.toUpperCase())}</>}</span>
-        {useOfficial
-          ? <span className="font-mono text-2xs text-zinc-500">{((official?.lengthM??0)/1000).toFixed(2)}{copy(" km")}</span>
-          : usingDerived
-          ? <span className="font-mono text-2xs text-zinc-500">{(totalDist/1000).toFixed(2)} {copy("ds.map.fromTelemetry")}</span>
-          : !trackKnown
-          ? <span className="w-full text-2xs text-amber-300/90">{copy("ds.map.schematic")}</span>
-          : circuit?.lengthKm&&(<span className="font-mono text-2xs text-zinc-500">{circuit.lengthKm}{copy(" km")}</span>)}
-      </div>
-      <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-end gap-1.5 rounded-md bg-zinc-950/70 px-2 py-1.5">
-        <div className="flex items-center gap-1.5">
-          <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#e4e4e7" strokeWidth="2.5"/></svg>
-          <span className="text-2xs text-zinc-400">{copy("ui.510")}</span></div>
-        {refTraj.length>0&&(<div className="flex items-center gap-1.5">
-          <svg width="18" height="4" aria-hidden="true"><line x1="0" y1="2" x2="18" y2="2" stroke="#a9a9b2" strokeWidth="1.5" strokeDasharray="5,3"/></svg>
-          <span className="text-2xs text-zinc-400">{copy("ds.chart.reference")}</span></div>)}
-      </div>
-      <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1.5 rounded-md bg-zinc-950/75 px-2 py-1.5">
-        <div className="flex items-center gap-2 text-2xs text-zinc-400">
-          <span className="w-[86px] shrink-0">{copy("ds.map.speed")}</span>
-          <span className="font-mono tabular-nums text-zinc-300">{Number.isFinite(minSpd)?Math.round(minSpd):"—"}</span>
-          <span aria-hidden="true" className="h-1.5 w-20 rounded-full" style={{background:SPEED_GRADIENT}}/>
-          <span className="font-mono tabular-nums text-zinc-300">{Math.round(maxSpd)}</span>
-          <span>{copy("ui.024")}</span>
-        </div>
-        {gapRibbon.length>0&&deltaMaxAbs>0&&(
-          <div className="flex items-center gap-2 text-2xs text-zinc-400">
-            <span className="w-[86px] shrink-0">{copy("ds.map.delta")}</span>
-            <span className="font-mono tabular-nums text-teal-300">−{deltaMaxAbs.toFixed(2)}</span>
-            <span aria-hidden="true" className="h-1.5 w-20 rounded-full" style={{background:DELTA_GRADIENT}}/>
-            <span className="font-mono tabular-nums text-red-300">+{deltaMaxAbs.toFixed(2)}</span>
-            <span>{copy("ui.106")}</span>
+      {/* Footer row (in flow): legends, mini-map and a fixed one-line position readout */}
+      <div data-map-footer className="flex shrink-0 items-end justify-between gap-3 border-t border-zinc-900 px-3 py-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-zinc-400">
+            <span className="shrink-0">{copy("ds.map.speed")}</span>
+            <span className="font-mono tabular-nums text-zinc-300">{Number.isFinite(minSpd)?Math.round(minSpd):"—"}</span>
+            <span aria-hidden="true" className="h-1.5 w-16 rounded-full sm:w-20" style={{background:SPEED_GRADIENT}}/>
+            <span className="font-mono tabular-nums text-zinc-300">{Math.round(maxSpd)}</span>
+            <span>{copy("ui.024")}</span>
+            {zoomedRange&&<span className="text-zinc-500">· {copy("ds.map.inRange")}</span>}
           </div>
-        )}
-        {zoomedRange&&<div className="text-2xs text-zinc-500">{copy("ds.map.inRange")}</div>}
-        <p id={`${ID}-status`} className={cn("max-w-[min(520px,70vw)] font-mono text-2xs",statusText?"border-t border-zinc-800 pt-1.5 text-zinc-200":"sr-only")} aria-live="polite">
-          {statusText||copy("ds.map.hint")}
-        </p>
+          {gapRibbon.length>0&&deltaMaxAbs>0&&(
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-zinc-400">
+              <span className="shrink-0">{copy("ds.map.delta")}</span>
+              <span className="font-mono tabular-nums text-teal-300">−{deltaMaxAbs.toFixed(2)}</span>
+              <span aria-hidden="true" className="h-1.5 w-16 rounded-full sm:w-20" style={{background:DELTA_GRADIENT}}/>
+              <span className="font-mono tabular-nums text-red-300">+{deltaMaxAbs.toFixed(2)}</span>
+              <span>{copy("ui.106")}</span>
+            </div>
+          )}
+          {/* Always one line (hint when idle), so the drawing area never resizes when the cursor moves */}
+          <p id={`${ID}-status`} title={statusText||undefined} className={cn("truncate font-mono text-2xs", statusText ? "text-zinc-200" : "text-zinc-500")} aria-live="polite">
+            {statusText||copy("ds.map.hint")}
+          </p>
+        </div>
+        <div className="hidden h-10 w-16 shrink-0 sm:block" aria-hidden="true">
+          <svg viewBox={miniVbStr} className="h-full w-full opacity-60">
+            <path d={miniPath} fill="none" stroke="#333348" strokeWidth={tw*1.2} strokeLinejoin="round" strokeLinecap="round"/>
+            <path d={miniPath} fill="none" stroke="#1e1e2a" strokeWidth={tw} strokeLinejoin="round" strokeLinecap="round"/>
+            {cursorData&&(()=>{const [mx,my]=sv(cursorData.pt);return <circle cx={mx} cy={my} r={tw*0.9} fill="#a3e635"/>;})()}
+          </svg>
+        </div>
       </div>
     </div>
   );

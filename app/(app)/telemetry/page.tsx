@@ -650,7 +650,10 @@ export default function TelemetryPage() {
 
             {/* LEFT: Map + Charts */}
             <div className="telemetry-visuals flex-1 min-w-0 flex flex-col overflow-y-auto">
-              <div className="telemetry-map shrink-0 border-b border-line" style={{ height: "clamp(260px, 32vh, 400px)" }}>
+              {/* Desktop: the map is pinned at the top of the scrolling visuals column, so
+                  scrolling to the charts never slides its header (incl. the schematic-outline
+                  warning) or the top of the outline out of view. Stacked layout: normal flow. */}
+              <div className="telemetry-map shrink-0 border-b border-line bg-zinc-950 lg:sticky lg:top-0 lg:z-10" style={{ height: "clamp(280px, 38vh, 440px)" }}>
                 <LiveTrackMap
                   trackId={detectedTrackId}
                   trackName={detectedTrackName}
