@@ -130,6 +130,33 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     check('strip shows live values while hovering', (await p.locator('[data-testid=cursor-strip][data-active]').count()) === 1);
     await p.mouse.move(0, 0);
 
+    // ── Map: schematic-outline warning readable, never over the track; whole outline visible ──
+    const mapGeom = () => p.evaluate(() => {
+      const m = document.querySelector('.telemetry-map'), draw = m.querySelector('[data-map-drawing]');
+      const warn = m.querySelector('[data-map-warning]'), d = draw.getBoundingClientRect();
+      const vc = document.querySelector('.telemetry-visuals').getBoundingClientRect(), strip = document.querySelector('[data-testid=cursor-strip]').getBoundingClientRect();
+      const vTop = Math.max(vc.top, strip.bottom), vBot = Math.min(vc.bottom, innerHeight);
+      let t = Infinity, b = -Infinity, l = Infinity, r = -Infinity;
+      for (const e of draw.querySelector('svg').querySelectorAll('path[fill="none"][stroke]')) { const q = e.getBoundingClientRect(); if (q.width < 4) continue; t = Math.min(t, q.top); b = Math.max(b, q.bottom); l = Math.min(l, q.left); r = Math.max(r, q.right); }
+      const w = warn?.getBoundingClientRect();
+      const style = warn && getComputedStyle(warn);
+      return {
+        warnShown: !!w && w.height > 0 && style.visibility !== 'hidden' && style.display !== 'none' && /Schematic outline/.test(warn.textContent),
+        warnInView: !!w && w.top >= vTop - 0.5 && w.bottom <= vBot + 0.5,
+        warnClearOfTrack: !!w && !(w.bottom > t && w.top < b && w.right > l && w.left < r),
+        outlineInFrame: t >= d.top - 0.5 && b <= d.bottom + 0.5 && l >= d.left - 0.5 && r <= d.right + 0.5,
+        outlineInView: t >= vTop - 0.5 && b <= vBot + 0.5,
+      };
+    });
+    const g0 = await mapGeom();
+    check('schematic-outline warning is shown, readable and not over the track', g0.warnShown && g0.warnInView && g0.warnClearOfTrack, JSON.stringify(g0));
+    check('whole track outline is inside the map drawing area and on screen', g0.outlineInFrame && g0.outlineInView, JSON.stringify(g0));
+    await p.evaluate(() => { const v = document.querySelector('.telemetry-visuals'); v.scrollTop = v.scrollHeight; }); await p.waitForTimeout(250);
+    const cb2 = await chart.boundingBox(); if (cb2) { await p.mouse.move(cb2.x + cb2.width * 0.5, cb2.y + cb2.height - 30); await p.waitForTimeout(250); }
+    const g1 = await mapGeom();
+    check('scrolled to the charts with a cursor: warning and outline stay fully visible', g1.warnInView && g1.warnClearOfTrack && g1.outlineInView, JSON.stringify(g1));
+    await p.evaluate(() => { document.querySelector('.telemetry-visuals').scrollTop = 0; }); await p.mouse.move(0, 0);
+
     // ── Adjustable analysis panel (Phase IV) ───────────────────────────────
     const splitter = p.locator('[role=separator][aria-orientation=vertical]');
     const w0 = Number(await splitter.getAttribute('aria-valuenow'));
