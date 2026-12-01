@@ -631,7 +631,13 @@ export default function TelemetryPage() {
             </div>
           </div>
 
-          {/* ── CURSOR HUD: live values when scrubbing ──────────────────────── */}
+          {/* ── LIVE CURSOR STRIP: its own fixed-height row, always present ─────
+              Toolbar → score strip → live cursor strip → main content. Reserving the
+              row means hovering a chart changes values only — never layout — and the
+              strip can never cover the track map. */}
+          <div className="telemetry-cursor-strip shrink-0 border-b border-line">
+            <CursorHud userLap={parsedLap} refLap={refLap} cursorProgress={cursorProg}/>
+          </div>
 
           <div className="telemetry-view-switch" role="group" aria-label={copy("ds.ws.view")}>
             {[["overview", "ds.ws.overview"], ["charts", "ds.ws.charts"], ["map", "ds.ws.map"], ["analysis", "ds.ws.analysis"]].map(([id, label]) => (
@@ -644,15 +650,6 @@ export default function TelemetryPage() {
 
             {/* LEFT: Map + Charts */}
             <div className="telemetry-visuals flex-1 min-w-0 flex flex-col overflow-y-auto">
-              {/* Overlaid (not inserted) so scrubbing never shifts the chart under the pointer */}
-              <div className="sticky top-0 z-20 h-0 shrink-0">
-                {cursorProg !== null && (
-                  <div className="pointer-events-none absolute inset-x-0 top-0">
-                    <CursorHud userLap={parsedLap} refLap={refLap} cursorProgress={cursorProg}/>
-                  </div>
-                )}
-              </div>
-
               <div className="telemetry-map shrink-0 border-b border-line" style={{ height: "clamp(260px, 32vh, 400px)" }}>
                 <LiveTrackMap
                   trackId={detectedTrackId}

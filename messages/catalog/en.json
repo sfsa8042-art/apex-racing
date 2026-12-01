@@ -1832,5 +1832,6 @@
   "ds.err.ibt": "iRacing .ibt files are not supported yet",
   "ds.err.ibtHelp": "APEX cannot read the binary .ibt format. Export the lap to CSV with a telemetry tool (time, speed, throttle and brake columns) and upload the CSV.",
   "ds.err.format": "Unsupported file type: {0}",
-  "ds.err.formatHelp": "APEX reads CSV, TXT, JSON and MoTeC .ld files. Export one lap in one of these formats and try again."
+  "ds.err.formatHelp": "APEX reads CSV, TXT, JSON and MoTeC .ld files. Export one lap in one of these formats and try again.",
+  "ds.hud.idle": "Hover a chart or use the map keys to read values"
 }
