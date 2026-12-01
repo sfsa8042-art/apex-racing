@@ -192,6 +192,7 @@ body {
   .telemetry-workspace[data-view="charts"] .telemetry-map,
   .telemetry-workspace[data-view="map"] .telemetry-charts { display: none; }
   .telemetry-workspace[data-view="analysis"] .telemetry-analysis { display: flex; }
+  .telemetry-workspace[data-view="analysis"] .telemetry-cursor-strip { display: none; }
   .telemetry-charts button { min-height: 40px; }
 }
 

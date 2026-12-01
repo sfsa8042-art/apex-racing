@@ -116,6 +116,20 @@ async function context(browser, lang = 'en', vp = { width: 1440, height: 900 }, 
     check('map keyboard moves the shared cursor; map and chart agree', !!mSpeed && mSpeed === cSpeed, `${mSpeed} vs ${cSpeed}`);
     check('unrecognised track never shows another circuit', /Unknown track/.test(await map.innerText()));
 
+    // ── Live cursor strip has its own row: never over the map, no reflow on hover ──
+    const boxes = () => p.evaluate(() => Object.fromEntries(['[data-testid=cursor-strip]', '.telemetry-map', '.telemetry-analysis']
+      .map(sel => { const r = document.querySelector(sel)?.getBoundingClientRect(); return [sel, r ? [r.x, r.y, r.width, r.height].map(Math.round) : null]; })));
+    await p.mouse.move(0, 0); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    const idle = await boxes();
+    const cbox = await chart.boundingBox();
+    await p.mouse.move(cbox.x + cbox.width * 0.55, cbox.y + 40); await p.waitForTimeout(300);
+    const hovering = await boxes();
+    const strip = hovering['[data-testid=cursor-strip]'], mapBox = hovering['.telemetry-map'];
+    check('live cursor strip sits above the track map, never over it', !!strip && !!mapBox && strip[1] + strip[3] <= mapBox[1], `strip ${strip} map ${mapBox}`);
+    check('hovering a chart does not move the map, panel or strip', JSON.stringify(idle) === JSON.stringify(hovering));
+    check('strip shows live values while hovering', (await p.locator('[data-testid=cursor-strip][data-active]').count()) === 1);
+    await p.mouse.move(0, 0);
+
     // ── Adjustable analysis panel (Phase IV) ───────────────────────────────
     const splitter = p.locator('[role=separator][aria-orientation=vertical]');
     const w0 = Number(await splitter.getAttribute('aria-valuenow'));
